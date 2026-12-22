@@ -1,0 +1,12 @@
+{
+  "note": "Unused idea, not shown to players. Needs a Beast unit (hounds) before it can work.",
+  "master_of_the_hounds": {
+    "group": "signature",
+    "category": "Support and magic",
+    "_id": "R-ABIL-J-MASTER-OF-THE-HOUNDS",
+    "timing": "passive",
+    "stub": true,
+    "desc_short": "STUB. The High Huntsman commands beast-type units under the Queen's collar.",
+    "desc_long": "STUB. Passive. Friendly Beast-type units within 8\" of this unit gain +1 die on Morale tests and may re-roll one failed attack die per activation. (This ability references Collared Beasts — a unit type not yet defined. Placeholder — needs design review.)"
+  }
+}

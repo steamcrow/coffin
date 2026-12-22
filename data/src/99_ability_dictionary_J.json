@@ -77,15 +77,6 @@
       "desc_long": "Main Action. Once per round. Choose one enemy unit within line of sight. Until the end of the round, all friendly Crow Queen units gain +1 die to hit that target. Only one target may carry the Queen's Mark at a time."
     },
 
-    "master_of_the_hounds": {
-      "group": "signature",
-      "category": "Support and magic",
-      "_id": "R-ABIL-J-MASTER-OF-THE-HOUNDS",
-      "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The High Huntsman commands beast-type units under the Queen's collar.",
-      "desc_long": "STUB. Passive. Friendly Beast-type units within 8\" of this unit gain +1 die on Morale tests and may re-roll one failed attack die per activation. (This ability references Collared Beasts — a unit type not yet defined. Placeholder — needs design review.)"
-    },
 
     "maddening_mimicry": {
       "group": "signature",
@@ -130,17 +121,8 @@
       "timing": "main_action",
       "desc_short": "Once per game sound blast: 1 damage and Rattled.",
       "desc_long": "Main Action. Once per game. Ranged sonic attack (12\", Blast). Roll this unit's Quality against all units in the blast area. On a hit, deal 1 damage and apply Rattled. Units with Audio Suppression are immune."
-    },
-
-    "courtly_inspiration": {
-      "group": "signature",
-      "category": "Fear and morale",
-      "_id": "R-ABIL-J-COURTLY-INSPIRATION",
-      "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The Dark Skald's music bolsters nearby Crow Court allies.",
-      "desc_long": "STUB. Passive. Friendly Crow Queen units within 6\" of the Dark Skald gain +1 die on Morale tests and ignore the first Shaken result each round. This aura is suspended if the Dark Skald is Shaken or engaged in melee. (Placeholder — needs design review.)"
     }
+
 
   }
 }
