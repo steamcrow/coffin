@@ -46,9 +46,8 @@
       "category": "Staying alive",
       "_id": "R-ABIL-J-EXECUTIONERS-TITHE",
       "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The High Executioner regains strength when he destroys an enemy within Consecrated Ground.",
-      "desc_long": "STUB. Passive. When this unit destroys an enemy model while within Consecrated Ground, it immediately restores 1 lost Quality (up to its starting maximum). This may only trigger once per activation. (Placeholder — needs design review.)"
+      "desc_short": "The High Executioner regains strength when he destroys an enemy within Consecrated Ground.",
+      "desc_long": "Passive. When this unit destroys an enemy model while within Consecrated Ground, it immediately restores 1 lost Quality (up to its starting maximum). This may only trigger once per activation."
     },
 
     "relentless_sentence": {
@@ -56,9 +55,8 @@
       "category": "Attacking",
       "_id": "R-ABIL-J-RELENTLESS-SENTENCE",
       "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The High Executioner pursues condemned targets without mercy.",
-      "desc_long": "STUB. Passive. If this unit begins its activation engaged with an enemy that failed a Morale test last round, it gains +1 die on all melee attacks this activation. Additionally, after destroying an enemy in melee, this unit may immediately move 2\". (Placeholder — needs design review.)"
+      "desc_short": "+1 melee die against Shaken or Panicked enemies.",
+      "desc_long": "Passive. This unit gains +1 die on melee attacks against enemies that are Shaken or Panicked."
     },
 
     "monster_tracker": {

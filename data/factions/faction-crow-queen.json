@@ -232,7 +232,7 @@
         "fearless"
       ],
       "lore": "The Queen's silent finality. He carries the Royal Ledger — an axe inscribed with the names of every monster that rose up against the throne in Monstru.",
-      "tactics": "Massive pressure piece. Within Consecrated Ground, Executioner's Tithe restores Quality on every kill — keep him inside the field and feed him targets. Terrifying Presence forces Morale tests on nearby enemies when he destroys something. Relentless Sentence gains bonus dice against enemies that already failed Morale, creating a self-reinforcing pressure loop. Hood of the Anonymous adds Stealth in cover for ambush positioning.",
+      "tactics": "Massive pressure piece. Within Consecrated Ground, Executioner's Tithe restores Quality on every kill — keep him inside the field and feed him targets. Terrifying Presence forces Morale tests on nearby enemies when he destroys something. Relentless Sentence gives +1 die against Shaken or Panicked enemies, so send him after anyone who has lost their nerve. Hood of the Anonymous adds Stealth in cover for ambush positioning.",
       "unit_tags": ["brute", "executioner", "terror", "melee_specialist"],
       "terrain_preferences": ["ruins", "urban", "choke_points"],
       "objective_keywords": ["assassination", "denial", "intimidation"],
