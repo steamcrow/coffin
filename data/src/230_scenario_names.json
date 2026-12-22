@@ -82,15 +82,6 @@
       ]
     },
     {
-      "desc_long": "Crystal",
-      "tags": [
-        "thyr",
-        "crystal",
-        "mystical",
-        "occult"
-      ]
-    },
-    {
       "desc_long": "Shard",
       "tags": [
         "thyr",
@@ -558,7 +549,7 @@
       ]
     },
     {
-      "desc_long": "Burning Crystal",
+      "desc_long": "Burning Thyr",
       "tags": [
         "objective_thyr",
         "fire",

@@ -90,7 +90,7 @@
             "failure": "Take 2 damage from Thyr burn"
           },
           "vp_value": 4,
-          "vp_per": "crystal",
+          "vp_per": "thyr",
           "danger_scaling": true,
           "hazard_level": "high"
         },

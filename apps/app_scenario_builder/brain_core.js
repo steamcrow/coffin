@@ -438,7 +438,7 @@ class ScenarioBrain {
     const labels = {
       'round_controlled': 'Rounds',
       'round_survived_with_models_inside': 'Rounds',
-      'crystal': 'Thyr',
+      'thyr': 'Thyr',
       'artifact_extracted': 'Artifact',
       'supply_unit': 'Supplies',
       'purified_unit': 'Purified',

@@ -961,12 +961,12 @@
       "coffinCoughChance": 0.19,
       "terrain_flavor": [
         "Outpost tower",
-        "Crystal vein",
+        "Thyr vein",
         "Supply cache",
         "Watch fires"
       ],
       "rumors": [
-        "The crystal vein outside Huck goes deeper than any surveyor has mapped.",
+        "The Thyr vein outside Huck goes deeper than any surveyor has mapped.",
         "Huck's garrison has been quietly reinforced. Nobody official will say why.",
         "There's a body buried under the outpost floor that the current garrison doesn't know about."
       ],
@@ -1300,7 +1300,7 @@
         "Open cracks",
         "Thyr vents",
         "Unstable ground",
-        "Crystal formations"
+        "Thyr formations"
       ],
       "rumors": [
         "The cracks are widening by two feet per week. Someone is measuring them and not reporting.",
@@ -2438,11 +2438,11 @@
         "High spires",
         "Ritual grounds",
         "Deep channels",
-        "Crystal nests"
+        "Thyr nests"
       ],
       "rumors": [
         "Witches Roost has been claimed by six different factions. Each one lasted less than a week.",
-        "The crystal nests here are alive in some mechanical sense. They rearrange.",
+        "The Thyr nests here are alive in some mechanical sense. They rearrange.",
         "There is a complete map of the canyon etched into Witches Roost bedrock. It shows things that haven't happened yet."
       ],
       "notes": [

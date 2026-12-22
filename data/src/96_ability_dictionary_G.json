@@ -41,6 +41,7 @@
     "crystal_feed": {
       "group": "shared",
       "word": "Carry",
+      "name": "Thyr Feed",
       "_id": "R-ABIL-G-CRYSTAL-FEED",
       "timing": "passive",
       "desc_short": "Carry extra Thyr.",
