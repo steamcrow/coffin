@@ -80,11 +80,11 @@
       "desc_short": "Morale test when enemies approach.",
       "desc_long": "Passive. This model must test Morale the first time each round an enemy model enters within 6\"."
     },
-    "audio_suppression": {
-      "_id": "R-ABIL-E-AUDIO-SUPPRESSION",
+    "audio_blast": {
+      "_id": "R-ABIL-E-AUDIO-BLAST",
       "timing": "passive",
-      "desc_short": "-1 Morale via sound.",
-      "desc_long": "Passive. Enemies within 6\" suffer -1 to Morale checks."
+      "desc_short": "Loud noise shakes nearby enemies' nerve.",
+      "desc_long": "Passive. Enemies within 6\" suffer -1 die on Morale tests. Units with Audio Suppression are immune."
     },
     "authority": {
       "_id": "R-ABIL-E-AUTHORITY",

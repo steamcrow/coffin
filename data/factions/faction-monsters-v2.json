@@ -594,8 +594,8 @@
         {
           "name": "Iron Golem",
           "cost": 85,
-          "desc_short": "Brutal iron construct. Gains toughest, fearless, and spare_parts_drop.",
-          "abilities": ["toughest", "fearless", "spare_parts_drop"],
+          "desc_short": "Brutal iron construct. Gains tougher, fearless, and spare_parts_drop.",
+          "abilities": ["tougher", "fearless", "spare_parts_drop"],
           "quality": 5,
           "defense": 5
         }
@@ -613,7 +613,7 @@
       "weapon": "Woodcutter Axe",
       "weapon_properties": [],
       "composition": { "per_points": 0 },
-      "abilities": ["toughest", "spare_parts_drop"],
+      "abilities": ["tougher", "spare_parts_drop"],
       "lore": "Obsolete mechanical pumpkin-headed men built to bring order to the wilderness — cutting trees and tending farms. Now they wander about looking for trees to accost, and Thyr.",
       "tactics": "Reliable blockers that grind forward and absorb punishment while leaving salvage behind. Keen Axe adds Pierce for a minimal cost — worth it against armored targets. Rusty Halloween Golem is a cheaper, weaker version for scenarios where budget matters more than staying power.",
       "temperament": "Stalwart",
@@ -913,12 +913,6 @@
           "grants_abilities": ["brutal_fear"]
         },
         {
-          "name": "Toughest",
-          "cost": 12,
-          "desc_short": "Upgrade tougher to toughest.",
-          "grants_abilities": ["toughest"]
-        },
-        {
           "name": "Thyr Frenzy",
           "cost": 10,
           "desc_short": "Gain thyr_devourer and thyr_frenzy. Quality cannot exceed 6.",
@@ -941,7 +935,7 @@
           "type": "Hero",
           "desc_short": "The apex Bloodless commander. Gains royal_tomb_ward and dust_command.",
           "stat_modifiers": { "quality": 6, "defense": 5, "move": 4 },
-          "abilities": ["savage_fear", "relentless", "toughest", "ruinbound", "royal_tomb_ward", "dust_command"],
+          "abilities": ["savage_fear", "relentless", "tougher", "ruinbound", "royal_tomb_ward", "dust_command"],
           "composition": { "per_points": 2000 },
           "flags": ["Bloodless", "SkullRangerBefriendOnly"]
         }
@@ -1193,12 +1187,6 @@
       },
       "optional_upgrades": [
         {
-          "name": "Thick Hide",
-          "cost": 10,
-          "desc_short": "Upgrade tougher to toughest.",
-          "grants_abilities": ["toughest"]
-        },
-        {
           "name": "Terrifying Bulk",
           "cost": 8,
           "desc_short": "Upgrade fear to brutal_fear.",
@@ -1230,9 +1218,9 @@
         {
           "name": "Mama Bête",
           "cost": -10,
-          "desc_short": "A fierce mother. Gains toughest, brutal_impact, and brutal_fear. When a Baby Bête within 6\" is targeted, she may immediately move up to 4\" toward the attacker.",
+          "desc_short": "A fierce mother. Gains tougher, brutal_impact, and brutal_fear. When a Baby Bête within 6\" is targeted, she may immediately move up to 4\" toward the attacker.",
           "stat_modifiers": { "quality": 4, "defense": 4, "move": 5 },
-          "abilities": ["toughest", "brutal_impact", "brutal_fear"]
+          "abilities": ["tougher", "brutal_impact", "brutal_fear"]
         }
       ]
     },
@@ -1250,7 +1238,7 @@
       "composition": { "per_points": 1000 },
       "abilities": [
         "savage_fear",
-        "toughest",
+        "tougher",
         "down_the_hatch",
         "klowna_spawn",
         "twin_maw",

@@ -537,7 +537,7 @@
         "gas_mask"
       ],
       "lore": "Nobody hired her for the Thyr magic. She came with the canyon. She seems to find the caches before anyone else does, which makes her useful and unsettling in equal measure.",
-      "tactics": "Hex the enemy unit most likely to contest your extraction — -1 Quality on a Leader or high-Q fighter can flip a fight entirely. Stealth keeps her alive at range. Unleashed Power and the Wild Magic Table are last resorts; the results are chaotic but occasionally game-changing. Limit 1 per force. Consuming a nearby Thyr Crystal to reroll a bad Wild Magic result can save a round.",
+      "tactics": "Hex the enemy unit most likely to contest your extraction — -1 die on a Leader or high-Q fighter can flip a fight entirely. Stealth keeps her alive at range. Unleashed Power and the Wild Magic Table are last resorts; the results are chaotic but occasionally game-changing. Limit 1 per force. Consuming a nearby Thyr Crystal to reroll a bad Wild Magic result can save a round.",
       "unit_tags": ["mystic", "hex", "stealth", "thyr", "wild_magic", "unique"],
       "terrain_preferences": ["thyr_outcroppings", "tainted_ground", "ruins", "cover"],
       "objective_keywords": ["hex", "disruption", "thyr_enhancement", "wild_magic"],

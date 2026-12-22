@@ -403,10 +403,11 @@
       "composition": { "per_points": 400 },
       "abilities": [
         "audio_suppression",
+        "audio_blast",
         "signal_orders"
       ],
       "lore": "A brass-backed crowd-control officer. Used for signaling, dispersal, and breaking resolve with weaponized sound.",
-      "tactics": "Area denial plus morale pressure. The Bombardion's Sonic Blast ignores Cover and hits everything in a 3\" radius — ideal against clustered units. Audio Suppression neutralizes sound-based abilities nearby (Inspire, Calamity Parade, Radiomancer Jam). Signal Orders provides a free 3\" move to any friendly unit per activation. Position behind the front line and use Signal Orders to give late-deploying units a head start.",
+      "tactics": "Area denial plus morale pressure. The Bombardion's Sonic Blast ignores Cover and hits everything in a 3\" radius — ideal against clustered units. Audio Blast rattles the nerve of nearby enemies. Audio Suppression makes the Harmonist immune to sound. Signal Orders provides a free 3\" move to any friendly unit per activation. Position behind the front line and use Signal Orders to give late-deploying units a head start.",
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",

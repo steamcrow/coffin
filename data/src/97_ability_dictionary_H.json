@@ -143,8 +143,8 @@
     "assistant": {
       "_id": "R-ABIL-H-ASSISTANT",
       "timing": "passive",
-      "desc_short": "Assist Mystic or Scientist.",
-      "desc_long": "Passive. May assist adjacent Mystic or Scientist with special activations."
+      "desc_short": "Assist adjacent Mystic or Scientist.",
+      "desc_long": "Passive. May assist an adjacent Mystic or Scientist with special activations or effects, as defined on the unit card."
     },
     "field_patch_job": {
       "_id": "R-ABIL-H-FIELD-PATCH-JOB",
@@ -234,7 +234,7 @@
       "_id": "R-ABIL-H-VEILED-WHISPERS",
       "timing": "passive",
       "desc_short": "Confuse enemies; -1 Quality for adjacent foes.",
-      "desc_long": "Passive. Enemy units in base contact with this model suffer -1 Quality as they are distracted by the court's constant, unsettling murmurs."
+      "desc_long": "Passive. Enemy units in base contact with this model suffer -1 die on all rolls as they are distracted by the court's constant, unsettling murmurs."
     },
     "ritual_comfort": {
       "_id": "R-ABIL-H-RITUAL-COMFORT",

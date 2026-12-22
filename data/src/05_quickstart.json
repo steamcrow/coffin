@@ -34,7 +34,7 @@
     },
     "attacking": {
       "_id": "R-QS-07",
-      "desc_long": "Step 1: Pick a target in range and line of sight. Step 2: Roll dice equal to your Quality. Step 3: Count Successes (4, 5, or 6). Step 4: Subtract the target's Defense. Step 5: The remainder is damage — reduce the target's Quality by that amount. If Quality hits 0, remove the model.",
+      "desc_long": "Step 1: Pick a target in range and line of sight. Step 2: Roll dice equal to your Quality. Step 3: Count Successes (4, 5, or 6). Step 4: Subtract the target's Defense. Step 5: If you rolled any 6, you always do at least 1 damage. Step 6: The remainder is damage — reduce the target's Quality by that amount. If Quality hits 0, remove the model.",
       "title": "Attacking — Step by Step"
     },
     "movement": {
@@ -59,7 +59,7 @@
     },
     "quick_reference": {
       "_id": "R-QS-12",
-      "desc_long": "Roll to hit: 4+ is a Success. Damage: Attacker Successes minus target Defense. Actions per turn: 2. Standard move: your Move stat in inches. Difficult terrain: costs double. Quality 0: model removed. Shaken: −1 die on all rolls. Panicked: must flee.",
+      "desc_long": "Roll to hit: 4+ is a Success. Damage: Attacker Successes minus target Defense. Any 6 on an attack always does at least 1 damage. Actions per turn: 2. Standard move: your Move stat in inches. Difficult terrain: costs double. Quality 0: model removed. Shaken: −1 die on all rolls. Panicked: must flee.",
       "title": "Quick Reference — Key Numbers"
     },
     "next_steps": {

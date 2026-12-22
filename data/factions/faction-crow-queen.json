@@ -148,7 +148,7 @@
       "weapon": "Woodcutter Axe",
       "weapon_properties": [],
       "composition": { "per_points": 0 },
-      "abilities": ["toughest", "spare_parts_drop"],
+      "abilities": ["tougher", "spare_parts_drop"],
       "lore": "During the Crow Queen's war against monsters, she utilized an army of Halloween Golems to cut down the forests where the monsters lived. A few still follow her into the Canyon.",
       "tactics": "Reliable blockers that grind forward and absorb punishment while leaving salvage behind. Position them at the edges of Consecrated Ground to force enemies into the Queen's field to deal with them. Keen Axe adds Pierce for minimal cost.",
       "temperament": "Stalwart",

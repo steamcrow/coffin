@@ -197,7 +197,7 @@
       "id": "location_vault",
       "title": "Location Vault",
       "type": "vault",
-      "file": "150_location_vault.json"
+      "file": "97_location_vault.json"
     },
     {
       "id": "named_locations",

@@ -41,7 +41,7 @@
     "the_roll": {
       "_id": "R-CORE-02",
       "desc_short": "Roll a number of d6 equal to current Quality. 4+ = success.",
-      "desc_long": "Roll d6s equal to current Quality. Each 4, 5, or 6 counts as 1 Success. One or more successes usually mean the action succeeds. Some rules scale with total successes.",
+      "desc_long": "Roll d6s equal to current Quality. Each 4, 5, or 6 counts as 1 Success. One or more successes usually mean the action succeeds. Some rules scale with total successes. If penalties would leave you with no dice, roll 1 die: only a 5 or 6 succeeds.",
       "title": "The Roll",
       "mechanics": {
         "pool": "Roll d6s equal to current Quality.",
@@ -54,7 +54,7 @@
       "desc_short": "If successes exceed Defense, damage is dealt.",
       "desc_long": "Defense is a passive value repreing, cover, armor, or skill. If Successes exceed Defense, the attack hits. Each success beyond Defense deals 1 damage.",
       "title": "Defense & Damage",
-      "resolution": "If Successes > Defense, the attack hits. Each success beyond Defense deals 1 damage.",
+      "resolution": "If Successes > Defense, each success beyond Defense deals 1 damage. An attack with at least one 6 always deals at least 1 damage.",
       "modifiers": [
         {
           "name": "Cover",
@@ -73,16 +73,17 @@
     },
     "six_based_effects": {
       "_id": "R-CORE-04",
-      "desc_short": "A roll may only resolve one six-based bonus.",
-      "desc_long": "A single roll may only resolve one six-based bonus. Never more than one.",
+      "desc_short": "Any 6 on an attack does damage. All 6s on another roll is a Lucky Break.",
+      "desc_long": "Natural Six applies to attack rolls. Lucky Break applies to other rolls. A single roll never gives both.",
       "title": "Six-Based Effects",
       "golden_rule": "A single roll may only resolve ONE six-based bonus.",
       "options": {
         "natural_six": {
           "_id": "R-CORE-04A",
-          "desc_short": "If the attack hits, it deals at least 1 damage even if Successes do not exceed Defense.",
+          "desc_short": "Any 6 on an attack always does at least 1 damage.",
+          "desc_long": "If an attack roll shows at least one 6, it always does at least 1 damage, whatever the target's Defense. Nothing can block that 1 damage.",
           "name": "Natural Six",
-          "restriction": "Does not apply if the attack does not hit."
+          "restriction": "Applies to attack rolls only. It is automatic, not a choice."
         },
         "lucky_break": {
           "_id": "R-CORE-04B",
@@ -118,7 +119,7 @@
           ]
         }
       },
-      "example": "Attacker Q2 rolls 6,6 vs Defense 4. Choose Natural Six (1 damage) OR Lucky Break (tempo)."
+      "example": "A Q1 attacker rolls a 6 against Defense 5. It does 1 damage."
     },
     "critical_failure": {
       "_id": "R-CORE-05",

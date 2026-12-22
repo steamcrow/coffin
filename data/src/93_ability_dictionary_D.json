@@ -5,20 +5,20 @@
     "armored": {
       "_id": "R-ABIL-D-ARMORED",
       "timing": "passive",
-      "desc_short": "Reduce damage by 1.",
-      "desc_long": "Passive. Reduce damage taken by 1 (minimum 0). Does not affect terrain/environmental damage."
+      "desc_short": "Reduces damage by 1.",
+      "desc_long": "Passive. Reduce damage taken by 1 (minimum 0). Does not affect terrain/environmental damage. It cannot block the 1 damage from a Natural Six."
     },
     "dodge": {
       "_id": "R-ABIL-D-DODGE",
       "timing": "passive",
       "desc_short": "Cancel 1 Success per activation.",
-      "desc_long": "Passive. Once per activation, cancel 1 Success from an incoming attack. Disabled while Shaken."
+      "desc_long": "Passive. Once per activation, cancel 1 Success from an incoming attack. Disabled while Shaken. It cannot cancel a 6's guaranteed damage."
     },
     "demolition": {
        "_id": "R-ABIL-D-DEMOLITION",
-       "timing": "active",
-       "desc_short": "Destroy cover and terrain features in base contact.",
-      "desc_long": "Active. This unit may spend a full activation in base contact with a terrain feature, barricade, or wall section to destroy it. The feature is removed at the end of the round. Does not require a test. Some structures (noted in scenario setup) require 2 Demolition actions to destroy."
+       "timing": "passive",
+       "desc_short": "Wrecks terrain and structures.",
+      "desc_long": "Passive. Deals double damage to structures and terrain. It may also spend a full activation in base contact with a terrain feature, barricade or wall section to destroy it at the end of the round (some structures need 2 activations)."
     },
     "doomshine_drunk": {
       "_id": "R-ABIL-D-DOOMSHINE-DRUNK",
@@ -90,13 +90,13 @@
       "_id": "R-ABIL-D-TOUGH",
       "timing": "passive",
       "desc_short": "Roll to ignore damage.",
-      "desc_long": "Passive. When taking damage, roll 1 die per point of damage. Each 5+ ignores 1 damage."
+      "desc_long": "Passive. When taking damage, roll 1 die per point of damage. Each 5+ ignores 1 damage. It cannot block the 1 damage from a Natural Six."
     },
     "tougher": {
       "_id": "R-ABIL-D-TOUGHER",
       "timing": "passive",
       "desc_short": "Improved Tough.",
-      "desc_long": "Passive. When taking damage, roll 2 dice per point of damage. Each 5+ ignores 1 damage."
+      "desc_long": "Passive. When taking damage, roll 2 dice per point of damage. Each 5+ ignores 1 damage. It cannot block the 1 damage from a Natural Six."
     },
     "amphibious": {
       "_id": "R-ABIL-D-AMPHIBIOUS",
@@ -115,12 +115,6 @@
       "timing": "passive",
       "desc_short": "Stronger near water.",
       "desc_long": "Passive. While within 3\" of Water terrain, this unit gains +1 Defense."
-    },
-    "toughest": {
-      "_id": "R-ABIL-D-TOUGHEST",
-      "timing": "passive",
-      "desc_short": "Maximum Tough.",
-      "desc_long": "Passive. When taking damage, roll 3 dice per point of damage. Each 5+ ignores 1 damage."
     },
     "regeneration": {
       "_id": "R-ABIL-D-REGENERATION",

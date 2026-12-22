@@ -747,7 +747,7 @@ console.log("⏱️ Turn Counter loaded");
       } else if (result.hasAnySix) {
         specialHtml = `<div class="cc-roll-natural-six">
           <i class="fa fa-star"></i> <strong>Natural Six present.</strong>
-          If this is an attack roll and it hits, it deals at least 1 damage regardless of total successes.
+          If this is an attack roll, it always deals at least 1 damage.
         </div>`;
       }
 

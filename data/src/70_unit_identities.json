@@ -110,11 +110,11 @@
       ],
       "rally": {
         "_id": "R-UNIT-LEADER-RALLY",
-        "desc_short": "Once per round, grant an ally within 12\" +1 die on their next Morale test."
+        "desc_short": "Main Action. Remove Shaken from a friendly within 6\"; it gains +1 die on its next Morale test."
       },
       "command_presence": {
         "_id": "R-UNIT-LEADER-COMMAND",
-        "desc_short": "Friendly units within 6\" may use this unit's Quality for Morale tests instead of their own, if higher."
+        "desc_short": "Friendly units within 6\" may re-roll one failed Morale test per round."
       },
       "high_value_target": {
         "_id": "R-UNIT-LEADER-HVT",

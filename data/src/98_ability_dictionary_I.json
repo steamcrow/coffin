@@ -84,7 +84,7 @@
       "_id": "R-ABIL-I-THYR-GUARDIAN",
       "timing": "passive",
       "desc_short": "Fights harder near Thyr.",
-      "desc_long": "Passive. While this unit is within 6\" of a Thyr Crystal, it gains +1 Quality on melee attacks."
+      "desc_long": "Passive. While this unit is within 6\" of a Thyr Crystal, it gains +1 die on melee attacks."
     },
     "thyr_sated": {
       "_id": "R-ABIL-I-THYR-SATED",

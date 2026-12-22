@@ -1826,28 +1826,26 @@ console.log("🎮 Game Simulator loaded");
         simLog(attackerUnit.name + ' — Lucky Break! (all sixes)', 'combat');
       }
 
-      // Natural Six bonus: if attack hits and attacker rolled any 6, minimum 1 damage
+      // Natural Six: did the attacker roll any 6?
       const hasNaturalSix = dice.some(d => d === 6);
 
-      // Damage = successes − defense (per core rules), minimum 0
-      // Natural Six guarantees minimum 1 damage if the attack hits at all
+      // Natural Six: any 6 always does at least 1 damage, and nothing blocks that point
       let damage = Math.max(0, successes - defenseD);
-      if (hasNaturalSix && successes > 0 && damage === 0) damage = 1;
+      const sixPoint = hasNaturalSix ? 1 : 0;
+      if (sixPoint && damage === 0) damage = 1;
 
-      // Tough / Tougher / Toughest: roll to ignore each damage point
+      // Tough / Tougher: roll to ignore damage beyond the Natural Six point
       const defAbil = (defenderUnit.special || []).map(a => (typeof a === 'string' ? a : (a.name || '')).toLowerCase());
-      if (damage > 0) {
+      const dicePerWound = defAbil.includes('tougher') ? 2 : defAbil.includes('tough') ? 1 : 0;
+      if (dicePerWound > 0 && damage > sixPoint) {
         let ignored = 0;
-        const dicePerWound = defAbil.includes('toughest') ? 3 : defAbil.includes('tougher') ? 2 : defAbil.includes('tough') ? 1 : 0;
-        if (dicePerWound > 0) {
-          for (let i = 0; i < damage; i++) {
-            for (let j = 0; j < dicePerWound; j++) {
-              if (Math.floor(Math.random() * 6) + 1 >= 5) { ignored++; break; }
-            }
+        for (let i = sixPoint; i < damage; i++) {
+          for (let j = 0; j < dicePerWound; j++) {
+            if (Math.floor(Math.random() * 6) + 1 >= 5) { ignored++; break; }
           }
-          if (ignored > 0) simLog(defenderUnit.name + ' shrugs off ' + ignored + ' wound(s) (Tough).', 'combat');
         }
-        damage = Math.max(0, damage - ignored);
+        if (ignored > 0) simLog(defenderUnit.name + ' shrugs off ' + ignored + ' wound(s) (Tough).', 'combat');
+        damage -= ignored;
       }
 
       if (showDialog !== false) showRollDialog(attackerUnit, defenderUnit, dice, successes, defenseD, damage, false, luckyBreak);

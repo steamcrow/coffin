@@ -4,9 +4,9 @@
   "abilities": {
     "aim": {
       "_id": "R-ABIL-A-AIM",
-      "timing": "once_per_activation",
-      "desc_short": "Sacrifice movement for +1 die on a ranged attack.",
-      "desc_long": "Once Per Activation. This unit may sacrifice movement to gain +1 die on its next ranged attack. Declare before rolling."
+      "timing": "main_action",
+      "desc_short": "Stand still for +1 die on next ranged attack.",
+      "desc_long": "Main Action. Cannot Move this activation; gain +1 die on next ranged attack."
     },
     "ambush": {
       "_id": "R-ABIL-A-AMBUSH",
@@ -17,8 +17,8 @@
     "anchor": {
       "_id": "R-ABIL-A-ANCHOR",
       "timing": "passive",
-      "desc_short": "Cannot be moved by enemy effects.",
-      "desc_long": "Passive. This unit cannot be moved by enemy abilities or effects. Ignores knockback and displacement."
+      "desc_short": "Cannot be moved.",
+      "desc_long": "Passive. Cannot be moved by enemy abilities or effects. Ignores knockback and displacement."
     },
     "assistant": {
       "_id": "R-ABIL-A-ASSISTANT",
@@ -41,8 +41,8 @@
     "armored": {
       "_id": "R-ABIL-A-ARMORED",
       "timing": "passive",
-      "desc_short": "Ignore the first point of damage from attacks.",
-      "desc_long": "Passive. The first point of damage this unit would take from an attack is ignored. Does not apply to automatic damage unless stated."
+      "desc_short": "Reduces damage by 1.",
+      "desc_long": "Passive. Reduce damage taken by 1 (minimum 0). Does not affect terrain/environmental damage. It cannot block the 1 damage from a Natural Six."
     }
   }
 }

@@ -78,7 +78,7 @@
       "_id": "R-ABIL-C-LINGERING-HEX",
       "timing": "passive",
       "desc_short": "Hex Markers persist beyond end of round.",
-      "desc_long": "Passive. This unit's Hex effects do not expire at end of round. Each Hex Marker placed by this unit persists until the end of the target's next activation. Each Hex Marker reduces the target's attack and Quality dice by 1 (minimum 1 die). A target may carry a maximum of 3 Hex Markers at once."
+      "desc_long": "Passive. This unit's Hex effects do not expire at end of round. Each Hex Marker placed by this unit persists until the end of the target's next activation. Each Hex Marker reduces the target's attack and Quality dice by 1 (with no dice left, roll 1 die: only 5 or 6 succeeds). These markers are an exception to the stacking limit. A target may carry a maximum of 3 Hex Markers at once."
     },
     "petrify": {
       "_id": "R-ABIL-C-PETRIFY",
@@ -155,8 +155,8 @@
     "hex": {
       "_id": "R-ABIL-C-HEX",
       "timing": "passive",
-      "desc_short": "Temporary Quality reduction.",
-      "desc_long": "Passive. On successful hit, target suffers -1 Quality until end of its next activation."
+      "desc_short": "Target rolls 1 fewer die.",
+      "desc_long": "Passive. On a successful hit, the target is Hexed until the end of its next activation: -1 die on all rolls. Its Quality does not drop. Does not stack."
     },
     "venom": {
       "_id": "R-ABIL-C-VENOM",
@@ -179,8 +179,8 @@
     "demolition": {
       "_id": "R-ABIL-C-DEMOLITION",
       "timing": "passive",
-      "desc_short": "Extra damage vs structures.",
-      "desc_long": "Passive. Deals double damage to structures and terrain features."
+      "desc_short": "Wrecks terrain and structures.",
+      "desc_long": "Passive. Deals double damage to structures and terrain. It may also spend a full activation in base contact with a terrain feature, barricade or wall section to destroy it at the end of the round (some structures need 2 activations)."
     },
     "down_the_hatch": {
       "_id": "R-ABIL-C-DOWN-THE-HATCH",
@@ -221,8 +221,8 @@
     "under_fire": {
       "_id": "R-ABIL-C-UNDER-FIRE",
       "timing": "passive",
-      "desc_short": "Pin and weaken target.",
-      "desc_long": "Passive. On successful ranged hit: target is Pinned AND suffers -1 Quality until end of its next activation."
+      "desc_short": "Ranged hit pins and rattles the target.",
+      "desc_long": "Passive. On successful ranged hit: target is Pinned AND suffers -1 die on all rolls until the end of its next activation."
     },
     "universal_terror": {
       "_id": "R-ABIL-C-UNIVERSAL-TERROR",
