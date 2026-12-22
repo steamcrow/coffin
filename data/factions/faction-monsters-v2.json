@@ -314,7 +314,7 @@
         "per_points": 9999,
         "note": "Scenario-placed only. Not drafted into rosters."
       },
-      "abilities": ["wandering_route"],
+      "abilities": ["random_movement"],
       "lore": "The Vendomat appeared one morning without explanation — ten feet of clanking iron and carved pumpkin, wandering the canyon floor with a stock of supplies and a coin slot in its chest. Nobody knows who built it. Nobody attacks it twice.",
       "tactics": "The Vendomat wanders at Move 6\". Any faction can spend an action and 2 Gildren to buy supplies — first come, first served. Stock is limited. It fights back if attacked, and its death explosion punishes the whole board. Smart players leave it alone and race to reach it.",
       "temperament": "Wandering",

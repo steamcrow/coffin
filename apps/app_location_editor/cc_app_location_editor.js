@@ -804,7 +804,7 @@
         '<input type="checkbox" ' + (hasVendomat?'checked':'') + ' onchange="ccLeSetField(\'npc_vendomat\',this.checked)">' +
         '<span>' +
           '<strong style="color:#d4822a">🎃 Vendomat</strong> — wandering brass automaton vendor. ' +
-          'Moves d6" each round. Sells VitaGood, Spare Parts, and Food for 2 Gildren each.' +
+          'Moves 6" each round. Sells VitaGood, Spare Parts, and Food for 2 Gildren each.' +
           '<div class="cc-le-npc-warn">Explodes on death — every model within 10" takes 1 automatic hit.</div>' +
         '</span>' +
       '</label>' +

@@ -1128,7 +1128,7 @@ class ScenarioBrain {
         name:      'The Vendomat',
         emoji:     '🎃',
         placement: 'random_board_quarter',
-        note:      'Place in any board quarter. It moves d6" in a random direction at the start of each round.',
+        note:      'Place in any board quarter. It moves 6" in a random direction at the start of each round.',
         warning:   'Explodes on death — every model within 10" takes 1 automatic hit.'
       });
       console.log('  🎃 VENDOMAT IS HERE');

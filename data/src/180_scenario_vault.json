@@ -247,7 +247,7 @@
           "type": "escort",
           "resource": "vitagood",
           "notes": [
-            "The Vendomat wanders d6 inches in a random direction each round.",
+            "The Vendomat wanders 6 inches in a random direction each round.",
             "VitaGood can only be purchased — not stolen directly from the Vendomat (it has a hatchet and explodes on death).",
             "Once purchased, the VitaGood token can be stolen from the carrier by any enemy unit in base contact (STEAL action, Quality test).",
             "The VitaGood must exit the board on the purchasing faction's deployment edge to score."
@@ -265,7 +265,7 @@
       "wandering_npc": {
         "id": "vendomat",
         "placement": "center_board",
-        "note": "Place the Vendomat at board center. It wanders d6 inches each round before initiative. It must be reached and purchased from — not attacked."
+        "note": "Place the Vendomat at board center. It wanders 6 inches each round before initiative. It must be reached and purchased from — not attacked."
       },
       "monster_pressure": {
         "desc_long": "Low danger scenario. No monster pressure unless Danger is raised by Warden.",
@@ -625,7 +625,7 @@
           "resource": "mixed",
           "notes": [
             "The Vendomat begins at route_start and follows a defined path with 3 marked Supply Stops.",
-            "At the start of each round, before initiative, the Vendomat moves d6 inches along the route toward the next Supply Stop.",
+            "At the start of each round, before initiative, the Vendomat moves 6 inches along the route toward the next Supply Stop.",
             "The first time it reaches each Supply Stop, roll 1d6: 1-2 = Water, 3-4 = Canyon Dan's Food, 5-6 = Medicine. Place 2 matching supply tokens at that stop.",
             "Any unit in base contact with a supply token may collect it with 1 Action.",
             "Water may be spent to heal 1 HP or remove Fatigue. Canyon Dan's may be consumed to gain +1 on the next Morale or Quality test. Medicine may be spent to heal 1 HP or ignore the next injury effect suffered this round.",
