@@ -264,11 +264,10 @@
       "composition": { "per_points": 300 },
       "abilities": [
         "monster_tracker",
-        "the_queens_mark",
-        "master_of_the_hounds"
+        "the_queens_mark"
       ],
       "lore": "The aristocratic hunter of the Court. He views the monsters of the Canyon not as living beings, but as escaped property to be cataloged and culled.",
-      "tactics": "Ranged harasser and marker. The Queen's Mark grants all friendly units +1 to hit against a designated target — apply it to whatever your Executioner is hunting for devastating results. Monster Tracker reveals Stealth units, invaluable against Crow Rangers and Canyon Jackals. Brass Bow extends range to 24\" for genuine back-line sniping.",
+      "tactics": "Ranged harasser and marker. The Queen's Mark grants all friendly units +1 to hit against a designated target — apply it to whatever your Executioner is hunting for devastating results. Monster Tracker lets him ignore Stealth, invaluable against Crow Rangers and Canyon Jackals. Brass Bow extends range to 24\" for genuine back-line sniping.",
       "unit_tags": ["scout", "ranged", "specialist", "monster_hunter"],
       "terrain_preferences": ["woods", "vertical", "elevated"],
       "objective_keywords": ["recon", "assassination", "tracking"],
@@ -281,7 +280,7 @@
           "name": "The Queen's Arrow",
           "cost": 10,
           "type": "Weapon",
-          "desc_short": "High Huntsman gains +2 to hit against a target with the_queens_mark active."
+          "desc_short": "High Huntsman gains +2 dice instead of +1 against a target with The Queen's Mark."
         },
         {
           "name": "Brass Bow",

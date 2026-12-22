@@ -64,9 +64,8 @@
       "category": "Support and magic",
       "_id": "R-ABIL-J-MONSTER-TRACKER",
       "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The High Huntsman can track and locate hidden monster units.",
-      "desc_long": "STUB. Passive. This unit may see through Stealth on Monster-type units within 18\". Additionally, once per game, this unit may reveal the exact position of any one Hidden or Stealthed enemy unit anywhere on the table as a free action at the start of its activation. (Placeholder — needs design review.)"
+      "desc_short": "His attacks ignore Stealth.",
+      "desc_long": "Passive. This unit's attacks ignore Stealth."
     },
 
     "the_queens_mark": {
@@ -74,9 +73,8 @@
       "word": "Mark",
       "_id": "R-ABIL-J-THE-QUEENS-MARK",
       "timing": "main_action",
-      "stub": true,
-      "desc_short": "STUB. The High Huntsman designates a target for the whole court to focus on.",
-      "desc_long": "STUB. Main Action. Once per round. Choose one enemy unit within line of sight. Until the end of the round, all friendly Crow Queen units gain +1 die to hit that target. Only one target may carry the Queen's Mark at a time. (Placeholder — needs design review.)"
+      "desc_short": "The High Huntsman designates a target for the whole court to focus on.",
+      "desc_long": "Main Action. Once per round. Choose one enemy unit within line of sight. Until the end of the round, all friendly Crow Queen units gain +1 die to hit that target. Only one target may carry the Queen's Mark at a time."
     },
 
     "master_of_the_hounds": {
