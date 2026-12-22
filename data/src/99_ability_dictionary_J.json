@@ -119,9 +119,8 @@
       "category": "Fear and morale",
       "_id": "R-ABIL-J-DIRGE-OF-THE-FALLEN-EMPIRE",
       "timing": "main_action",
-      "stub": true,
-      "desc_short": "STUB. The Dark Skald's music forces Morale tests on enemies near Consecrated Ground.",
-      "desc_long": "STUB. Main Action. Once per round. All enemy units within 8\" of any Consecrated Ground marker or within 8\" of the Dark Skald must immediately test Morale at -1 die. On a failure, they become Shaken. On a Panic result, they must move away from the nearest Consecrated Ground marker. (Placeholder — needs design review.)"
+      "desc_short": "Enemies near him or Consecrated Ground test Morale.",
+      "desc_long": "Main Action. Once per round. Enemy units within 8\" of this unit or of a Consecrated Ground marker must test Morale. If they fail, they become Shaken."
     },
 
     "shattering_chord": {
@@ -129,9 +128,8 @@
       "category": "Attacking",
       "_id": "R-ABIL-J-SHATTERING-CHORD",
       "timing": "main_action",
-      "stub": true,
-      "desc_short": "STUB. A devastating sonic attack that damages and disorients.",
-      "desc_long": "STUB. Main Action. Once per game. Ranged sonic attack (12\", Blast). Roll this unit's Quality against all units in the blast area. On a hit, deal 1 damage and apply Rattled. Units with gas_mask are not immune — this is vibration, not gas. (Placeholder — needs design review.)"
+      "desc_short": "Once per game sound blast: 1 damage and Rattled.",
+      "desc_long": "Main Action. Once per game. Ranged sonic attack (12\", Blast). Roll this unit's Quality against all units in the blast area. On a hit, deal 1 damage and apply Rattled. Units with Audio Suppression are immune."
     },
 
     "courtly_inspiration": {

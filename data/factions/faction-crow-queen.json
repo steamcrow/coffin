@@ -342,10 +342,10 @@
       "abilities": [
         "dirge_of_the_fallen_empire",
         "shattering_chord",
-        "courtly_inspiration"
+        "inspire"
       ],
       "lore": "The historian of Monstru's glory. His music vibrates with the weight of thousands of years of tradition.",
-      "tactics": "Support mystic. Dirge of the Fallen Empire forces Morale tests on enemies near Consecrated Ground markers — combine with the Queen's Consecration Engine to maximize the affected area. Shattering Chord is a once-per-game Sonic Blast that bypasses Cover. Courtly Inspiration provides a passive morale buffer across nearby Court allies. Witch-Stitched Silks brings D3 for a fragile backline unit.",
+      "tactics": "Support mystic. Dirge of the Fallen Empire forces Morale tests on enemies near Consecrated Ground markers — combine with the Queen's Consecration Engine to maximize the affected area. Shattering Chord is a once-per-game sonic Blast. Inspire gives nearby Court allies +1 on Morale checks. Witch-Stitched Silks brings D3 for a fragile backline unit.",
       "unit_tags": ["mystic", "support", "bard", "aoe"],
       "terrain_preferences": ["backline", "elevated", "ritual_sites"],
       "objective_keywords": ["morale", "defense", "area_denial"],
