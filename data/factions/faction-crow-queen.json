@@ -310,7 +310,7 @@
         "stealth"
       ],
       "lore": "A twisted performer whose jokes always end in blood. He mocks the freedom of the Canyon dwellers until they descend into a mindless rage.",
-      "tactics": "Disruption specialist. Cruel Jest forces enemies to charge toward the Jester — use this to pull them out of position or into Consecrated Ground where the Queen's Law applies. Maddening Mimicry can copy an enemy Leader's abilities, including Inspire or Authority, for one activation. Acrobatic Leap lets him pass through units freely. The King's Humiliation is a once-per-game Hero debuff that can flip a Hero fight.",
+      "tactics": "Disruption specialist. Cruel Jest forces enemies to charge toward the Jester — use this to pull them out of position or into Consecrated Ground where the Queen's Law applies. Maddening Mimicry copies an enemy's active ability, once per game. Acrobatic Leap lets him pass through models freely. The King's Humiliation is a once-per-game Hero debuff that can flip a Hero fight.",
       "unit_tags": ["rogue", "disruption", "stealth", "fast"],
       "terrain_preferences": ["dense_cover", "ruins", "urban"],
       "objective_keywords": ["sabotage", "distraction", "infiltration"],

@@ -92,9 +92,8 @@
       "category": "Control and sabotage",
       "_id": "R-ABIL-J-MADDENING-MIMICRY",
       "timing": "main_action",
-      "stub": true,
-      "desc_short": "STUB. The Court Jester mimics an enemy ability, using it against them.",
-      "desc_long": "STUB. Main Action. Once per game. Choose one enemy unit within 12\" that has a named active ability. This unit may immediately use that ability as if it were its own for this activation only. The copied ability uses this unit's Quality stat. (Placeholder — needs design review.)"
+      "desc_short": "The Court Jester mimics an enemy ability, using it against them.",
+      "desc_long": "Main Action. Once per game. Choose one enemy unit within 12\" that has a named active ability. This unit may immediately use that ability as if it were its own for this activation only. The copied ability uses this unit's Quality stat."
     },
 
     "acrobatic_leap": {
@@ -102,9 +101,8 @@
       "category": "Moving",
       "_id": "R-ABIL-J-ACROBATIC-LEAP",
       "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The Court Jester can leap over obstacles and units during movement.",
-      "desc_long": "STUB. Passive. This unit may move through and over other units (friend and foe) during its movement. It does not trigger reactions when passing through. If it ends its movement in base contact with an enemy, it counts as having charged for Impact purposes. (Placeholder — needs design review.)"
+      "desc_short": "Moves through other models without triggering reactions.",
+      "desc_long": "Passive. This unit may move through other models. This doesn't trigger reactions."
     },
 
     "cruel_jest": {
@@ -112,9 +110,8 @@
       "category": "Control and sabotage",
       "_id": "R-ABIL-J-CRUEL-JEST",
       "timing": "main_action",
-      "stub": true,
-      "desc_short": "STUB. The Court Jester taunts an enemy into a mindless charge.",
-      "desc_long": "STUB. Main Action. Range 8\". Choose one enemy unit. That unit must pass a Quality test or immediately move its full Move stat directly toward the Court Jester. This movement may trigger terrain effects and does not count as a charge. (Placeholder — needs design review.)"
+      "desc_short": "The Court Jester taunts an enemy into a mindless charge.",
+      "desc_long": "Main Action. Range 8\". Choose one enemy unit. That unit must pass a Quality test or immediately move its full Move stat directly toward the Court Jester. This movement may trigger terrain effects and does not count as a charge."
     },
 
     "dirge_of_the_fallen_empire": {
