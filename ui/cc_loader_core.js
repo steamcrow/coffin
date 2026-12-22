@@ -715,11 +715,19 @@ console.log('[FIRE] cc_loader_core.js EXECUTING \u2014 LAYER 3');
     _cssReady.then(function () { _cssDone = true; maybeFinish(); });
   }
 
+  // A page can open straight into one app with data-cc-app="faction_builder"
+  function startShell() {
+    renderLauncher();
+    var root = document.getElementById('cc-master-shell-root');
+    var appId = root && root.getAttribute('data-cc-app');
+    if (appId && APPS[appId]) loadApp(appId);
+  }
+
   function initOrObserve() {
     var root = document.getElementById('cc-master-shell-root');
     if (root) {
       root.removeAttribute('data-cc-loading');
-      boot(renderLauncher);
+      boot(startShell);
       return;
     }
     var checks = 0;
@@ -729,7 +737,7 @@ console.log('[FIRE] cc_loader_core.js EXECUTING \u2014 LAYER 3');
       if (r) {
         clearInterval(timer);
         r.removeAttribute('data-cc-loading');
-        boot(renderLauncher);
+        boot(startShell);
       } else if (checks >= 20) {
         clearInterval(timer);
         console.error('[CC] Could not find #cc-master-shell-root after 10s');
