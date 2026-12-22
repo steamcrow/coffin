@@ -285,3 +285,8 @@
   .cc-intro-callout, .cc-intro-block  { background: #f5f5f5 !important; border: 1px solid #999 !important; color: #000 !important; }
   .cc-ability-link { display: none; }
 }
+
+
+/* ===== Rule cards: easy to scan ===== */
+.cc-rule-content .cc-ability-card { padding: 0.9rem 1.1rem; margin-bottom: 0.75rem; }
+.cc-rule-content .fw-bold { font-weight: 700; color: var(--cc-primary); }

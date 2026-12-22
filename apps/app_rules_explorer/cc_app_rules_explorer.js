@@ -298,12 +298,8 @@ console.log("📘 Rules Explorer app loaded");
       const data = faction.data;
       let html = '';
 
-      if (data.desc_long) {
-        html += `<div class="cc-callout mb-4">${esc(data.desc_long)}</div>`;
-      }
-      if (data.lore) {
-        html += `<div class="mb-4"><p>${esc(data.lore)}</p></div>`;
-      }
+      const { units, desc_short, faction: factionName, ...about } = data;
+      html += renderDocument(about);
 
       if (data.units && Array.isArray(data.units)) {
         html += `<h3 class="cc-faction-units-header">Units</h3>`;
@@ -377,11 +373,12 @@ console.log("📘 Rules Explorer app loaded");
                         } catch (e) {}
                       } else if (ability && typeof ability === 'object') {
                         abilityName   = ability.name   || '';
-                        abilityEffect = ability.desc_short || '';
+                        abilityEffect = ability.effect || ability.desc_long || ability.desc_short || '';
                       }
-                      const tooltipText = abilityEffect || abilityName;
-                      const titleAttr   = ` title="${tooltipText.replace(/"/g, '&quot;')}"`;
-                      return `<span class="cc-badge cc-badge-help"${titleAttr}>${esc(abilityName)}</span>`;
+                      if (abilityEffect) {
+                        return `<div class="w-100"><strong>${esc(abilityName)}:</strong> ${esc(abilityEffect)}</div>`;
+                      }
+                      return `<span class="cc-badge">${esc(abilityName)}</span>`;
                     }).join(' ')}
                   </div>
                 </div>
@@ -394,6 +391,8 @@ console.log("📘 Rules Explorer app loaded");
                 </div>
               ` : ''}
 
+              ${renderUnitExtras(unit)}
+
             </div>
           `;
         });
@@ -402,10 +401,19 @@ console.log("📘 Rules Explorer app loaded");
       return html;
     }
 
+    // Everything on a unit that the card above does not already show
+    function renderUnitExtras(unit) {
+      const SHOWN = ['name', 'faction', 'cost', 'type', 'lore', 'quality', 'defense', 'move', 'range',
+                     'weapon', 'weapon_properties', 'abilities', 'tactics'];
+      const rest = Object.fromEntries(Object.entries(unit).filter(([k]) => !SHOWN.includes(k)));
+      const body = renderBody(rest, 1);
+      return body ? `<details class="mt-2"><summary class="cc-accent-label">More about this unit</summary>${body}</details>` : '';
+    }
+
     // ---- RENDER CAMPAIGN ----
     function renderCampaign() {
       if (!campaignData) return '<div class="cc-muted">Campaign system not loaded</div>';
-      return renderNestedSection('', campaignData.data, 0);
+      return renderDocument(campaignData.data);
     }
 
     // ---- EXCLUDED IDS ----
@@ -796,197 +804,95 @@ console.log("📘 Rules Explorer app loaded");
     }
 
     // ============================================
-    // IMPROVED RENDERING SYSTEM
+    // ONE RENDERER FOR EVERY RULES FILE
+    // It walks the whole JSON and shows every piece of text.
+    // New fields show up on their own - no field lists to update.
     // ============================================
 
-    const PROSE_FIELDS = [
-      'philosophy', 'text', 'long', 'desc_long', 'short', 'desc_short', 'effect', 'description',
-      'design_intent', 'definition', 'pool', 'logic', 'resolution',
-      'trigger', 'thematic_reason', 'golden_rule', 'fast_resolution',
-      'action_cost', 'completion', 'format',
-    ];
+    // Behind-the-scenes keys that players never need to read.
+    const HIDDEN_KEYS = new Set([
+      'id', 'Id', 'ID', 'type_id', 'file', 'version', 'scale',
+      'group', 'word', 'level', 'category', 'references', 'ability_dictionary_refs',
+    ]);
+    const DOC_TYPES  = new Set(['rules_section', 'ability_dictionary', 'faction', 'vault', 'system']);
+    const TEXT_KEYS  = new Set(['desc_long', 'long', 'desc_short', 'short', 'text', 'description']);
+    const PASS_KEYS  = new Set(['sections', 'abilities', 'properties']); // wrappers: no heading of their own
 
-    const LIST_FIELDS = [
-      'usage', 'guidelines', 'modifiers', 'restrictions', 'choices',
-      'process', 'sources', 'examples', 'effects', 'penalties',
-      'recovery', 'blockers', 'non_blockers', 'absolute',
-      'negation_triggers', 'terrain_trait_interactions',
-      'flexibility', 'common_actions_list', 'maintenance_steps',
-      'rules', 'logic_triggers', 'type_rules',
-    ];
+    const isCode = (v) => typeof v === 'string' && /^R-[A-Z0-9-]+$/i.test(v.trim());
 
-    const NESTED_FIELDS = [
-      'sections', 'mechanics', 'options', 'melee_rules', 'ranged_rules',
-      'rules_hooks', 'outcomes', 'status_conditions', 'attack_fundamentals',
-      'damage_resolution', 'the_morale_test', 'six_based_effects',
-      'cover_mechanics', 'movement_basics', 'terrain_penalties',
-      'model_interaction', 'engagement_and_pressure', 'verticality',
-      'trait_priority', 'activation_cycle', 'the_activation',
-      'round_definition', 'action_summaries', 'line_of_sight',
-      'initiative_logic',
-    ];
-
-    function renderProseField(label, value) {
-      if (!value) return '';
-      if (label === 'short' || label === 'desc_short' || label === 'text') return '';
-
-      const lowerLabel = label.toLowerCase();
-      if (lowerLabel.includes('id') || lowerLabel === 'ref' || lowerLabel === 'reference') return '';
-
-      let text = '';
-      if (typeof value === 'string') {
-        text = value;
-      } else if (value && typeof value === 'object') {
-        text = value.text || value.desc_long || value.desc_short || '';
-      }
-      if (!text) return '';
-      if (typeof text === 'string' && text.trim().match(/^R-[A-Z0-9-]+$/i)) return '';
-
-      if (label === 'long' || label === 'desc_long' || label === 'text') {
-        return `<p class="mb-3">${esc(text)}</p>`;
-      }
-
-      const className = label.toLowerCase().includes('philosophy') ? 'fw-semibold' : '';
-      return `
-        <div class="mb-3">
-          <div class="cc-field-label">${esc(titleize(label))}</div>
-          <p class="${className} mb-0">${esc(text)}</p>
-        </div>
-      `;
-    }
-
-    function renderList_Content(label, arr) {
-      if (!Array.isArray(arr) || !arr.length) return '';
-
-      const items = arr.map(item => {
-        if (typeof item === 'string') {
-          return `<li>${esc(item)}</li>`;
-        } else if (item && typeof item === 'object') {
-          if (item.name && (item.desc_short || item.desc_long)) {
-            return `<li><strong>${esc(item.name)}:</strong> ${esc(item.desc_long || '')}</li>`;
-          } else if (item.value && item.desc_long) {
-            return `<li><strong>${esc(item.value)}:</strong> ${esc(item.desc_long)}</li>`;
-          } else if (item.trait && item.result) {
-            return `<li><strong>${esc(item.trait)}:</strong> ${esc(item.result)}</li>`;
-          } else if (item.id && item.name) {
-            return `<li>${esc(item.name || item.id)}</li>`;
-          } else {
-            const parts = Object.entries(item)
-              .filter(([k]) => !k.startsWith('_'))
-              .map(([k, v]) => `<strong>${esc(titleize(k))}:</strong> ${esc(v)}`)
-              .join(' • ');
-            return `<li>${parts}</li>`;
-          }
-        }
-        return '';
-      }).filter(Boolean).join('');
-
-      if (!items) return '';
-
-      return `
-        <div class="mb-3">
-          <div class="cc-field-label">${esc(titleize(label))}</div>
-          <ul>${items}</ul>
-        </div>
-      `;
-    }
-
-    function renderNestedSection(label, obj, depth = 0) {
-      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '';
-      if (depth >= 5) return '';
-
-      let html = '';
-
-      const isAbilityDict = Object.values(obj).every(v =>
-        typeof v === 'string' || (v && typeof v === 'object' && (v.desc_short || v.desc_long))
-      );
-
-      if (isAbilityDict) {
-        html += `
-          <div class="mb-4">
-            <div class="cc-field-label">${esc(titleize(label))}</div>
-            ${renderAbilityDictionary(obj)}
-          </div>
-        `;
-        return html;
-      }
-
-      const hasTitle    = obj.title || obj.name;
-      const headerTag   = depth <= 1 ? 'h3' : depth === 2 ? 'h4' : 'h5';
-      const headerClass = 'cc-section-title';
-
-      if (hasTitle) {
-        const displayTitle = obj.title || obj.name || titleize(label);
-        const labelTitle   = titleize(label);
-        if (displayTitle && displayTitle.match(/^R-[A-Z0-9-]+$/i)) {
-          // skip ID-looking titles
-        } else if (displayTitle.toLowerCase() === labelTitle.toLowerCase()) {
-          // skip duplicates
-        } else {
-          html += `<${headerTag} class="${headerClass} mt-4 mb-2">${esc(displayTitle)}</${headerTag}>`;
-        }
-      }
-
-      for (const field of PROSE_FIELDS)  if (obj[field]) html += renderProseField(field, obj[field]);
-      for (const field of LIST_FIELDS)   if (obj[field]) html += renderList_Content(field, obj[field]);
-
-      for (const field of NESTED_FIELDS) {
-        if (obj[field] && typeof obj[field] === 'object') {
-          if (Array.isArray(obj[field])) {
-            html += renderList_Content(field, obj[field]);
-          } else {
-            const nestedKeys = Object.keys(obj[field]).filter(k => !k.startsWith('_'));
-            for (const nestedKey of nestedKeys) {
-              html += renderNestedSection(nestedKey, obj[field][nestedKey], depth + 1);
-            }
-          }
-        }
-      }
-
-      const processedFields = new Set([
-        ...PROSE_FIELDS, ...LIST_FIELDS, ...NESTED_FIELDS,
-        'title', 'Title', 'name', 'Name', '_id', 'id', 'Id', 'ID',
-        'type', 'design_intent', 'designer_notes',
-        'effect', 'Effect', 'restriction', 'Restriction', 'trigger', 'Trigger',
-        'short', 'Short', 'desc_short', 'desc_long',
-      ]);
-
-      const remainingFields = Object.entries(obj).filter(([k, v]) => {
-        if (processedFields.has(k))  return false;
-        if (k.startsWith('_'))       return false;
-        const lowerKey = k.toLowerCase();
-        if (lowerKey.includes('id') || lowerKey.includes('ref')) return false;
-        if (v === undefined || v === null || v === '')            return false;
-        if (typeof v === 'string') {
-          const t = v.trim();
-          if (t.match(/^R-[A-Za-z0-9-]+$/))  return false;
-          if (t.match(/^[A-Z0-9]{8,}-/))      return false;
-          if (t.length < 3)                   return false;
-        }
+    function visibleEntries(obj) {
+      const hasLong = Boolean(obj.desc_long || obj.long);
+      return Object.entries(obj).filter(([k, v]) => {
+        if (k.startsWith('_') || HIDDEN_KEYS.has(k))    return false;
+        if (k === 'title' || k === 'name')              return false; // used as the heading
+        if (k === 'type' && DOC_TYPES.has(v))           return false;
+        if (hasLong && (k === 'desc_short' || k === 'short')) return false;
+        if (v === null || v === undefined || v === '' || isCode(v)) return false;
         return true;
       });
+    }
 
-      if (remainingFields.length > 0) {
-        html += '<div class="mb-3">';
-        for (const [key, value] of remainingFields) {
-          if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-            html += `
-              <div class="cc-kv mb-1">
-                <div class="cc-k">${esc(titleize(key))}</div>
-                <div class="cc-v">${esc(value)}</div>
-              </div>
-            `;
-          } else if (Array.isArray(value)) {
-            html += renderList_Content(key, value);
-          } else if (value && typeof value === 'object') {
-            html += renderNestedSection(key, value, depth + 1);
-          }
+    function headingFor(obj, key) {
+      const own = obj.title || obj.name;
+      const base = (typeof own === 'string' && !isCode(own)) ? own : (key ? titleize(key) : '');
+      return obj.roll !== undefined ? `${obj.roll} — ${base}` : base;
+    }
+
+    function labelled(label, body) {
+      return `<div class="mt-2"><div class="cc-field-label">${esc(titleize(label))}</div>${body}</div>`;
+    }
+
+    function renderValue(key, value, depth) {
+      if (Array.isArray(value)) {
+        if (!value.length) return '';
+        if (value.every(v => typeof v !== 'object')) {
+          return labelled(key, `<ul class="mb-0">${value.map(v => `<li>${esc(v)}</li>`).join('')}</ul>`);
         }
-        html += '</div>';
+        const cards = value.map(v => (v && typeof v === 'object')
+          ? renderEntry('', v, depth + 1)
+          : `<p class="mb-1">${esc(v)}</p>`).join('');
+        return key === 'results' ? cards : labelled(key, cards);
       }
+      if (value && typeof value === 'object') {
+        if (PASS_KEYS.has(key)) {
+          return Object.entries(value)
+            .filter(([k, v]) => !k.startsWith('_') && k !== 'title' && !isCode(v))
+            .map(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v))
+              ? renderEntry(k, v, depth)
+              : renderValue(k, v, depth)).join('');
+        }
+        return renderEntry(key, value, depth + 1);
+      }
+      const text = typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value;
+      if (TEXT_KEYS.has(key)) return `<p class="mb-2">${esc(text)}</p>`;
+      return `<div class="mt-1"><strong>${esc(titleize(key))}:</strong> ${esc(text)}</div>`;
+    }
 
-      if (html) return `<div class="cc-section mb-4">${html}</div>`;
-      return '';
+    function renderBody(obj, depth) {
+      // main description first, then everything else in file order
+      return visibleEntries(obj)
+        .sort(([a], [b]) => Number(TEXT_KEYS.has(b)) - Number(TEXT_KEYS.has(a)))
+        .map(([k, v]) => renderValue(k, v, depth))
+        .join('');
+    }
+
+    // depth 1 = a card; deeper = a labelled block inside that card
+    function renderEntry(key, obj, depth) {
+      const heading = headingFor(obj, key);
+      const body    = renderBody(obj, depth);
+      if (!body && !heading) return '';
+      const head = heading ? `<div class="fw-bold mb-1">${esc(heading)}</div>` : '';
+      return depth <= 1
+        ? `<div class="cc-ability-card p-3 mb-2">${head}${body}</div>`
+        : `<div class="mt-2 ps-2">${head}${body}</div>`;
+    }
+
+    // A whole document: intro text at the top, then one card per section
+    function renderDocument(doc) {
+      return visibleEntries(doc)
+        .sort(([a], [b]) => Number(TEXT_KEYS.has(b)) - Number(TEXT_KEYS.has(a)))
+        .map(([k, v]) => renderValue(k, v, 0))
+        .join('');
     }
 
     function renderAbilityDictionary(dict) {
@@ -1040,10 +946,7 @@ console.log("📘 Rules Explorer app loaded");
                   </button>
                 </div>
               </div>
-              ${a.desc_long ? `<p class="mb-1">${esc(a.desc_long)}</p>` : ''}
-              ${a.trigger     ? `<div class="mt-1"><strong>Trigger:</strong> ${esc(a.trigger)}</div>` : ''}
-              ${a.restriction ? `<div class="cc-muted small mt-1">${esc(a.restriction)}</div>` : ''}
-              ${a.restrictions ? `<div class="cc-muted small mt-1">${esc(Array.isArray(a.restrictions) ? a.restrictions.join(' • ') : a.restrictions)}</div>` : ''}
+              ${renderBody(Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'timing')), 1)}
             </div>
           `;
         })
@@ -1051,147 +954,19 @@ console.log("📘 Rules Explorer app loaded");
     }
 
 
-    // ---- VAULT RENDERER ----
-    // Vaults (Visibility, Locomotion, Combat, Morale) are rendered as cards
-    // matching the ability dictionary style: bold title, desc_long as the
-    // definition, then compact supporting details. desc_short is never shown.
-    function renderVaultDictionary(content) {
-      const SKIP_KEYS = new Set([
-        '_id', 'id', 'ID', 'Id', 'type', 'title', 'Title',
-        'desc_short', 'desc_long', 'fast_resolution',
-        '_migrated', '_migrated_at',
-      ]);
-
-      // Render supporting detail (arrays, strings, nested objects) compactly
-      function renderDetail(label, value) {
-        if (!value) return '';
-        const l = `<span class="cc-muted small text-uppercase" style="letter-spacing:.05em;">${esc(titleize(label))}:</span> `;
-
-        if (typeof value === 'string' || typeof value === 'number') {
-          if (String(value).match(/^R-[A-Z0-9-]+$/i)) return '';
-          return `<div class="mt-1 small">${l}${esc(String(value))}</div>`;
-        }
-
-        if (Array.isArray(value)) {
-          if (!value.length) return '';
-          const items = value.map(item => {
-            if (typeof item === 'string') return `<li>${esc(item)}</li>`;
-            if (item && typeof item === 'object') {
-              const t = item.trait || item.name || item.value || '';
-              const r = item.result || item.trigger || item.effect || item.desc_long || '';
-              if (t && r) return `<li><strong>${esc(t)}:</strong> ${esc(r)}</li>`;
-              if (t) return `<li>${esc(t)}</li>`;
-            }
-            return '';
-          }).filter(Boolean).join('');
-          if (!items) return '';
-          return `<div class="mt-1 small">${l}<ul class="mb-0 ps-3">${items}</ul></div>`;
-        }
-
-        if (typeof value === 'object') {
-          const parts = Object.entries(value)
-            .filter(([k]) => !k.startsWith('_') && k !== 'id')
-            .map(([k, v]) => {
-              if (typeof v === 'string' && !v.match(/^R-[A-Z0-9-]+$/i))
-                return `<li><strong>${esc(titleize(k))}:</strong> ${esc(v)}</li>`;
-              if (Array.isArray(v) && v.every(i => typeof i === 'string'))
-                return `<li><strong>${esc(titleize(k))}:</strong> ${v.map(esc).join(', ')}</li>`;
-              return '';
-            }).filter(Boolean).join('');
-          if (!parts) return '';
-          return `<div class="mt-1 small">${l}<ul class="mb-0 ps-3">${parts}</ul></div>`;
-        }
-        return '';
-      }
-
-      // Render a single vault entry as a card
-      function renderVaultCard(key, entry) {
-        if (!entry || typeof entry !== 'object') {
-          if (typeof entry === 'string' && !entry.match(/^R-[A-Z0-9-]+$/i)) {
-            return `<div class="cc-ability-card p-3 mb-2">
-              <div class="fw-bold mb-1">${esc(titleize(key))}</div>
-              <p class="mb-0">${esc(entry)}</p>
-            </div>`;
-          }
-          return '';
-        }
-
-        const title   = entry.title || titleize(key);
-        const defn    = entry.desc_long || '';
-        const details = Object.entries(entry)
-          .filter(([k]) => !SKIP_KEYS.has(k))
-          .map(([k, v]) => {
-            // Nested vault entries (e.g. difficult, impassable inside terrain_penalties)
-            if (v && typeof v === 'object' && !Array.isArray(v) && (v.title || v.desc_long)) {
-              return renderVaultCard(k, v);
-            }
-            return renderDetail(k, v);
-          }).join('');
-
-        return `
-          <div class="cc-ability-card p-3 mb-2">
-            <div class="d-flex justify-content-between align-items-baseline mb-1">
-              <div class="fw-bold flex-grow-1" style="font-size:1rem;">${esc(title)}</div>
-            </div>
-            ${defn ? `<p class="mb-1">${esc(defn)}</p>` : ''}
-            ${details}
-          </div>
-        `;
-      }
-
-      // Top-level intro (desc_long on the root object)
-      let html = '';
-      if (content.desc_long) {
-        html += `<p class="cc-rule-lead mb-4">${esc(content.desc_long)}</p>`;
-      }
-      if (content.fast_resolution) {
-        html += `<div class="cc-callout mb-4"><strong>Fast Resolution:</strong> ${esc(content.fast_resolution)}</div>`;
-      }
-
-      // Each vault entry
-      const entries = Object.entries(content).filter(([k, v]) => {
-        if (SKIP_KEYS.has(k)) return false;
-        if (k.startsWith('_')) return false;
-        if (typeof v === 'string') return false; // already handled above or skip
-        return true;
-      });
-
-      html += entries.map(([k, v]) => renderVaultCard(k, v)).join('');
-      return html || `<div class="cc-muted">No content available.</div>`;
-    }
-
     function renderContentSmart(meta, content) {
       if (content === undefined || content === null) {
         return `<div class="cc-muted">No content available.</div>`;
       }
-      if (typeof content === 'string') return `<p>${esc(content)}</p>`;
       if (typeof content !== 'object') return `<p>${esc(String(content))}</p>`;
 
-      // Ability dictionaries
+      // Ability dictionaries get starrable cards, plus any intro notes
       if (content.abilities && typeof content.abilities === 'object') {
-        return renderAbilityDictionary(content.abilities);
-      }
-      if (content.properties && typeof content.properties === 'object') {
-        return renderAbilityDictionary(content.properties);
+        const { abilities, ...rest } = content;
+        return renderDocument(rest) + renderAbilityDictionary(abilities);
       }
 
-      // Vaults: rules_section type, or explicit vault IDs
-      const VAULT_IDS = new Set([
-        'visibility_vault', 'locomotion_vault', 'combat_vault', 'morale_vault'
-      ]);
-      if (content.type === 'rules_section' || VAULT_IDS.has(meta && meta.id)) {
-        return renderVaultDictionary(content);
-      }
-
-      const isFlatAbilityDict = Object.values(content).every(v =>
-        typeof v === 'string' ||
-        (v && typeof v === 'object' && !Array.isArray(v) && (v.desc_short || v.desc_long))
-      );
-      if (isFlatAbilityDict && !content.sections && !content.text) {
-        return renderAbilityDictionary(content);
-      }
-
-      return renderNestedSection('', content, 0) || `<div class="cc-muted">No renderable content found.</div>`;
+      return renderDocument(content) || `<div class="cc-muted">No content available.</div>`;
     }
 
     // ---- BREADCRUMB ----
