@@ -290,3 +290,5 @@
 /* ===== Rule cards: easy to scan ===== */
 .cc-rule-content .cc-ability-card { padding: 0.9rem 1.1rem; margin-bottom: 0.75rem; }
 .cc-rule-content .fw-bold { font-weight: 700; color: var(--cc-primary); }
+/* Left-aligned text is easier to read (the website centers it by default) */
+.cc-rule-content { text-align: left; }
