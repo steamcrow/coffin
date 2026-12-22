@@ -10,9 +10,8 @@
       "category": "Fear and morale",
       "_id": "R-ABIL-J-WALKING-WRIT-OF-LAW",
       "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The Black Bailiff's presence enforces the Queen's law as a physical force.",
-      "desc_long": "STUB. Passive. While the Black Bailiff is on the table, all enemy units within 12\" must test Morale at the start of their activation if they are not already in combat. On a failure, they may not move toward the Black Bailiff this activation. (Placeholder — needs design review.)"
+      "desc_short": "The Black Bailiff's presence enforces the Queen's law as a physical force.",
+      "desc_long": "Passive. While the Black Bailiff is on the table, all enemy units within 12\" must test Morale at the start of their activation if they are not already in combat. On a failure, they may not move toward the Black Bailiff this activation."
     },
 
     "mustard_exhalation": {
@@ -20,9 +19,8 @@
       "category": "Attacking",
       "_id": "R-ABIL-J-MUSTARD-EXHALATION",
       "timing": "main_action",
-      "stub": true,
-      "desc_short": "STUB. The Black Bailiff exhales a cloud of choking yellow gas.",
-      "desc_long": "STUB. Main Action. Once per round. Place a 6\" radius Choking Gas cloud centered on this unit. All units inside (friend and foe) without a gas mask suffer -1 die on all actions until they leave the cloud. The cloud persists until the end of the round. Units with gas_mask are immune. (Placeholder — needs design review.)"
+      "desc_short": "The Black Bailiff exhales a cloud of choking yellow gas.",
+      "desc_long": "Main Action. Once per round. Place a 6\" radius Choking Gas cloud centered on this unit. All units inside (friend and foe) suffer -1 die on all actions until they leave the cloud. The cloud persists until the end of the round. It ignores cover. Models with gas masks or sealed suits are immune."
     },
 
     "iron_inevitability": {
@@ -30,9 +28,8 @@
       "category": "Staying alive",
       "_id": "R-ABIL-J-IRON-INEVITABILITY",
       "timing": "passive",
-      "stub": true,
-      "desc_short": "STUB. The Black Bailiff cannot be stopped by normal means.",
-      "desc_long": "STUB. Passive. This unit ignores Pinned, Rattled, and movement-reducing terrain effects. It cannot be Grappled or Restrained by non-Titan units. (Placeholder — needs design review.)"
+      "desc_short": "The Black Bailiff cannot be stopped by normal means.",
+      "desc_long": "Passive. This unit ignores Pinned, Rattled, and movement-reducing terrain effects. It cannot be Grappled or Restrained by non-Titan units."
     },
 
     "attention_of_the_crown": {
@@ -40,9 +37,8 @@
       "category": "Staying alive",
       "_id": "R-ABIL-J-ATTENTION-OF-THE-CROWN",
       "timing": "once_per_game",
-      "stub": true,
-      "desc_short": "STUB. The Black Bailiff draws all enemy attention to protect the court.",
-      "desc_long": "STUB. Once Per Game. Declare at the start of any round. Until the end of that round, all enemy ranged attacks that target a friendly Crow Queen unit within 12\" of the Black Bailiff must instead target the Black Bailiff if it is the closest valid target. (Placeholder — needs design review.)"
+      "desc_short": "The Black Bailiff draws all enemy attention to protect the court.",
+      "desc_long": "Once Per Game. Declare at the start of any round. Until the end of that round, all enemy ranged attacks that target a friendly Crow Queen unit within 12\" of the Black Bailiff must instead target the Black Bailiff if it is the closest valid target."
     },
 
     "executioners_tithe": {

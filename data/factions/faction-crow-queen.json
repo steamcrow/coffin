@@ -187,7 +187,7 @@
       "move": 5,
       "range": 12,
       "weapon": "Iron Talons & Mustard Dispersion Cannons",
-      "weapon_properties": ["melee", "area", "gas", "crushing"],
+      "weapon_properties": ["melee", "gas"],
       "composition": { "per_points": 1 },
       "abilities": [
         "walking_writ_of_law",
@@ -223,7 +223,7 @@
       "move": 5,
       "range": 0,
       "weapon": "The Royal Ledger",
-      "weapon_properties": ["melee", "crushing"],
+      "weapon_properties": ["melee"],
       "composition": { "per_points": 400 },
       "abilities": [
         "terrifying_presence",
@@ -375,7 +375,7 @@
       "move": 6,
       "range": 0,
       "weapon": "Ceremonial Knives",
-      "weapon_properties": ["melee", "light"],
+      "weapon_properties": ["melee"],
       "composition": { "per_points": 2 },
       "abilities": [
         "deploy_demesne_marker",

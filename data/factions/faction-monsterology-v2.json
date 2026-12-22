@@ -290,7 +290,7 @@
       "range": 24,
       "weapon": "Engraved Electro-Musket",
       "weapon_properties": [
-        "ap2",
+        "brutal_pierce",
         "pinning_shot"
       ],
       "composition": {
@@ -301,7 +301,7 @@
         "mobile_dynamo"
       ],
       "lore": "Elite field commanders and trophy hunters who have made a science of killing. The Electro-Musket is custom engraved; the target list is longer.",
-      "tactics": "The Jäger is your longest-range threat and your Dynamo anchor. Keep it at the back, feed it good sight lines, and let AP(2) plus Pierce punch through anything with armor. Pair with the Hexan — together they project a 12\" Dynamo field that keeps both units powered. Powder Monkey is worth the points in any game where you need one critical shot to land.",
+      "tactics": "The Jäger is your longest-range threat and your Dynamo anchor. Keep it at the back, feed it good sight lines, and let Brutal Pierce punch through anything with armor. Pair with the Hexan — together they project a 12\" Dynamo field that keeps both units powered. Powder Monkey is worth the points in any game where you need one critical shot to land.",
       "optional_upgrades": [
         {
           "name": "Powder Monkey",

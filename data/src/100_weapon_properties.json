@@ -122,6 +122,12 @@
     "desc_short": "Bonus to Interact.",
     "desc_long": "Gain +1 Quality die when attempting Interact actions on locked or sealed objectives."
   },
+  "gas": {
+    "_id": "R-WPN-GAS",
+    "name": "Gas",
+    "desc_short": "Ignores cover.",
+    "desc_long": "Ignores cover, including cover bonuses to Defense. Models with gas masks or sealed suits are immune."
+  },
   "_migrated": true,
   "_migrated_at": "2026-03-30"
 }

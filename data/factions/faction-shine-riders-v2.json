@@ -153,7 +153,7 @@
       "move": 5,
       "range": 12,
       "weapon": "Thyr Extractor & Sidearm",
-      "weapon_properties": ["light"],
+      "weapon_properties": [],
       "composition": {
         "per_points": 150
       },
@@ -207,7 +207,7 @@
       "move": 8,
       "range": 6,
       "weapon": "Dust Sling & Belt Pistol",
-      "weapon_properties": ["light"],
+      "weapon_properties": [],
       "composition": {
         "per_points": 200
       },
@@ -262,7 +262,7 @@
       "move": 6,
       "range": 6,
       "weapon": "Hidden Charges & Boot Pistol",
-      "weapon_properties": ["light"],
+      "weapon_properties": [],
       "composition": {
         "per_points": 200
       },
@@ -319,7 +319,7 @@
       "move": 6,
       "range": 6,
       "weapon": "Hookblade Poles & Magnet Hooks",
-      "weapon_properties": ["melee", "light"],
+      "weapon_properties": ["melee"],
       "composition": {
         "per_points": 300
       },
@@ -376,7 +376,7 @@
       "move": 8,
       "range": 12,
       "weapon": "Canyon Dust Slings & Short Carbine",
-      "weapon_properties": ["light", "suppression"],
+      "weapon_properties": ["suppression"],
       "composition": {
         "per_points": 300
       },
@@ -422,7 +422,7 @@
       "move": 6,
       "range": 12,
       "weapon": "Dynamite Bundles & Pistol",
-      "weapon_properties": ["blast", "light"],
+      "weapon_properties": ["blast"],
       "composition": {
         "per_points": 300
       },
@@ -480,7 +480,7 @@
       "move": 4,
       "range": 18,
       "weapon": "Wagon-Mounted Gatling Gun",
-      "weapon_properties": ["suppression", "heavy"],
+      "weapon_properties": ["suppression"],
       "composition": {
         "per_points": 400
       },
@@ -526,7 +526,7 @@
       "move": 6,
       "range": 12,
       "weapon": "Thyr Staff & Pocket Revolver",
-      "weapon_properties": ["light"],
+      "weapon_properties": [],
       "composition": {
         "per_points": 400
       },
@@ -585,7 +585,7 @@
       "move": 7,
       "range": 4,
       "weapon": "Switchblade & Boot Pistol",
-      "weapon_properties": ["melee", "light"],
+      "weapon_properties": ["melee"],
       "composition": {
         "per_points": 300
       },
@@ -640,7 +640,7 @@
       "move": 10,
       "range": 12,
       "weapon": "Hexed Sixguns",
-      "weapon_properties": ["light", "hex", "pierce"],
+      "weapon_properties": ["hex", "pierce"],
       "abilities": [
         "gas_mask",
         "mounted",
@@ -689,7 +689,7 @@
       "move": 6,
       "range": 12,
       "weapon": "Ornate Revolver & Riding Crop",
-      "weapon_properties": ["light"],
+      "weapon_properties": [],
       "composition": {
         "per_points": 400
       },
@@ -746,7 +746,7 @@
       "move": 5,
       "range": 18,
       "weapon": "Wagon Gat & Trojan Facade",
-      "weapon_properties": ["suppression", "heavy"],
+      "weapon_properties": ["suppression"],
       "composition": {
         "per_points": 500
       },
