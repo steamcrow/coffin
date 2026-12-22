@@ -4042,7 +4042,7 @@ console.log("🎲 Scenario Builder app loaded");
         svg += '<text x="'+gc.cx+'" y="'+(gc.cy+28)+'" text-anchor="middle" font-size="7" fill="#fbbf24" font-family="monospace" letter-spacing="0.4">GOBLIN START</text>';
         // draw a dashed line from goblin corner toward board center (the route)
         svg += '<line x1="'+gc.cx+'" y1="'+gc.cy+'" x2="'+mid+'" y2="'+mid+'" stroke="#fbbf24" stroke-width="1" stroke-dasharray="6,4" opacity="0.35"/>';
-      },
+      }
       // monster center zone
       var mfi = FI['monsters'];
       svg += '<circle cx="'+mid+'" cy="'+mid+'" r="'+monR+'" fill="'+h2r(mfi.color,0.10)+'" stroke="'+mfi.color+'" stroke-width="1.5" stroke-dasharray="5,4"/>';
