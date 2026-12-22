@@ -295,7 +295,7 @@
           "name": "Case File: Pattern Analysis",
           "cost": 6,
           "type": "Gear",
-          "desc_short": "Once per game, when you use mark_target, also apply Suppressed to that target.",
+          "desc_short": "Once per game, when you use mark_target, also make that target Rattled.",
           "grants_abilities": ["suppress"],
           "keywords": ["control", "debuff"]
         }
@@ -428,7 +428,7 @@
           "name": "Discipline Cadence",
           "cost": 6,
           "type": "Upgrade",
-          "desc_short": "Gain authority aura: friendly units within 6\" ignore Suppression.",
+          "desc_short": "Gain authority aura: friendly units within 6\" cannot be Rattled.",
           "grants_abilities": ["authority"],
           "keywords": ["command", "support"]
         }
@@ -452,7 +452,7 @@
         "pass_judgment"
       ],
       "lore": "In Liberty Corps jurisdiction, Judges hold executive power in the field. They prosecute, sentence, and enforce — cleanly, publicly, and without appeal.",
-      "tactics": "Command anchor. Authority keeps the line immune to Suppression. Inspire adds dice to critical rolls across the force. Pass Judgment permanently debuffs one enemy — pick the unit that will cause the most damage across the whole game, ideally a Hero or Leader. Seal of Office adds Intimidate for morale plays. Writ of Eviction denies reactions after Interact actions, which prevents enemies from breaking arrests or contesting objective grabs.",
+      "tactics": "Command anchor. Authority keeps the line immune to being Rattled. Inspire adds dice to critical rolls across the force. Pass Judgment permanently debuffs one enemy — pick the unit that will cause the most damage across the whole game, ideally a Hero or Leader. Seal of Office adds Intimidate for morale plays. Writ of Eviction denies reactions after Interact actions, which prevents enemies from breaking arrests or contesting objective grabs.",
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",

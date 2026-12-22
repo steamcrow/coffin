@@ -41,7 +41,7 @@
           "terrain": [
             "Sickly green haze",
             "Warped trees and blistered stone",
-            "Leaking Thyr crystals",
+            "Leaking Thyr",
             "Corroded ruins and half-buried machinery"
           ],
           "effects": [
@@ -160,7 +160,7 @@
           ],
           "effects": [
             "Monsters weakened or unable to breathe the air",
-            "Thyr crystals do not grow",
+            "Thyr does not grow",
             "Storms suppressed or redirected"
           ]
         },
@@ -188,7 +188,7 @@
           "terrain": [
             "Dolmens and lithics",
             "Ley markers and stabilized ley lines",
-            "Monitored Thyr crystals",
+            "Monitored Thyr",
             "Patrol trails and ward stones"
           ],
           "effects": [
@@ -233,7 +233,7 @@
       "title": "Death & Restocking",
       "income": {
         "victory_points": "5 credits per VP",
-        "thyr_crystals": "10 credits per crystal sold"
+        "thyr_crystals": "10 credits per Thyr sold"
       },
       "rules": [
         "Income is added to the Faction Budget",

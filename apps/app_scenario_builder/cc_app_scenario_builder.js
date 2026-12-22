@@ -762,7 +762,7 @@ console.log("🎲 Scenario Builder app loaded");
       ritual_circle:      { count: '1',    placement: 'Center board',              token: 'Circle marker (3″ radius)',     interactions: ['ACTIVATE', 'DISRUPT', 'CONTROL'] },
       land_marker:        { count: '3',    placement: 'Spread across board',       token: 'Claim stake / survey post / deed notice (3 per set)', interactions: ['CLAIM', 'CONTROL'] },
       command_structure:  { count: '1',    placement: 'Strategic position',        token: 'Command post marker',           interactions: ['CONTROL', 'HOLD', 'DESTROY'] },
-      thyr_cache:         { count: '1',    placement: 'Center board',              token: 'Glowing crystal token',         interactions: ['EXTRACT', 'CORRUPT', 'DESTROY'] },
+      thyr_cache:         { count: '1',    placement: 'Center board',              token: 'Glowing Thyr token',         interactions: ['EXTRACT', 'CORRUPT', 'DESTROY'] },
       artifact:           { count: '1',    placement: 'Center board',              token: 'Artifact token',                interactions: ['RECOVER', 'EXAMINE', 'DESTROY'] },
       captive_entity:     { count: '1',    placement: 'Random mid-board',          token: 'Entity marker or model',        interactions: ['FREE', 'CAPTURE', 'CONTROL'] },
       fortified_position: { count: '1',    placement: 'Defensible terrain',        token: 'Fortification marker',          interactions: ['HOLD', 'ASSAULT', 'REINFORCE'] },
@@ -937,7 +937,7 @@ console.log("🎲 Scenario Builder app loaded");
         fouled_resource:       "What others call contamination, the Crown calls potential. Claim and convert it.",
         unstable_structure:    "The canyon reshapes itself for her. Claim what's within before it transforms.",
         collapsing_route:      "Patience is dominance. Hold the route long enough to demonstrate who commands this ground.",
-        thyr_cache:            "The crystals already answer to the Crown. Claim them formally.",
+        thyr_cache:            "The Thyr already answers to the Crown. Claim it formally.",
         land_marker:           "The canyon was always hers. This marker is a reminder.",
         command_structure:     "There is one command in this canyon. Replace whatever was here with an Obelisk.",
         cargo_vehicle:         "The vehicle carries something useful. Crown it. Then drive it where you need it."
@@ -1016,9 +1016,9 @@ console.log("🎲 Scenario Builder app loaded");
         default:            'Everything in the canyon has a price. We just set it.'
       },
       crow_queen: {
-        ritual_site:        'These sites already answer to the Crown. Claim them formally.',
+        ritual_site:        'These sites already answer to the Crown. Claim it formally.',
         ritual_circle:      'The circle was built for her. Activate it in the Crown\'s name.',
-        thyr_cache:         'The crystals already answer to the Crown. Make it official.',
+        thyr_cache:         'The Thyr already answers to the Crown. Make it official.',
         land_marker:        'The canyon was always hers. This marker is a formality.',
         command_structure:  'There is one command in this canyon. Replace whatever is here with an Obelisk.',
         stored_supplies:    'The canyon\'s resources flow to the Crown. Consecrate the cache.',
@@ -1035,7 +1035,7 @@ console.log("🎲 Scenario Builder app loaded");
       monsters: {
         ritual_site:        'This place is sacred ground. Others must not be allowed to corrupt it.',
         ritual_circle:      'Nesting ground. Defend it.',
-        thyr_cache:         'The crystals are part of the canyon\'s body. Guard them.',
+        thyr_cache:         'The Thyr is part of the canyon\'s body. Guard it.',
         land_marker:        'This territory is feeding ground. Drive off the intruders.',
         command_structure:  'Strange structure. Dangerous smells. Tear it down or drive them out.',
         stored_supplies:    'The caches contain food. Feed. Defend the food.',
@@ -1115,7 +1115,7 @@ console.log("🎲 Scenario Builder app loaded");
         pack_animals:       { name: 'Impound the Animals',         vp: '+2 VP per animal impounded' },
         ritual_site:        { name: 'Shut Down the Site',          vp: '+3 VP — deny enemy use for 3+ rounds' },
         ritual_circle:      { name: 'Destroy or Confiscate',       vp: '+4 VP if circle destroyed or held' },
-        thyr_cache:         { name: 'Secure Thyr for the Corps',   vp: '+3 VP per Thyr crystal extracted' },
+        thyr_cache:         { name: 'Secure Thyr for the Corps',   vp: '+3 VP per Thyr extracted' },
         land_marker:        { name: 'Plant the Federal Flag',      vp: '+3 VP per marker replaced with Corps post' },
         command_structure:  { name: 'Occupy the Command Post',     vp: '+4 VP if held uncontested for 2 rounds' },
         stored_supplies:    { name: 'Requisition All Supplies',    vp: '+2 VP per supply cache under Corps control' },
@@ -1134,7 +1134,7 @@ console.log("🎲 Scenario Builder app loaded");
         pack_animals:       { name: 'Capture for Study',           vp: '+3 VP per animal captured alive' },
         ritual_site:        { name: 'Document the Phenomenon',     vp: '+4 VP — uninterrupted study for 2 rounds' },
         ritual_circle:      { name: 'Record the Ritual',           vp: '+3 VP — observation complete, circle intact' },
-        thyr_cache:         { name: 'Extract and Analyse Thyr',    vp: '+4 VP per crystal extracted and bagged' },
+        thyr_cache:         { name: 'Extract and Analyse Thyr',    vp: '+4 VP per Thyr extracted and bagged' },
         land_marker:        { name: 'Survey and Map the Area',     vp: '+2 VP per marker surveyed' },
         command_structure:  { name: 'Establish a Research Outpost',vp: '+4 VP if held and used for 2 rounds' },
         stored_supplies:    { name: 'Inventory the Cache',         vp: '+3 VP — full inventory completed' },
@@ -1172,7 +1172,7 @@ console.log("🎲 Scenario Builder app loaded");
         pack_animals:       { name: 'Induct Canyon Subjects',      vp: '+2 VP per animal converted and controlled' },
         ritual_site:        { name: 'Consecrate in Crown Name',    vp: '+4 VP — site activated for Crown, intact' },
         ritual_circle:      { name: 'Claim the Circle',            vp: '+4 VP — circle held and activated for Crown' },
-        thyr_cache:         { name: 'The Crystals Belong to Her',  vp: '+4 VP — all Thyr under Crown control' },
+        thyr_cache:         { name: 'The Thyr Belongs to Her',  vp: '+4 VP — all Thyr under Crown control' },
         land_marker:        { name: 'The Canyon Was Always Hers',  vp: '+3 VP per marker converted to Crown post' },
         command_structure:  { name: 'Replace with an Obelisk',     vp: '+5 VP if command post replaced by Round 5' },
         stored_supplies:    { name: 'Canyon Resources Flow to Crown',vp: '+3 VP — cache consecrated, guarded' },
@@ -1493,7 +1493,7 @@ console.log("🎲 Scenario Builder app loaded");
         resources:   resources,          // e.g. ['mechanical parts', 'spare parts']
         actions:     actions,            // e.g. ['salvage', 'control', 'sabotage']
         test_line:   testLine,           // e.g. 'Test: Quality (-1 die)'
-        success:     successLine,        // e.g. 'Extract 1 crystal'
+        success:     successLine,        // e.g. 'Extract 1 Thyr'
         failure:     failureLine,        // e.g. 'Take 2 damage'
         faction_win_type:  factionWinObj ? (factionWinObj.type || null) : null,
         faction_win_vp:    factionWinObj ? (factionWinObj.vp   || null) : null
@@ -2218,7 +2218,7 @@ console.log("🎲 Scenario Builder app loaded");
           if (arch === 'religious_site' || arch === 'landmark')        return 'Ruined Command Post';
           return randomChoice(['Command Tower', 'Command Tent', 'Field Command Post']);
         })(),
-        thyr_cache:         'Thyr Crystal Cache',
+        thyr_cache:         'Thyr Cache',
         artifact:           'Ancient Artifact',
         captive_entity:     hasRangers ? 'Injured Monster Friend' : 'Captive Entity',
         fortified_position: 'Fortified Position',
@@ -2257,7 +2257,7 @@ console.log("🎲 Scenario Builder app loaded");
         ritual_site:        'Control this location to complete rituals or disrupt enemy mysticism.',
         land_marker:        'Claim and hold these marked positions. Whoever controls them at game end controls the ground.',
         command_structure:  'Control this position to coordinate forces and establish leadership.',
-        thyr_cache:         'Extract or corrupt the glowing Thyr crystals. Handling Thyr is always dangerous.',
+        thyr_cache:         'Extract or corrupt the glowing Thyr. Handling Thyr is always dangerous.',
         artifact:           'Recover the ancient artifact. Its true nature may be hidden.',
         captive_entity:     'Free, capture, or control the entity. May not be what it appears.',
         fortified_position: 'Hold this defensible position against all comers.',
@@ -2280,7 +2280,7 @@ console.log("🎲 Scenario Builder app loaded");
         if (type === 'scattered_crates' && (r.food_good  || 0) >= 3)
           base = `The crates are scattered but what's inside is worth the risk. ${base}`;
         if (type === 'thyr_cache'       && (r.thyr       || 0) >= 4)
-          base = `The crystals are warm to the touch and getting warmer. ${base}`;
+          base = `The Thyr is warm to the touch and getting warmer. ${base}`;
         if (type === 'fouled_resource'  && (r.water_foul || 0) >= 2)
           base = `The water here is wrong. Something got in. ${base}`;
         if (type === 'fouled_resource'  && (r.rotgut     || 0) >= 2)

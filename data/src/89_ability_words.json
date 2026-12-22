@@ -1,0 +1,190 @@
+{
+  "_id": "R-ABIL-WORDS",
+  "title": "Ability Words",
+  "abilities": {
+    "pierce": {
+      "name": "Pierce",
+      "desc_long": "Ignore that much Defense (1, Brutal 2, Savage 3)."
+    },
+    "impact": {
+      "name": "Impact",
+      "desc_long": "Automatic hits when charging (1, Brutal 2, Savage 3)."
+    },
+    "brutal_blow": {
+      "name": "Brutal Blow",
+      "desc_long": "+1 damage on a hit."
+    },
+    "blast": {
+      "name": "Blast",
+      "desc_long": "Hits an area (3 inch or 6 inch)."
+    },
+    "sonic": {
+      "name": "Sonic",
+      "desc_long": "Sound attack that ignores cover."
+    },
+    "venom": {
+      "name": "Venom",
+      "desc_long": "1 more damage later."
+    },
+    "aim": {
+      "name": "Aim",
+      "desc_long": "Stand still to gain +1 die."
+    },
+    "furious": {
+      "name": "Furious",
+      "desc_long": "+1 die after someone gets hurt."
+    },
+    "rattled": {
+      "name": "Rattled",
+      "desc_long": "-1 die on all rolls until the end of the next activation. Does not stack."
+    },
+    "pinned": {
+      "name": "Pinned",
+      "desc_long": "Cannot Move, Disengage or use free moves."
+    },
+    "mark": {
+      "name": "Mark",
+      "desc_long": "Friends hit the target harder."
+    },
+    "fear": {
+      "name": "Fear",
+      "desc_long": "Enemies within 6 inches lose morale dice: Fear 1, Brutal Fear 2, Savage Fear 3 (Savage also causes Panic)."
+    },
+    "scare": {
+      "name": "Scare",
+      "desc_long": "Forces a morale test now."
+    },
+    "steadfast": {
+      "name": "Steadfast",
+      "desc_long": "Courage step 1: never Panics."
+    },
+    "fearless": {
+      "name": "Fearless",
+      "desc_long": "Courage step 2: ignores Fear and Scare."
+    },
+    "unshakable": {
+      "name": "Unshakable",
+      "desc_long": "Courage step 3: passes all morale tests."
+    },
+    "inspire": {
+      "name": "Inspire",
+      "desc_long": "Helps friends pass morale."
+    },
+    "rally": {
+      "name": "Rally",
+      "desc_long": "Removes Shaken from a friend."
+    },
+    "armored": {
+      "name": "Armored",
+      "desc_long": "Take 1 less damage."
+    },
+    "dodge": {
+      "name": "Dodge",
+      "desc_long": "Cancel 1 success."
+    },
+    "grit": {
+      "name": "Grit",
+      "desc_long": "Once per game, survive a deadly hit at 1 Quality."
+    },
+    "shield_wall": {
+      "name": "Shield Wall",
+      "desc_long": "+1 Defense when touching another Shield Wall."
+    },
+    "shield_aura": {
+      "name": "Shield Aura",
+      "desc_long": "+1 Defense to friends within 6 inches."
+    },
+    "guarded": {
+      "name": "Guarded",
+      "desc_long": "+1 Defense to itself."
+    },
+    "stealth": {
+      "name": "Stealth",
+      "desc_long": "Harder to shoot."
+    },
+    "anchor": {
+      "name": "Anchor",
+      "desc_long": "Cannot be pushed or pulled."
+    },
+    "immune_type": {
+      "name": "Immune (type)",
+      "desc_long": "A named thing (gas, sound, pressure) cannot affect it."
+    },
+    "fast": {
+      "name": "Fast",
+      "desc_long": "+2 inches Move."
+    },
+    "mounted": {
+      "name": "Mounted",
+      "desc_long": "+4 inches Move."
+    },
+    "flying": {
+      "name": "Flying",
+      "desc_long": "Flies over things."
+    },
+    "runner": {
+      "name": "Runner",
+      "desc_long": "Extra Move if it does not attack."
+    },
+    "quick_step": {
+      "name": "Quick Step",
+      "desc_long": "A small free move."
+    },
+    "slip_away": {
+      "name": "Slip Away",
+      "desc_long": "Leave melee safely."
+    },
+    "leap": {
+      "name": "Leap",
+      "desc_long": "Jump over things."
+    },
+    "surefoot_type": {
+      "name": "Surefoot (type)",
+      "desc_long": "Ignore that terrain."
+    },
+    "immobile": {
+      "name": "Immobile",
+      "desc_long": "Cannot Move."
+    },
+    "scout": {
+      "name": "Scout",
+      "desc_long": "Special setup."
+    },
+    "interact": {
+      "name": "Interact",
+      "desc_long": "Use an objective or object."
+    },
+    "carry": {
+      "name": "Carry",
+      "desc_long": "Carry items or riders."
+    },
+    "repair": {
+      "name": "Repair",
+      "desc_long": "Fix a machine."
+    },
+    "heal": {
+      "name": "Heal",
+      "desc_long": "Get Quality back. Each named kind works on different units."
+    },
+    "befriend_type": {
+      "name": "Befriend (type)",
+      "desc_long": "One rule; each Ranger befriends their own monster types."
+    },
+    "change_ground_type": {
+      "name": "Change Ground (type)",
+      "desc_long": "Make fire, smoke, fog and other terrain effects."
+    },
+    "consecrated_ground": {
+      "name": "Consecrated Ground",
+      "desc_long": "The Queen's special ground."
+    },
+    "thyr_mutation_table": {
+      "name": "Thyr Mutation (table)",
+      "desc_long": "A monster powers up from Thyr."
+    },
+    "tough": {
+      "name": "Tough",
+      "desc_long": "Roll dice to block damage: Tough 1 die, Tougher 2 dice."
+    }
+  }
+}

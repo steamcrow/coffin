@@ -23,7 +23,7 @@
       "name": "Thyr Exploitation",
       "cost": 0,
       "required": true,
-      "effect": "Monsterology prioritizes harvesting Thyr crystals for industrial use."
+      "effect": "Monsterology prioritizes harvesting Thyr for industrial use."
     }
   ],
   "weapons_note": "Unit costs include standard-issue weapons. Weapon abilities and properties are defined in core rules. Upgradeable weapons and devices have additional point costs listed in optional_upgrades.",
@@ -152,7 +152,7 @@
           "name": "Sacrificial Overload",
           "cost": 5,
           "type": "Upgrade",
-          "desc_short": "Once per game. Spend 1 Mort and 1 Thyr crystal. Ignore all Fallout and Backlash this round. Terrain within 3\" becomes Hazardous and Haunted."
+          "desc_short": "Once per game. Spend 1 Mort and 1 Thyr. Ignore all Fallout and Backlash this round. Terrain within 3\" becomes Hazardous and Haunted."
         },
         {
           "name": "Bone Rosary",

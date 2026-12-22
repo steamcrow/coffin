@@ -95,7 +95,7 @@
       "name": "Native Deployment",
       "cost": 0,
       "required": true,
-      "effect": "Monsters deploy after all terrain is placed, but before other factions. They may deploy anywhere on the table, including inside ruins, near Thyr crystals, or in ambush positions.",
+      "effect": "Monsters deploy after all terrain is placed, but before other factions. They may deploy anywhere on the table, including inside ruins, near Thyr, or in ambush positions.",
       "keywords": ["deployment", "ambush", "native"]
     },
     {
@@ -123,7 +123,7 @@
   "victory_objectives": [
     { "type": "Survival", "vp": "Varies", "description": "Monsters score VP for remaining alive at game end. Specific values are scenario-dependent." },
     { "type": "Territorial Control", "vp": "Varies", "description": "Monsters score VP for remaining near nests, ruins, lairs, or designated territories." },
-    { "type": "Thyr Control", "vp": "Varies", "description": "Monsters score VP for holding or consuming Thyr crystals." },
+    { "type": "Thyr Control", "vp": "Varies", "description": "Monsters score VP for holding or consuming Thyr." },
     { "type": "Escape", "vp": "Varies", "description": "Monsters score VP for successfully exiting the table via Monster Exits." },
     { "type": "Kills (Specific Monsters)", "vp": "Varies", "description": "Only certain predatory Monsters score VP for kills." },
     { "type": "Special Objectives", "vp": "Varies", "description": "Some Monsters grant points to killers or cause global VP shifts when destroyed." }
@@ -474,7 +474,7 @@
         {
           "name": "Thyrfang Spider",
           "cost": 25,
-          "desc_short": "A Dog Spider warped by feeding on Thyr crystals. Fangs glow faintly. Gains fear, venom, and furious.",
+          "desc_short": "A Dog Spider warped by feeding on Thyr. Fangs glow faintly. Gains fear, venom, and furious.",
           "abilities": ["fear", "venom", "furious"],
           "quality": 4
         }
@@ -1010,7 +1010,7 @@
       "composition": { "per_points": 200 },
       "abilities": ["fast", "thyr_guardian"],
       "lore": "A four-legged wild beast — more animal than intellect — nesting near Thyr outcroppings where it can guard and feed.",
-      "tactics": "Flank, pounce, and retreat. Move 10\" plus Fast covers almost the entire board in one turn. Use it to contest Thyr crystals and punish isolated models that wander too close. Thyr Guardian rewards positioning near crystals — an objective it was already going to defend. Savage Pounce adds Impact for charges; Blood Scent adds Furious for sustained fights.",
+      "tactics": "Flank, pounce, and retreat. Move 10\" plus Fast covers almost the entire board in one turn. Use it to contest Thyr and punish isolated models that wander too close. Thyr Guardian rewards positioning near Thyr — an objective it was already going to defend. Savage Pounce adds Impact for charges; Blood Scent adds Furious for sustained fights.",
       "temperament": "Territorial",
       "flags": ["Beast"],
       "unit_tags": ["fast", "cavalry", "thyr", "predator"],

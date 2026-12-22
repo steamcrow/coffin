@@ -6,6 +6,8 @@
   "abilities": {
 
     "walking_writ_of_law": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-J-WALKING-WRIT-OF-LAW",
       "timing": "passive",
       "stub": true,
@@ -14,6 +16,8 @@
     },
 
     "mustard_exhalation": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-J-MUSTARD-EXHALATION",
       "timing": "main_action",
       "stub": true,
@@ -22,14 +26,18 @@
     },
 
     "iron_inevitability": {
+      "group": "signature",
+      "category": "Staying alive",
       "_id": "R-ABIL-J-IRON-INEVITABILITY",
       "timing": "passive",
       "stub": true,
       "desc_short": "STUB. The Black Bailiff cannot be stopped by normal means.",
-      "desc_long": "STUB. Passive. This unit ignores Pinned, Suppression, and movement-reducing terrain effects. It cannot be Grappled or Restrained by non-Titan units. (Placeholder — needs design review.)"
+      "desc_long": "STUB. Passive. This unit ignores Pinned, Rattled, and movement-reducing terrain effects. It cannot be Grappled or Restrained by non-Titan units. (Placeholder — needs design review.)"
     },
 
     "attention_of_the_crown": {
+      "group": "signature",
+      "category": "Staying alive",
       "_id": "R-ABIL-J-ATTENTION-OF-THE-CROWN",
       "timing": "once_per_game",
       "stub": true,
@@ -38,6 +46,8 @@
     },
 
     "executioners_tithe": {
+      "group": "signature",
+      "category": "Staying alive",
       "_id": "R-ABIL-J-EXECUTIONERS-TITHE",
       "timing": "passive",
       "stub": true,
@@ -46,6 +56,8 @@
     },
 
     "relentless_sentence": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-J-RELENTLESS-SENTENCE",
       "timing": "passive",
       "stub": true,
@@ -54,6 +66,8 @@
     },
 
     "monster_tracker": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-J-MONSTER-TRACKER",
       "timing": "passive",
       "stub": true,
@@ -62,6 +76,8 @@
     },
 
     "the_queens_mark": {
+      "group": "shared",
+      "word": "Mark",
       "_id": "R-ABIL-J-THE-QUEENS-MARK",
       "timing": "main_action",
       "stub": true,
@@ -70,6 +86,8 @@
     },
 
     "master_of_the_hounds": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-J-MASTER-OF-THE-HOUNDS",
       "timing": "passive",
       "stub": true,
@@ -78,6 +96,8 @@
     },
 
     "maddening_mimicry": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-J-MADDENING-MIMICRY",
       "timing": "main_action",
       "stub": true,
@@ -86,6 +106,8 @@
     },
 
     "acrobatic_leap": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-J-ACROBATIC-LEAP",
       "timing": "passive",
       "stub": true,
@@ -94,6 +116,8 @@
     },
 
     "cruel_jest": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-J-CRUEL-JEST",
       "timing": "main_action",
       "stub": true,
@@ -102,6 +126,8 @@
     },
 
     "dirge_of_the_fallen_empire": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-J-DIRGE-OF-THE-FALLEN-EMPIRE",
       "timing": "main_action",
       "stub": true,
@@ -110,14 +136,18 @@
     },
 
     "shattering_chord": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-J-SHATTERING-CHORD",
       "timing": "main_action",
       "stub": true,
       "desc_short": "STUB. A devastating sonic attack that damages and disorients.",
-      "desc_long": "STUB. Main Action. Once per game. Ranged sonic attack (12\", Blast). Roll this unit's Quality against all units in the blast area. On a hit, deal 1 damage and apply Suppressed. Units with gas_mask are not immune — this is vibration, not gas. (Placeholder — needs design review.)"
+      "desc_long": "STUB. Main Action. Once per game. Ranged sonic attack (12\", Blast). Roll this unit's Quality against all units in the blast area. On a hit, deal 1 damage and apply Rattled. Units with gas_mask are not immune — this is vibration, not gas. (Placeholder — needs design review.)"
     },
 
     "courtly_inspiration": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-J-COURTLY-INSPIRATION",
       "timing": "passive",
       "stub": true,

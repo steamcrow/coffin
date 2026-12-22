@@ -195,7 +195,7 @@ const BrainGenerators = {
       'water_clean': 'Clean Water',
       'mechanical_parts': 'Mechanical Parts',
       'tzul_silver': 'Tzul Silver',
-      'thyr': 'Thyr Crystals',
+      'thyr': 'Thyr',
       'livestock': 'Livestock',
       'supplies': 'Supplies',
       'silver': 'Silver',

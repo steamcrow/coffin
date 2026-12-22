@@ -3,252 +3,343 @@
   "title": "Ability Dictionary — C (Offense & Damage)",
   "abilities": {
     "aim": {
+      "group": "shared",
+      "word": "Aim",
       "_id": "R-ABIL-C-AIM",
       "timing": "main_action",
       "desc_short": "Stand still for +1 die on next ranged attack.",
       "desc_long": "Main Action. Cannot Move this activation; gain +1 die on next ranged attack."
     },
     "backstab": {
+      "group": "shared",
+      "word": "Brutal Blow",
       "_id": "R-ABIL-C-BACKSTAB",
       "timing": "passive",
       "desc_short": "+1 damage vs engaged targets.",
       "desc_long": "Passive. +1 damage if target is already engaged with another friendly model."
     },
     "brutal_blow": {
+      "group": "shared",
+      "word": "Brutal Blow",
       "_id": "R-ABIL-C-BRUTAL-BLOW",
       "timing": "passive",
       "desc_short": "+1 melee damage.",
       "desc_long": "Passive. +1 damage on successful melee hit."
     },
     "brutal_fear": {
+      "group": "shared",
+      "word": "Fear (1-3)",
+      "level": 2,
       "_id": "R-ABIL-C-BRUTAL-FEAR",
       "timing": "passive",
       "desc_short": "-2 dice to enemy Morale nearby.",
       "desc_long": "Passive. Enemies within 6\" suffer -2 dice on Morale tests. This replaces the standard Fear ability; a unit cannot have both Fear and Brutal Fear."
     },
     "savage_fear": {
+      "group": "shared",
+      "word": "Fear (1-3)",
+      "level": 3,
       "_id": "R-ABIL-C-SAVAGE-FEAR",
       "timing": "passive",
       "desc_short": "-3 dice to enemy Morale nearby; panic on failure.",
       "desc_long": "Passive. Enemies within 6\" suffer -3 dice on Morale tests. Any enemy that fails a Morale test while within 6\" of this unit immediately Panics rather than becoming Shaken. This replaces Fear and Brutal Fear."
     },
     "blood_in_the_air": {
+      "group": "shared",
+      "word": "Furious",
       "_id": "R-ABIL-C-BLOOD-IN-THE-AIR",
       "timing": "passive",
       "desc_short": "Nearby death fuels attacks.",
       "desc_long": "Passive. Gain +1 die on next attack when any model within 6\" is reduced to 0 Quality."
     },
     "corrode": {
+      "group": "storage",
       "_id": "R-ABIL-C-CORRODE",
       "timing": "passive",
       "desc_short": "Extra effects vs Mechan or Metal.",
       "desc_long": "Passive. Successful melee vs Mechan = 1 auto-damage. Vs Metal = Remove 1 property OR -1 Defense."
     },
     "deadeye": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-DEADEYE",
       "timing": "once_per_game",
       "desc_short": "Reroll all failed dice on a ranged attack.",
       "desc_long": "Once Per Game. Re-roll all failed dice on a single ranged attack."
     },
     "furious": {
+      "group": "shared",
+      "word": "Furious",
       "_id": "R-ABIL-C-FURIOUS",
       "timing": "passive",
       "desc_short": "Taking damage fuels melee.",
       "desc_long": "Passive. If Quality is lost, gain +1 die on next melee attack."
     },
     "impact": {
+      "group": "shared",
+      "word": "Impact (1-3)",
+      "level": 1,
       "_id": "R-ABIL-C-IMPACT",
       "timing": "passive",
       "desc_short": "Charge for 1 auto-hit.",
       "desc_long": "Passive. Moving 3\"+ into contact deals 1 automatic hit before rolling attack dice."
     },
     "brutal_impact": {
+      "group": "shared",
+      "word": "Impact (1-3)",
+      "level": 2,
       "_id": "R-ABIL-C-BRUTAL-IMPACT",
       "timing": "passive",
       "desc_short": "Charge for 2 auto-hits.",
       "desc_long": "Passive. Moving 3\"+ into contact deals 2 automatic hits before rolling attack dice."
     },
     "savage_impact": {
+      "group": "shared",
+      "word": "Impact (1-3)",
+      "level": 3,
       "_id": "R-ABIL-C-SAVAGE-IMPACT",
       "timing": "passive",
       "desc_short": "Charge for 3 auto-hits.",
       "desc_long": "Passive. Moving 3\"+ into contact deals 3 automatic hits before rolling attack dice."
     },
     "lingering_hex": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-LINGERING-HEX",
       "timing": "passive",
       "desc_short": "Hex Markers persist beyond end of round.",
       "desc_long": "Passive. This unit's Hex effects do not expire at end of round. Each Hex Marker placed by this unit persists until the end of the target's next activation. Each Hex Marker reduces the target's attack and Quality dice by 1 (with no dice left, roll 1 die: only 5 or 6 succeeds). These markers are an exception to the stacking limit. A target may carry a maximum of 3 Hex Markers at once."
     },
     "petrify": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-PETRIFY",
       "timing": "passive",
       "desc_short": "Gaze attack slows and eventually roots targets.",
       "desc_long": "Passive. On a successful ranged attack, the target gains a Petrify Token. A target with 1 Petrify Token suffers -2\" Move. A target with 2 Petrify Tokens is Pinned at the start of each of its activations until it removes a token. A target with 3 Petrify Tokens is fully Petrified: it cannot move or take actions. A Petrified target may spend its full activation (no actions) to remove 1 Petrify Token. Bloodless and Mechan units are immune to Petrify."
     },
     "press_the_advantage": {
+      "group": "storage",
       "_id": "R-ABIL-C-PRESS-THE-ADVANTAGE",
       "timing": "passive",
       "desc_short": "Convert excess Successes.",
       "desc_long": "Passive. On hit, convert 1 excess Success into +1 damage or +2\" Move. Penalty: -1 die on next Action. Q3+ only."
     },
     "pierce": {
+      "group": "shared",
+      "word": "Pierce (1-3)",
+      "level": 1,
       "_id": "R-ABIL-C-PIERCE",
       "timing": "passive",
       "desc_short": "Ignore 1 Defense.",
       "desc_long": "Passive. Ignores 1 point of Defense."
     },
     "brutal_pierce": {
+      "group": "shared",
+      "word": "Pierce (1-3)",
+      "level": 2,
       "_id": "R-ABIL-C-BRUTAL-PIERCE",
       "timing": "passive",
       "desc_short": "Ignore 2 Defense.",
       "desc_long": "Passive. Ignores 2 points of Defense."
     },
     "savage_pierce": {
+      "group": "shared",
+      "word": "Pierce (1-3)",
+      "level": 3,
       "_id": "R-ABIL-C-SAVAGE-PIERCE",
       "timing": "passive",
       "desc_short": "Ignore 3 Defense.",
       "desc_long": "Passive. Ignores 3 points of Defense."
     },
     "panic_fire": {
+      "group": "storage",
       "_id": "R-ABIL-C-PANIC-FIRE",
       "timing": "reaction",
       "desc_short": "Desperate ranged shot when charged.",
       "desc_long": "Reaction. Reactive. Once per round. When targeted by melee, make ranged attack at -1 die, then test Morale."
     },
     "pinning_shot": {
+      "group": "shared",
+      "word": "Pinned",
       "_id": "R-ABIL-C-PINNING-SHOT",
       "timing": "passive",
       "desc_short": "Root target on hit.",
-      "desc_long": "Passive. On hit, target cannot move during its next activation."
+      "desc_long": "Passive. On hit, the target is Pinned (cannot Move, Disengage or use free moves) until the end of its next activation."
     },
     "blast": {
+      "group": "shared",
+      "word": "Blast (2 sizes)",
+      "level": 1,
       "_id": "R-ABIL-C-BLAST",
       "timing": "passive",
       "desc_short": "3\" area attack.",
       "desc_long": "Passive. 3\" radius area of effect. Roll separately for each model; Cover applies normally."
     },
     "massive_blast": {
+      "group": "shared",
+      "word": "Blast (2 sizes)",
+      "level": 2,
       "_id": "R-ABIL-C-MASSIVE-BLAST",
       "timing": "passive",
       "desc_short": "6\" area attack.",
       "desc_long": "Passive. 6\" radius area of effect. Roll separately for each model; Cover applies normally."
     },
     "relentless": {
+      "group": "shared",
+      "word": "Quick Step",
       "_id": "R-ABIL-C-RELENTLESS",
       "timing": "reaction",
       "desc_short": "Surge forward after a kill.",
       "desc_long": "Reaction. Reactive. If enemy is destroyed in melee, immediately move 2\"."
     },
     "sonic": {
+      "group": "shared",
+      "word": "Sonic",
       "_id": "R-ABIL-C-SONIC",
       "timing": "passive",
       "desc_short": "Ignore Cover; special effects.",
       "desc_long": "Passive. Ignores Cover. Affects physical-immune targets. May cause Deafening/Disorientation."
     },
     "vengeful": {
+      "group": "shared",
+      "word": "Furious",
       "_id": "R-ABIL-C-VENGEFUL",
       "timing": "passive",
       "desc_short": "Damage fuels attacks.",
       "desc_long": "Passive. Each time Quality is lost, +1 die on next attack. Stacks until the attack is resolved."
     },
     "hex": {
+      "group": "shared",
+      "word": "Rattled",
       "_id": "R-ABIL-C-HEX",
       "timing": "passive",
-      "desc_short": "Target rolls 1 fewer die.",
-      "desc_long": "Passive. On a successful hit, the target is Hexed until the end of its next activation: -1 die on all rolls. Its Quality does not drop. Does not stack."
+      "desc_short": "Hit makes the target Rattled.",
+      "desc_long": "Passive. On a successful hit, the target is Rattled (-1 die on all rolls until the end of its next activation). Its Quality does not drop. Rattled does not stack."
     },
     "venom": {
+      "group": "shared",
+      "word": "Venom",
       "_id": "R-ABIL-C-VENOM",
       "timing": "passive",
       "desc_short": "Delayed damage.",
       "desc_long": "Passive. After this unit deals damage in melee, the target suffers 1 additional damage at the end of its next activation unless it is Bloodless or Automat."
     },
     "flechette_drop": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-FLECHETTE-DROP",
       "timing": "main_action",
       "desc_short": "Area attack while Flying.",
       "desc_long": "Main Action. Once per activation while Flying, place a 6\" diameter circle anywhere this unit moved over this activation. All units inside suffer a ranged attack roll. Cover does not apply."
     },
     "hell_spray": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-HELL-SPRAY",
       "timing": "main_action",
       "desc_short": "Cone attack (limited uses).",
       "desc_long": "Main Action. Three times per game, this unit may unleash a cone attack instead of a normal attack. Place a 12\" long, 12\" wide cone template from this unit's facing. All units whose bases are partially or fully within the cone are targeted. Roll this unit's Quality as a ranged attack against each target separately."
     },
     "demolition": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-DEMOLITION",
       "timing": "passive",
       "desc_short": "Wrecks terrain and structures.",
       "desc_long": "Passive. Deals double damage to structures and terrain. It may also spend a full activation in base contact with a terrain feature, barricade or wall section to destroy it at the end of the round (some structures need 2 activations)."
     },
     "down_the_hatch": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-DOWN-THE-HATCH",
       "timing": "passive",
       "desc_short": "Titan devours enemies.",
       "desc_long": "Passive. Titan. This unit can swallow another unit whole if it exceeds the target's Defense by 4 or more during a melee attack. The swallowed unit must be reasonably sized (no vehicles or other Titans). The swallowed unit is immediately killed and removed from play."
     },
     "mark_target": {
+      "group": "shared",
+      "word": "Mark",
       "_id": "R-ABIL-C-MARK-TARGET",
       "timing": "main_action",
       "desc_short": "Designate priority target.",
       "desc_long": "Main Action. Once per game: Choose one enemy within LoS. That target takes +1 damage from all sources until end of round."
     },
     "pass_judgment": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-PASS-JUDGMENT",
       "timing": "main_action",
       "desc_short": "Condemn an enemy permanently.",
       "desc_long": "Main Action. Once per game, target one enemy unit within 12\". Until end of game, that unit suffers -1 to all Defense rolls and Liberty Corps units may reroll 1s when attacking it."
     },
     "quick_draw": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-QUICK-DRAW",
       "timing": "passive",
       "desc_short": "Strike first when charged.",
       "desc_long": "Passive. May attack first in melee if charged."
     },
     "stagger": {
+      "group": "shared",
+      "word": "Rattled",
       "_id": "R-ABIL-C-STAGGER",
       "timing": "passive",
-      "desc_short": "Slow and weaken target.",
-      "desc_long": "Passive. On a successful hit, the target loses 1\" of movement and rolls -1 die on its next action. If the target is reduced to 0 Move, it may not Disengage this activation."
+      "desc_short": "Hit makes the target Rattled.",
+      "desc_long": "Passive. On a successful hit, the target is Rattled (-1 die on all rolls until the end of its next activation)."
     },
     "suppression": {
+      "group": "shared",
+      "word": "Rattled",
       "_id": "R-ABIL-C-SUPPRESSION",
       "timing": "passive",
-      "desc_short": "Penalize next action.",
-      "desc_long": "Passive. On a hit, the target rolls -1 die on its next action (attack, ability, or Morale test)."
+      "desc_short": "Hit makes the target Rattled.",
+      "desc_long": "Passive. On a hit, the target is Rattled (-1 die on all rolls until the end of its next activation)."
     },
     "under_fire": {
+      "group": "shared",
+      "word": "Rattled + Pinned",
       "_id": "R-ABIL-C-UNDER-FIRE",
       "timing": "passive",
-      "desc_short": "Ranged hit pins and rattles the target.",
-      "desc_long": "Passive. On successful ranged hit: target is Pinned AND suffers -1 die on all rolls until the end of its next activation."
+      "desc_short": "Ranged hit makes the target Rattled and Pinned.",
+      "desc_long": "Passive. On a successful ranged hit, the target is Rattled (-1 die on all rolls until the end of its next activation) and Pinned (cannot Move, Disengage or use free moves)."
     },
     "universal_terror": {
+      "group": "shared",
+      "word": "Scare",
       "_id": "R-ABIL-C-UNIVERSAL-TERROR",
       "timing": "passive",
       "desc_short": "Morale shockwave on firing.",
       "desc_long": "Passive. When this unit fires its weapon: ALL units (friendly AND enemy) within 12\" must test Morale."
     },
     "spare_parts_drop": {
+      "group": "signature",
+      "category": "Objectives and special",
       "_id": "R-ABIL-C-SPARE-PARTS-DROP",
       "timing": "passive",
       "desc_short": "Drops Spare Parts when destroyed.",
       "desc_long": "Passive. When this unit is reduced to 0 Quality, place one Spare Parts token in base contact with its base before removing the model."
     },
     "thyr_guardian": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-THYR-GUARDIAN",
       "timing": "passive",
       "desc_short": "Fights harder near Thyr.",
-      "desc_long": "Passive. While this unit is within 6\" of a Thyr Crystal, it gains +1 die on melee attacks."
+      "desc_long": "Passive. While this unit is within 6\" of a Thyr, it gains +1 die on melee attacks."
     },
     "choking_dust": {
+      "group": "shared",
+      "word": "Rattled",
       "_id": "R-ABIL-C-CHOKING-DUST",
       "timing": "passive",
       "desc_short": "Suppress on near-miss.",
-      "desc_long": "Passive. If this unit's attack hits but deals no damage, target becomes Suppressed until end of its next activation. On natural 6 to hit, Suppressed extends by one additional activation."
+      "desc_long": "Passive. If this unit's attack hits but deals no damage, the target is Rattled (-1 die on all rolls until the end of its next activation). On a natural 6 to hit, Rattled lasts one extra activation."
     },
     "wild_ricochet": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-C-WILD-RICOCHET",
       "timing": "passive",
       "desc_short": "After moving, may immediately attack a second target.",

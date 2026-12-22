@@ -3,96 +3,131 @@
   "title": "Ability Dictionary — E (Morale & Fear)",
   "abilities": {
     "fear": {
+      "group": "shared",
+      "word": "Fear (1-3)",
+      "level": 1,
       "_id": "R-ABIL-E-FEAR",
       "timing": "passive",
       "desc_short": "-1 die to enemy Morale nearby.",
       "desc_long": "Passive. Enemies within 6\" suffer -1 die on Morale tests."
     },
     "terror": {
+      "group": "shared",
+      "word": "Scare",
       "_id": "R-ABIL-E-TERROR",
       "timing": "passive",
       "desc_short": "Morale test on first engagement.",
       "desc_long": "Passive. When enemy first engages, they must test Morale or become Shaken. Once per round per enemy."
     },
     "dread": {
+      "group": "shared",
+      "word": "Fear (1-3)",
+      "level": 1,
       "_id": "R-ABIL-E-DREAD",
       "timing": "passive",
-      "desc_short": "Crippling Morale aura.",
-      "desc_long": "Passive. Enemies within 6\" suffer -1 die on Morale and cannot ignore Shaken."
+      "desc_short": "Fear.",
+      "desc_long": "Passive. Same as Fear: enemies within 6\" suffer -1 die on Morale tests."
     },
     "intimidate": {
+      "group": "shared",
+      "word": "Scare",
       "_id": "R-ABIL-E-INTIMIDATE",
       "timing": "main_action",
       "desc_short": "Force Morale test.",
       "desc_long": "Main Action. Force Morale test on enemy within 6\" and LoS. No effect on Titans."
     },
     "rally": {
+      "group": "shared",
+      "word": "Rally",
       "_id": "R-ABIL-E-RALLY",
       "timing": "main_action",
       "desc_short": "Remove Shaken from ally.",
       "desc_long": "Main Action. Remove Shaken from friendly within 6\"; they gain +1 die on next Morale test."
     },
     "terrifying_presence": {
+      "group": "shared",
+      "word": "Scare",
       "_id": "R-ABIL-E-TERRIFYING-PRESENCE",
       "timing": "passive",
       "desc_short": "Nearby enemies test Morale on kills.",
       "desc_long": "Passive. When reducing enemy to 0 Quality, all enemies within 6\" must test Morale."
     },
     "unnerving": {
+      "group": "storage",
       "_id": "R-ABIL-E-UNNERVING",
       "timing": "passive",
       "desc_short": "-1 die to engaged enemies' attacks.",
       "desc_long": "Passive. Engaged enemies suffer -1 die on all attacks."
     },
     "panic_wave": {
+      "group": "shared",
+      "word": "Scare",
       "_id": "R-ABIL-E-PANIC-WAVE",
       "timing": "reaction",
       "desc_short": "Chain Morale tests.",
       "desc_long": "Reaction. Reactive. When enemy within 6\" Panics or Dies, choose another enemy within 6\" to test Morale."
     },
     "fearless": {
+      "group": "shared",
+      "word": "Fearless",
+      "level": 2,
       "_id": "R-ABIL-E-FEARLESS",
       "timing": "passive",
       "desc_short": "Immune to fear effects.",
       "desc_long": "Passive. Ignores Fear, Terror, and Dread. Still tests Morale for Damage and Terrain."
     },
     "cowardice": {
+      "group": "storage",
       "_id": "R-ABIL-E-COWARDICE",
       "timing": "passive",
       "desc_short": "Punish failed Morale.",
       "desc_long": "Passive. Enemies failing Morale within 6\" suffer -1 die on their next Action."
     },
     "inspire": {
+      "group": "shared",
+      "word": "Inspire",
       "_id": "R-ABIL-E-INSPIRE",
       "timing": "passive",
       "desc_short": "+1 Morale aura.",
       "desc_long": "Passive. Friendly units within 6\" gain +1 to Morale checks."
     },
     "unshakable": {
+      "group": "shared",
+      "word": "Unshakable",
+      "level": 3,
       "_id": "R-ABIL-E-UNSHAKABLE",
       "timing": "passive",
       "desc_short": "Auto-pass Morale.",
       "desc_long": "Passive. Auto-passes all Morale checks. Ignores Dread effects."
     },
     "skittish": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-E-SKITTISH",
       "timing": "passive",
       "desc_short": "Morale test when enemies approach.",
       "desc_long": "Passive. This model must test Morale the first time each round an enemy model enters within 6\"."
     },
     "audio_blast": {
+      "group": "shared",
+      "word": "Fear (1-3)",
+      "level": 1,
       "_id": "R-ABIL-E-AUDIO-BLAST",
       "timing": "passive",
       "desc_short": "Loud noise shakes nearby enemies' nerve.",
-      "desc_long": "Passive. Enemies within 6\" suffer -1 die on Morale tests. Units with Audio Suppression are immune."
+      "desc_long": "Passive. Fear made of sound. Enemies within 6\" suffer -1 die on Morale tests. Units that are Immune to sound are not affected."
     },
     "authority": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-E-AUTHORITY",
       "timing": "passive",
       "desc_short": "Ignore Suppression nearby.",
-      "desc_long": "Passive. Friendly units within 6\" ignore Suppression effects."
+      "desc_long": "Passive. Friendly units within 6\" cannot be Rattled."
     },
     "command_presence": {
+      "group": "shared",
+      "word": "Inspire",
       "_id": "R-ABIL-E-COMMAND-PRESENCE",
       "timing": "passive",
       "desc_short": "Friendly units nearby re-roll failed Morale tests once per round.",

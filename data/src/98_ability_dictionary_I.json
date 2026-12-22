@@ -3,100 +3,132 @@
   "title": "Ability Dictionary — I (Thyr Interaction & Mutation)",
   "abilities": {
     "blood_feast": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-I-BLOOD-FEAST",
       "timing": "passive",
       "desc_short": "Kills grant Blood Feast dice.",
       "desc_long": "Passive. Each time this unit destroys a Human model, it gains +1 Blood Feast die. Blood Feast dice persist. At the start of this unit's activation, it may add all Blood Feast dice to ONE chosen pool for that activation: attack, defense, or interaction."
     },
     "klowna_spawn": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-I-KLOWNA-SPAWN",
       "timing": "passive",
       "desc_short": "Spawns from the wreck, not normal deployment.",
       "desc_long": "Passive. Does not deploy normally. At the start of Round 2 (or scenario-defined), place this unit in base contact with the Clown Car/Wagon Wreck marker."
     },
     "twin_maw": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-I-TWIN-MAW",
       "timing": "passive",
       "desc_short": "Split melee between two targets.",
       "desc_long": "Passive. When this unit makes a melee attack, it may split its attack between up to two targets in base contact (declare split before rolling)."
     },
     "two_heads": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-I-TWO-HEADS",
       "timing": "passive",
       "desc_short": "Unstable behavior each activation.",
       "desc_long": "Passive. At the start of each activation, roll 1d6: 1-2 Frenzy (must Charge nearest unit), 3-4 Normal, 5-6 Mockery (all enemies within 6\" must test Morale)."
     },
     "thyr_devourer": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-DEVOURER",
       "timing": "main_action",
-      "desc_short": "Consume a Thyr Crystal Cache to trigger a Thyr Mutation.",
-      "desc_long": "Main Action. If this unit is in base contact with a Thyr Crystal Cache, it may consume it. Remove the Cache from play. Immediately resolve this unit's Thyr Mutation ability (such as Thyr Frenzy, Titan Emergence, etc.). Unless stated otherwise, a unit may only consume one Cache per game (see Thyr Overload)."
+      "desc_short": "Consume a Thyr Cache to trigger a Thyr Mutation.",
+      "desc_long": "Main Action. If this unit is in base contact with a Thyr Cache, it may consume it. Remove the Cache from play. Immediately resolve this unit's Thyr Mutation ability (such as Thyr Frenzy, Titan Emergence, etc.). Unless stated otherwise, a unit may only consume one Cache per game (see Thyr Overload)."
     },
     "thyr_overload": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-OVERLOAD",
       "timing": "passive",
       "desc_short": "This unit may only consume one Thyr Cache per game.",
-      "desc_long": "Passive. This unit may not consume more than one Thyr Crystal Cache per game, even if it has multiple Thyr Mutation abilities. If an effect would cause it to consume an additional Cache, the effect fails and the Cache remains in play."
+      "desc_long": "Passive. This unit may not consume more than one Thyr Cache per game, even if it has multiple Thyr Mutation abilities. If an effect would cause it to consume an additional Cache, the effect fails and the Cache remains in play."
     },
     "thyr_titan_emergence": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-TITAN-EMERGENCE",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, transform into a Titan form.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, replace it with its Titan form (specified on the unit card or scenario). The Titan deploys in the same position, facing the same direction, with full Health/Quality as defined. Any conditions affecting the original unit end unless the scenario says otherwise."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, replace it with its Titan form (specified on the unit card or scenario). The Titan deploys in the same position, facing the same direction, with full Health/Quality as defined. Any conditions affecting the original unit end unless the scenario says otherwise."
     },
     "thyr_frenzy": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-FRENZY",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, become enraged and more lethal.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, it gains +1 Quality and gains Brutal Impact for the remainder of the game. It also becomes CannotBeBefriended for the remainder of the game (existing Befriend status immediately ends)."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, it gains +1 Quality and gains Brutal Impact for the remainder of the game. It also becomes CannotBeBefriended for the remainder of the game (existing Befriend status immediately ends)."
     },
     "thyr_regeneration": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-REGENERATION",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, become harder to kill.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, it gains Regeneration and Tougher for the remainder of the game."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, it gains Regeneration and Tougher for the remainder of the game."
     },
     "thyr_possession": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-POSSESSION",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, become possessed and terrifying.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, it becomes CannotBeBefriended for the remainder of the game and gains Savage Fear for the remainder of the game."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, it becomes CannotBeBefriended for the remainder of the game and gains Savage Fear for the remainder of the game."
     },
     "thyr_spawn": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-SPAWN",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, create a Spawn.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, place one Spawn unit within 3\" of this unit (in coherency if relevant). Spawn must be a defined unit in the Monsters faction list or the scenario's Spawn table. If no legal placement exists, the Spawn is not created."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, place one Spawn unit within 3\" of this unit (in coherency if relevant). Spawn must be a defined unit in the Monsters faction list or the scenario's Spawn table. If no legal placement exists, the Spawn is not created."
     },
     "thyr_mutation": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-MUTATION",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, gain a random mutation.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, roll 1d6 and apply one result for the remainder of the game: 1–2: Gain Brutal Impact. 3: Gain Savage Impact. 4: Gain Tougher. 5–6: Gain Regeneration. If the unit already has the rolled mutation, reroll until it gains a new one."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, roll 1d6 and apply one result for the remainder of the game: 1–2: Gain Brutal Impact. 3: Gain Savage Impact. 4: Gain Tougher. 5–6: Gain Regeneration. If the unit already has the rolled mutation, reroll until it gains a new one."
     },
     "thyr_beacon": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-BEACON",
       "timing": "passive",
       "desc_short": "Gain bonuses while near Thyr (without consuming it).",
-      "desc_long": "Passive. While this unit is within 6\" of a Thyr Crystal Cache, it gains +1 die on all Quality checks and gains Fear (or increases Fear by one tier, if it already has Fear). This does not consume the Cache."
+      "desc_long": "Passive. While this unit is within 6\" of a Thyr Cache, it gains +1 die on all Quality checks and gains Fear (or increases Fear by one tier, if it already has Fear). This does not consume the Cache."
     },
     "thyr_guardian": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-I-THYR-GUARDIAN",
       "timing": "passive",
       "desc_short": "Fights harder near Thyr.",
-      "desc_long": "Passive. While this unit is within 6\" of a Thyr Crystal, it gains +1 die on melee attacks."
+      "desc_long": "Passive. While this unit is within 6\" of a Thyr, it gains +1 die on melee attacks."
     },
     "thyr_sated": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-SATED",
       "timing": "trigger",
       "desc_short": "After consuming Thyr, become sluggish but durable.",
-      "desc_long": "Trigger. After this unit consumes a Thyr Crystal Cache, it gains Tougher and Tough (stacking by tier only; keep the highest tier), but its Move is reduced by 2\" for the remainder of the game (minimum Move 2\")."
+      "desc_long": "Trigger. After this unit consumes a Thyr Cache, it gains Tougher and Tough (stacking by tier only; keep the highest tier), but its Move is reduced by 2\" for the remainder of the game (minimum Move 2\")."
     },
     "thyr_lure": {
+      "group": "shared",
+      "word": "Thyr Mutation (table)",
       "_id": "R-ABIL-I-THYR-LURE",
       "timing": "passive",
       "desc_short": "This unit is drawn to Thyr and moves faster toward it.",
-      "desc_long": "Passive. If this unit begins its activation and a Thyr Crystal Cache is on the table, it gains +2\" Move during this activation if it ends its activation closer to the nearest Cache than it began."
+      "desc_long": "Passive. If this unit begins its activation and a Thyr Cache is on the table, it gains +2\" Move during this activation if it ends its activation closer to the nearest Cache than it began."
     }
   }
 }

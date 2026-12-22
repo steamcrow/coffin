@@ -98,6 +98,12 @@
       "file": "80_ability_engine.json"
     },
     {
+      "id": "ability_dict_0_words",
+      "title": "Ability Words (start here)",
+      "type": "abilities",
+      "file": "89_ability_words.json"
+    },
+    {
       "id": "ability_dict_A",
       "title": "Ability Dictionary – A",
       "type": "abilities",

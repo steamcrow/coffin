@@ -176,7 +176,7 @@ console.log("⏱️ Turn Counter loaded");
 
     const CANYON_EVENTS = [
       { id: 'dust_devil',   icon: 'fa-wind',                         text: 'A dust devil cuts across the board. Ranged attacks are at −1 die until next round.' },
-      { id: 'thyr_flare',   icon: 'fa-gem',                          text: 'Thyr crystals flare. Any unit within 3" of a cache tests Quality or is Shaken.' },
+      { id: 'thyr_flare',   icon: 'fa-gem',                          text: 'Thyr flares. Any unit within 3" of a cache tests Quality or is Shaken.' },
       { id: 'supply_cache', icon: 'fa-box',                          text: 'A supply drop is spotted. Place a bonus cache token at a random board edge.' },
       { id: 'canyon_echo',  icon: 'fa-assistive-listening-systems',  text: 'Sounds carry strangely. Add +2 to current noise.' },
       { id: 'sickness',     icon: 'fa-head-side-cough',              text: 'Coffin Cough drifts in. Each faction rolls — 1 or 2: one unit tests Quality.' },
@@ -1243,7 +1243,7 @@ console.log("⏱️ Turn Counter loaded");
       var BASE_TERRAIN = [
         { icon: 'fa-grip-lines',  label: 'Boardwalk',     note: 'Elevated walkway — present in every location', isObjective: false },
         { icon: 'fa-grip-lines',  label: 'Boardwalk',     note: 'Elevated walkway — place a second one',        isObjective: false },
-        { icon: 'fa-gem',         label: 'Thyr Crystal',  note: 'Magical resource — mark it',                   isObjective: false },
+        { icon: 'fa-gem',         label: 'Thyr',  note: 'Magical resource — mark it',                   isObjective: false },
         { icon: 'fa-home',        label: 'Building',      note: 'Blocks LOS, can be entered',                   isObjective: false },
         { icon: 'fa-mountain',    label: 'Rocky Outcrop', note: 'Difficult terrain, partial cover',             isObjective: false },
         { icon: 'fa-tree',        label: 'Canyon Brush',  note: 'Light cover, passable',                        isObjective: false },
@@ -1258,7 +1258,7 @@ console.log("⏱️ Turn Counter loaded");
           return { icon: t.icon || 'fa-map-signs', label: t.name || t.label || t.type || String(t), note: t.note || t.desc_long || '', isObjective: !!(t.isObjective || t.objective) };
         });
         if (!terrainTypes.find(t => t.label === 'Boardwalk'))    terrainTypes.unshift({ icon: 'fa-grip-lines', label: 'Boardwalk',    note: 'Elevated walkway — present in every location', isObjective: false });
-        if (!terrainTypes.find(t => t.label === 'Thyr Crystal')) terrainTypes.splice(1, 0, { icon: 'fa-gem',        label: 'Thyr Crystal', note: 'Magical resource — mark it', isObjective: false });
+        if (!terrainTypes.find(t => t.label === 'Thyr')) terrainTypes.splice(1, 0, { icon: 'fa-gem',        label: 'Thyr', note: 'Magical resource — mark it', isObjective: false });
       } else {
         terrainTypes = BASE_TERRAIN.slice();
       }
@@ -1291,7 +1291,7 @@ console.log("⏱️ Turn Counter loaded");
       if (isNPC) {
         var roll   = Math.random();
         var picked = roll < 0.35 ? terrainTypes.find(t => t.label === 'Boardwalk')
-          : roll < 0.50 ? terrainTypes.find(t => t.label === 'Thyr Crystal')
+          : roll < 0.50 ? terrainTypes.find(t => t.label === 'Thyr')
           : roll < 0.75 ? terrainTypes.filter(t => t.isObjective)[Math.floor(Math.random() * terrainTypes.filter(t => t.isObjective).length)]
           : roll < 0.88 ? terrainTypes.find(t => t.label === 'Building')
           : terrainTypes.filter(t => !t.isObjective && ['Rocky Outcrop','Canyon Brush','Ruin / Debris','Barricade'].includes(t.label))[Math.floor(Math.random() * 4)];

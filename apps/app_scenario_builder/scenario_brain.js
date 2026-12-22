@@ -14,7 +14,7 @@ const CULT_REGISTRY = [
   { id: 'new_children_of_tzul',    name: 'The New Children of Tzul', theme: 'Undead & Ancient Power',   color: '#7b2d8b', description: 'A new cult worshipping the ancient Tzul. They aid and summon the undead, seeking to resurrect their dark masters.', weight: 7 },
   { id: 'burning_choir',           name: 'The Burning Choir',        theme: 'Fire & Purification',     color: '#e84545', description: 'Apocalypse cultists who believe the world must burn to be reborn. Fire is their sacrament.', weight: 6 },
   { id: 'children_of_hollow',      name: 'Children of the Hollow',   theme: 'Void & Madness',          color: '#5a5aaa', description: 'They worship the void between worlds. Their rituals dissolve reality itself.', weight: 5 },
-  { id: 'thyr_eaters',             name: 'The Thyr Eaters',          theme: 'Addiction & Consumption',  color: '#daa520', description: 'Addicted to raw Thyr energy. They consume all magic and crystals, growing ever hungrier.', weight: 8 },
+  { id: 'thyr_eaters',             name: 'The Thyr Eaters',          theme: 'Addiction & Consumption',  color: '#daa520', description: 'Addicted to raw Thyr energy. They consume all magic and Thyr, growing ever hungrier.', weight: 8 },
   { id: 'blighted_root',           name: 'The Blighted Root',        theme: 'Corrupted Nature',        color: '#4caf50', description: 'Nature corruption cultists. They twist plants and beasts into horrifying, spreading abominations.', weight: 4 },
   { id: 'bone_singers',            name: 'The Bone Singers',         theme: 'Death Magic',             color: '#78909c', description: 'Practitioners of death magic who raise the dead and commune with the grave.', weight: 7 },
   { id: 'regents_faithful',        name: "Regent's Faithful",        theme: 'Dark Monarchy',           color: '#8e24aa', description: "Secret worshippers of a dark monarch. Only appear when The Crow Queen is NOT in the scenario.", weight: 3 }
@@ -76,11 +76,11 @@ const PRESSURE_TRACKS = {
   'thyr_eaters': {
     type: 'resource_consumption', label: 'Thyr Depletion', rate: 1, max: 6, consumes: 'thyr',
     thresholds: {
-      2: { effect: 'crystal_dimming',  desc: 'Thyr crystals pulse erratically - magic unreliable',        forces_cooperation: false },
+      2: { effect: 'crystal_dimming',  desc: 'Thyr pulses erratically - magic unreliable',        forces_cooperation: false },
       4: { effect: 'magical_collapse', desc: 'Thyr vein collapsing - all magical abilities -2 dice',      forces_cooperation: true  },
       6: { effect: 'catastrophe',      desc: 'Dead zone - all magic fails, location Depleted',            world_scar: 'Depleted' }
     },
-    visual: 'Thyr crystal markers dim and disappear',
+    visual: 'Thyr markers dim and disappear',
     player_experience: 'Resource race - extract before depletion'
   },
   'blighted_root': {
@@ -152,7 +152,7 @@ const CULTIST_TERRAIN_MARKERS = {
   'necromantic_rise':     ['Burial Ground', 'Ritual Circle', 'Undead Spawn Points (x2)'],
   'fire_spread':          ['Fire Source Markers (x3)', 'Burning Terrain'],
   'reality_erosion':      ['Void Rift Markers (x2)', 'Dimensional Tear'],
-  'resource_consumption': ['Thyr Crystal Cache', 'Consumption Device', 'Depleted Crystal Markers'],
+  'resource_consumption': ['Thyr Cache', 'Consumption Device', 'Depleted Thyr Markers'],
   'corruption_spread':    ['Blight Heart', 'Corrupted Terrain Markers (x3)'],
   'death_magic':          ['Necromantic Focus', 'Grave Sites (x2)', 'Death Magic Circle'],
   'dark_consecration':    ['Dark Obelisks (x3)', 'Consecration Circle']
@@ -1255,7 +1255,7 @@ class ScenarioBrain {
       'food_foul':        'Foul Food',   'food_good':      'Good Food',
       'water_foul':       'Foul Water',  'water_clean':    'Clean Water',
       'mechanical_parts': 'Mechanical Parts', 'tzul_silver': 'Tzul Silver',
-      'thyr':             'Thyr Crystals','livestock':     'Livestock',
+      'thyr':             'Thyr','livestock':     'Livestock',
       'supplies':         'Supplies',    'silver':         'Silver',
       'lead':             'Lead',        'coal':           'Coal',
       'weapons':          'Weapons',     'food':           'Food',

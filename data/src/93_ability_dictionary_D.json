@@ -3,186 +3,247 @@
   "title": "Ability Dictionary — D (Defense & Survival)",
   "abilities": {
     "armored": {
+      "group": "shared",
+      "word": "Armored",
       "_id": "R-ABIL-D-ARMORED",
       "timing": "passive",
       "desc_short": "Reduces damage by 1.",
       "desc_long": "Passive. Reduce damage taken by 1 (minimum 0). Does not affect terrain/environmental damage. It cannot block the 1 damage from a Natural Six."
     },
     "dodge": {
+      "group": "shared",
+      "word": "Dodge",
       "_id": "R-ABIL-D-DODGE",
       "timing": "passive",
       "desc_short": "Cancel 1 Success per activation.",
       "desc_long": "Passive. Once per activation, cancel 1 Success from an incoming attack. Disabled while Shaken. It cannot cancel a 6's guaranteed damage."
     },
     "demolition": {
+       "group": "signature",
+       "category": "Attacking",
        "_id": "R-ABIL-D-DEMOLITION",
        "timing": "passive",
        "desc_short": "Wrecks terrain and structures.",
       "desc_long": "Passive. Deals double damage to structures and terrain. It may also spend a full activation in base contact with a terrain feature, barricade or wall section to destroy it at the end of the round (some structures need 2 activations)."
     },
     "doomshine_drunk": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-D-DOOMSHINE-DRUNK",
       "timing": "passive",
       "desc_short": "Immune to Fear and Morale tests. Natural 1s cause a drunken stumble.",
      "desc_long": "Passive. This unit automatically passes all Fear tests and Morale tests — nothing scares them, because they cannot feel fear (or much else). Trade-off: whenever this unit rolls a natural 1 on any die during its own activation, it must immediately move 1\" directly toward the nearest enemy unit, friend or foe. They drank before the fight. It helps. Mostly."
     },    
     "shield_wall": {
+      "group": "shared",
+      "word": "Shield Wall",
       "_id": "R-ABIL-D-SHIELD-WALL",
       "timing": "passive",
       "desc_short": "+1 Defense when adjacent to allies.",
       "desc_long": "Passive. +1 Defense while adjacent to another Shield Wall model. No bonus vs Blast."
     },
     "hardened": {
+      "group": "storage",
       "_id": "R-ABIL-D-HARDENED",
       "timing": "passive",
       "desc_short": "Ignore first Shaken each round.",
       "desc_long": "Passive. Ignore the first Shaken result each round."
     },
     "steadfast": {
+      "group": "shared",
+      "word": "Steadfast",
+      "level": 1,
       "_id": "R-ABIL-D-STEADFAST",
       "timing": "passive",
       "desc_short": "Never Panic.",
       "desc_long": "Passive. Failed Morale results in normal failure, never Panic."
     },
     "take_cover": {
+      "group": "shared",
+      "word": "Quick Step",
       "_id": "R-ABIL-D-TAKE-COVER",
       "timing": "reaction",
       "desc_short": "Dash to cover when shot.",
       "desc_long": "Reaction. Reactive. Once per round. When targeted by ranged, move 2\" toward cover and gain it for this attack."
     },
     "suppress": {
+      "group": "shared",
+      "word": "Rattled",
       "_id": "R-ABIL-D-SUPPRESS",
       "timing": "main_action",
       "desc_short": "Ranged suppression attack.",
-      "desc_long": "Main Action. Ranged attack: On hit, target suffers -1 die on its next Action."
+      "desc_long": "Main Action. Ranged attack: On hit, the target is Rattled (-1 die on all rolls until the end of its next activation)."
     },
     "grit": {
+      "group": "shared",
+      "word": "Grit",
       "_id": "R-ABIL-D-GRIT",
       "timing": "once_per_game",
-      "desc_short": "Refuse to die.",
-      "desc_long": "Once Per Game. When reduced to 0 Quality, reduce to 1 instead."
+      "desc_short": "Survive one deadly hit.",
+      "desc_long": "Once Per Game. When this unit would be reduced to 0 Quality, it stays at 1 Quality instead."
     },
     "unyielding": {
+      "group": "shared",
+      "word": "Anchor",
       "_id": "R-ABIL-D-UNYIELDING",
       "timing": "passive",
       "desc_short": "Cannot be forcibly moved.",
       "desc_long": "Passive. Cannot be pushed/pulled/repositioned by enemy abilities."
     },
     "guard": {
+      "group": "storage",
       "_id": "R-ABIL-D-GUARD",
       "timing": "passive",
       "desc_short": "Intercept melee attacks.",
       "desc_long": "Passive. May intercept a melee attack targeting an adjacent friendly model."
     },
     "lockdown": {
+      "group": "shared",
+      "word": "Pinned",
       "_id": "R-ABIL-D-LOCKDOWN",
       "timing": "passive",
       "desc_short": "Prevent enemy disengage.",
-      "desc_long": "Passive. Engaged enemies cannot Disengage or use free moves. Ends if model is Shaken/Moved."
+      "desc_long": "Passive. Engaged enemies are Pinned (cannot Move, Disengage or use free moves). Ends if this model is Shaken or moved."
     },
     "shield_aura": {
+      "group": "shared",
+      "word": "Shield Aura",
       "_id": "R-ABIL-D-SHIELD-AURA",
       "timing": "passive",
       "desc_short": "+1 Defense aura.",
       "desc_long": "Passive. Friendly units within 6\" gain +1 Defense."
     },
     "tough": {
+      "group": "shared",
+      "word": "Tough (1-2)",
+      "level": 1,
       "_id": "R-ABIL-D-TOUGH",
       "timing": "passive",
       "desc_short": "Roll to ignore damage.",
       "desc_long": "Passive. When taking damage, roll 1 die per point of damage. Each 5+ ignores 1 damage. It cannot block the 1 damage from a Natural Six."
     },
     "tougher": {
+      "group": "shared",
+      "word": "Tough (1-2)",
+      "level": 2,
       "_id": "R-ABIL-D-TOUGHER",
       "timing": "passive",
       "desc_short": "Improved Tough.",
       "desc_long": "Passive. When taking damage, roll 2 dice per point of damage. Each 5+ ignores 1 damage. It cannot block the 1 damage from a Natural Six."
     },
     "amphibious": {
+      "group": "shared",
+      "word": "Surefoot (type)",
       "_id": "R-ABIL-D-AMPHIBIOUS",
       "timing": "passive",
       "desc_short": "Moves freely through water.",
       "desc_long": "Passive. This unit treats Water terrain as normal ground and may enter or exit Water terrain without penalty."
     },
     "dry_desperation": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-D-DRY-DESPERATION",
       "timing": "passive",
       "desc_short": "Pushes itself when parched.",
       "desc_long": "Passive. If this unit begins its activation on Sand terrain, it may lose 1 Quality to gain +2 Move this activation."
     },
     "water_lurker": {
+      "group": "shared",
+      "word": "Guarded",
       "_id": "R-ABIL-D-WATER-LURKER",
       "timing": "passive",
       "desc_short": "Stronger near water.",
       "desc_long": "Passive. While within 3\" of Water terrain, this unit gains +1 Defense."
     },
     "regeneration": {
+      "group": "shared",
+      "word": "Heal",
       "_id": "R-ABIL-D-REGENERATION",
       "timing": "passive",
       "desc_short": "Heal over time.",
       "desc_long": "Passive. At start of activation, heal 1 wound on a 5+."
     },
     "not_yet": {
+      "group": "shared",
+      "word": "Grit",
       "_id": "R-ABIL-D-NOT-YET",
       "timing": "passive",
-      "desc_short": "Delayed death.",
-      "desc_long": "Passive. The first time per round this unit would be reduced to 0 Quality, it remains at 1 Quality instead. At the end of its next activation, this unit is destroyed."
+      "desc_short": "Survive one deadly hit.",
+      "desc_long": "Once Per Game. When this unit would be reduced to 0 Quality, it stays at 1 Quality instead."
     },
     "heroic_grit": {
+      "group": "shared",
+      "word": "Grit",
       "_id": "R-ABIL-D-HEROIC-GRIT",
       "timing": "once_per_game",
-      "desc_short": "Ignore first wound.",
-      "desc_long": "Once Per Game. Ignore first wound suffered."
+      "desc_short": "Survive one deadly hit.",
+      "desc_long": "Once Per Game. When this unit would be reduced to 0 Quality, it stays at 1 Quality instead."
     },
     "hold_it_together": {
+      "group": "storage",
       "_id": "R-ABIL-D-HOLD-IT-TOGETHER",
       "timing": "passive",
       "desc_short": "Skip Morale at a cost.",
       "desc_long": "Passive. When this model would test Morale, it may skip the test. If it does, it loses 1 Quality after the current activation. May not reduce Quality below 3."
     },
     "bite_the_bullet": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-D-BITE-THE-BULLET",
       "timing": "once_per_game",
       "desc_short": "Act again at a cost.",
       "desc_long": "Once Per Game. After this unit resolves an Attack or Interact action, it may immediately take one additional action. After the second action resolves, this unit loses 1 Quality."
     },
     "brace": {
+      "group": "shared",
+      "word": "Guarded",
       "_id": "R-ABIL-D-BRACE",
       "timing": "main_action",
       "desc_short": "Gain temporary Defense.",
       "desc_long": "Main Action. May sacrifice movement to gain +1 Defense until next activation."
     },
     "bloodless": {
+      "group": "signature",
+      "category": "Staying alive",
       "_id": "R-ABIL-D-BLOODLESS",
       "timing": "passive",
       "desc_short": "Immune to blood effects.",
       "desc_long": "Passive. Immune to Venom and Blood in the Air effects. Cannot be targeted by abilities that specifically affect living creatures."
     },
     "desperate_push": {
+      "group": "storage",
       "_id": "R-ABIL-D-DESPERATE-PUSH",
       "timing": "main_action",
       "desc_short": "Act despite restrictions.",
       "desc_long": "Main Action. This model may attempt an action even if it would normally be forbidden (Pinned, Suppressed, or at 0 Move). Roll as normal. If the roll produces no successes, this model loses 1 additional Quality."
     },
     "blinkshift": {
+      "group": "shared",
+      "word": "Leap",
       "_id": "R-ABIL-D-BLINKSHIFT",
       "timing": "main_action",
       "desc_short": "desc_short-range teleport.",
       "desc_long": "Main Action. Twice per game, this unit may teleport instead of moving normally. Roll 3d6\" and place the unit anywhere within that distance, ignoring terrain and units. The unit must have line of sight to the destination. On a roll of three 1s, the unit suffers 1 Strain and loses the Blinkshift ability for the rest of the game."
     },
     "pressure_sealed": {
+      "group": "shared",
+      "word": "Immune (type)",
       "_id": "R-ABIL-D-PRESSURE-SEALED",
       "timing": "passive",
       "desc_short": "Immune to pressure hazards.",
       "desc_long": "Passive. Immune to pressure, water, and depth-related environmental hazards."
     },
     "gas_mask": {
+      "group": "shared",
+      "word": "Immune (type)",
       "_id": "R-ABIL-D-GAS-MASK",
       "timing": "passive",
       "desc_short": "Protection from gas and smoke.",
       "desc_long": "Passive. This unit ignores Coffin Cough, Choking Dust, gas, smoke, poison storms, and all airborne hazards. Also immune to Blinding effects and visual-based environmental hazards. Shine Riders have this built in at no cost."
     },
     "witch_stitched": {
+      "group": "shared",
+      "word": "Guarded",
       "_id": "R-ABIL-D-WITCH-STITCHED",
       "timing": "passive",
       "desc_short": "+1 Defense light armor.",

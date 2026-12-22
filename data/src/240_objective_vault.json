@@ -73,8 +73,8 @@
         },
         {
           "objective_id": "thyr_cache",
-          "name": "Extract Thyr Crystals",
-          "desc_long": "Recover volatile Thyr crystals from cache",
+          "name": "Extract Thyr",
+          "desc_long": "Recover volatile Thyr from cache",
           "setup": {
             "markers": 1,
             "marker_type": "thyr_cache",
@@ -86,7 +86,7 @@
             "test_required": true,
             "test_type": "quality",
             "test_modifier": "-1 die (Thyr exposure)",
-            "success": "Extract 1 crystal",
+            "success": "Extract 1 Thyr",
             "failure": "Take 2 damage from Thyr burn"
           },
           "vp_value": 4,

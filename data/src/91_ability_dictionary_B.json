@@ -5,6 +5,8 @@
   "abilities": {
 
     "barely_controlled": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-B-BARELY-CONTROLLED",
       "timing": "passive",
       "desc_short": "Must move or risk crashing.",
@@ -12,6 +14,7 @@
     },
 
     "berserk": {
+      "group": "storage",
       "_id": "R-ABIL-B-BERSERK",
       "timing": "passive",
       "desc_short": "Must charge nearest enemy; +1 die in melee.",
@@ -19,6 +22,8 @@
     },
 
     "boardwalk_blitzer": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-B-BOARDWALK-BLITZER",
       "timing": "passive",
       "desc_short": "Double speed on boardwalks; bonus action.",
@@ -26,6 +31,8 @@
     },
 
     "climber": {
+      "group": "shared",
+      "word": "Surefoot (type)",
       "_id": "R-ABIL-B-CLIMBER",
       "timing": "passive",
       "desc_short": "Ignores vertical movement penalties.",
@@ -33,6 +40,8 @@
     },
 
     "crash_landing": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-B-CRASH-LANDING",
       "timing": "passive",
       "desc_short": "Area damage on crash.",
@@ -40,6 +49,8 @@
     },
 
     "cut_and_run": {
+      "group": "shared",
+      "word": "Quick Step",
       "_id": "R-ABIL-B-CUT-AND-RUN",
       "timing": "reaction",
       "desc_short": "Move 3\" when targeted.",
@@ -47,6 +58,8 @@
     },
 
     "darting_attack": {
+      "group": "shared",
+      "word": "Quick Step",
       "_id": "R-ABIL-B-DARTING-ATTACK",
       "timing": "passive",
       "desc_short": "Shoot then move 3\".",
@@ -54,6 +67,8 @@
     },
 
     "disengage": {
+      "group": "shared",
+      "word": "Slip Away",
       "_id": "R-ABIL-B-DISENGAGE",
       "timing": "main_action",
       "desc_short": "Leave melee without penalty.",
@@ -61,13 +76,17 @@
     },
 
     "extraction_priority": {
+      "group": "signature",
+      "category": "Objectives and special",
       "_id": "R-ABIL-B-EXTRACTION-PRIORITY",
       "timing": "passive",
       "desc_short": "Bonus VP for exiting with objectives.",
-      "desc_long": "Passive. If this unit exits the table while carrying an objective or Thyr crystal, gain +2 VP (in addition to objective value)."
+      "desc_long": "Passive. If this unit exits the table while carrying an objective or Thyr, gain +2 VP (in addition to objective value)."
     },
 
     "fast": {
+      "group": "shared",
+      "word": "Fast",
       "_id": "R-ABIL-B-FAST",
       "timing": "passive",
       "desc_short": "+2\" to base movement.",
@@ -75,6 +94,8 @@
     },
 
     "flying": {
+      "group": "shared",
+      "word": "Flying",
       "_id": "R-ABIL-B-FLYING",
       "timing": "passive",
       "desc_short": "Ignore terrain; melee restricted.",
@@ -82,13 +103,17 @@
     },
 
     "grapple": {
+      "group": "shared",
+      "word": "Pinned",
       "_id": "R-ABIL-B-GRAPPLE",
       "timing": "main_action",
       "desc_short": "Hit to pull enemy 3\" and root them.",
-      "desc_long": "Main Action. Melee attack: On hit, pull target 3\" toward self; target cannot move next activation."
+      "desc_long": "Main Action. Melee attack: On hit, pull the target 3\" toward this unit. The target is Pinned (cannot Move, Disengage or use free moves) until the end of its next activation."
     },
 
     "immobile": {
+      "group": "shared",
+      "word": "Immobile",
       "_id": "R-ABIL-B-IMMOBILE",
       "timing": "passive",
       "desc_short": "Cannot move.",
@@ -96,13 +121,17 @@
     },
 
     "interact": {
+      "group": "shared",
+      "word": "Interact",
       "_id": "R-ABIL-B-INTERACT",
       "timing": "main_action",
       "desc_short": "Perform an action on an adjacent objective or terrain feature.",
-      "desc_long": "Main Action. This unit may perform an Interact action on an adjacent objective, terrain feature, Thyr Crystal, building, or other interactable element as defined by the scenario or unit card. Most Interact actions require the unit to remain stationary this activation unless otherwise stated. Some units gain bonus dice or additional options when using Interact."
+      "desc_long": "Main Action. This unit may perform an Interact action on an adjacent objective, terrain feature, Thyr, building, or other interactable element as defined by the scenario or unit card. Most Interact actions require the unit to remain stationary this activation unless otherwise stated. Some units gain bonus dice or additional options when using Interact."
     },
 
     "leaper": {
+      "group": "shared",
+      "word": "Leap",
       "_id": "R-ABIL-B-LEAPER",
       "timing": "passive",
       "desc_short": "Leap 2d6\" ignoring terrain.",
@@ -110,13 +139,17 @@
     },
 
     "load_and_carry": {
+      "group": "shared",
+      "word": "Carry",
       "_id": "R-ABIL-B-LOAD-AND-CARRY",
       "timing": "passive",
       "desc_short": "Carry objectives without slowing.",
-      "desc_long": "Passive. May pick up and carry objectives, Thyr crystals, or Spare Parts without penalty. Move speed unaffected."
+      "desc_long": "Passive. May pick up and carry objectives, Thyr, or Spare Parts without penalty. Move speed unaffected."
     },
 
     "mobile_cell_block": {
+      "group": "signature",
+      "category": "Objectives and special",
       "_id": "R-ABIL-B-MOBILE-CELL-BLOCK",
       "timing": "passive",
       "desc_short": "Transport captured models.",
@@ -124,6 +157,7 @@
     },
 
     "mobile_cover": {
+      "group": "storage",
       "_id": "R-ABIL-B-MOBILE-COVER",
       "timing": "passive",
       "desc_short": "Adjacent allies gain +1 Defense vs ranged.",
@@ -131,6 +165,8 @@
     },
 
     "mobile_dynamo": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-B-MOBILE-DYNAMO",
       "timing": "main_action",
       "desc_short": "Project an Electromagik field.",
@@ -138,6 +174,8 @@
     },
 
     "mounted": {
+      "group": "shared",
+      "word": "Mounted",
       "_id": "R-ABIL-B-MOUNTED",
       "timing": "passive",
       "desc_short": "+4\" Move; Disengage after attacks; no tight terrain.",
@@ -146,6 +184,7 @@
     },
 
     "random_movement": {
+      "group": "storage",
       "_id": "R-ABIL-B-RANDOM-MOVEMENT",
       "timing": "passive",
       "desc_short": "Randomized movement each activation.",
@@ -153,6 +192,8 @@
     },
 
     "runner": {
+      "group": "shared",
+      "word": "Runner",
       "_id": "R-ABIL-B-RUNNER",
       "timing": "passive",
       "desc_short": "Extra Move if no attacks are made.",
@@ -160,6 +201,8 @@
     },
 
     "scout": {
+      "group": "shared",
+      "word": "Scout",
       "_id": "R-ABIL-B-SCOUT",
       "timing": "deployment",
       "desc_short": "Deploy ahead of the main force.",
@@ -167,6 +210,8 @@
     },
 
     "slip_away": {
+      "group": "shared",
+      "word": "Slip Away",
       "_id": "R-ABIL-B-SLIP-AWAY",
       "timing": "passive",
       "desc_short": "Leave melee without penalties.",
@@ -174,6 +219,7 @@
     },
 
     "stampede": {
+      "group": "storage",
       "_id": "R-ABIL-B-STAMPEDE",
       "timing": "passive",
       "desc_short": "Push through smaller models.",
@@ -181,6 +227,8 @@
     },
 
     "stealth": {
+      "group": "shared",
+      "word": "Stealth",
       "_id": "R-ABIL-B-STEALTH",
       "timing": "passive",
       "desc_short": "Ranged attacks from 9\"+ suffer -1 die.",

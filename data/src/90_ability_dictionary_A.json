@@ -3,42 +3,56 @@
   "title": "Abilities: DEPLOYMENT & TIMING",
   "abilities": {
     "aim": {
+      "group": "shared",
+      "word": "Aim",
       "_id": "R-ABIL-A-AIM",
       "timing": "main_action",
       "desc_short": "Stand still for +1 die on next ranged attack.",
       "desc_long": "Main Action. Cannot Move this activation; gain +1 die on next ranged attack."
     },
     "ambush": {
+      "group": "shared",
+      "word": "Scout",
       "_id": "R-ABIL-A-AMBUSH",
       "timing": "deployment",
       "desc_short": "Deploy hidden; gain first strike when revealed.",
       "desc_long": "Deployment. May deploy hidden. Reveal at any time to gain first strike in melee."
     },
     "anchor": {
+      "group": "shared",
+      "word": "Anchor",
       "_id": "R-ABIL-A-ANCHOR",
       "timing": "passive",
       "desc_short": "Cannot be moved.",
       "desc_long": "Passive. Cannot be moved by enemy abilities or effects. Ignores knockback and displacement."
     },
     "assistant": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-A-ASSISTANT",
       "timing": "passive",
       "desc_short": "Assist adjacent Mystic or Scientist.",
       "desc_long": "Passive. May assist an adjacent Mystic or Scientist with special activations or effects, as defined on the unit card."
     },
     "audio_suppression": {
+      "group": "shared",
+      "word": "Immune (type)",
       "_id": "R-ABIL-A-AUDIO-SUPPRESSION",
       "timing": "passive",
-      "desc_short": "Immune to sound-based effects.",
-      "desc_long": "Passive. This unit is immune to sound-based abilities, fear effects, and sonic attacks unless explicitly stated otherwise."
+      "desc_short": "Immune to sound.",
+      "desc_long": "Passive. Immune (sound). This unit ignores sound-based abilities and sonic attacks, including Fear caused by sound, unless explicitly stated otherwise."
     },
     "iron_shoes": {
+      "group": "shared",
+      "word": "Quick Step",
       "_id": "R-ABIL-A-IRON-SHOES",
       "timing": "passive",
       "desc_short": "Move up to 2\" after a melee kill.",
       "desc_long": "Passive. When this unit destroys an enemy model in melee, it may immediately move up to 2\"."
     },
     "armored": {
+      "group": "shared",
+      "word": "Armored",
       "_id": "R-ABIL-A-ARMORED",
       "timing": "passive",
       "desc_short": "Reduces damage by 1.",

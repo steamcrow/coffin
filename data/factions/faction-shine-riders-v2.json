@@ -106,7 +106,7 @@
       "name": "Claim Salting",
       "cost": 0,
       "required": false,
-      "effect": "Bootboomers may place Claim Markers on Thyr Crystals or Buildings instead of extracting them. Claim Markers trigger on first enemy contact: 1 automatic hit + Suppressed.",
+      "effect": "Bootboomers may place Claim Markers on Thyr or Buildings instead of extracting them. Claim Markers trigger on first enemy contact: 1 automatic hit + Suppressed.",
       "keywords": ["trap", "claim", "sabotage", "denial"]
     },
     {
@@ -120,8 +120,8 @@
   "victory_objectives": [
     {
       "type": "Thyr Extracted",
-      "vp": "2 VP per crystal",
-      "description": "Score VP for successfully extracting Thyr crystals from the battlefield and exiting via a table edge."
+      "vp": "2 VP per Thyr",
+      "description": "Score VP for successfully extracting Thyr from the battlefield and exiting via a table edge."
     },
     {
       "type": "Buildings Turned",
@@ -162,7 +162,7 @@
         "quick_draw",
         "gas_mask"
       ],
-      "lore": "Expendable Thyr harvesters. They wear thick gloves because the crystals burn bare skin, and they learned that lesson the hard way. Most of them are missing at least one finger.",
+      "lore": "Expendable Thyr harvesters. They wear thick gloves because raw Thyr burns bare skin, and they learned that lesson the hard way. Most of them are missing at least one finger.",
       "tactics": "Your primary extraction engine. Rush them forward behind faster units and spend every action on Interact. They are tools, not fighters — D0 means one bad round ends them. Quick Draw gives them a fighting chance if something gets close. Sixguns is worth considering if the board is contested; Mounted lets them reach objectives a full turn faster.",
       "unit_tags": ["interact", "extraction", "expendable", "thyr", "grunt"],
       "terrain_preferences": ["thyr_outcroppings", "ruins", "buildings", "open_ground"],
@@ -272,7 +272,7 @@
         "gas_mask"
       ],
       "lore": "They 'mine' claims the old-fashioned way: by hiding charges in them and walking away. The Bootboomer's favourite phrase is 'their problem now.'",
-      "tactics": "Go forward early, salt as many objectives as possible, then abandon them. The traps do the rest. A salted Thyr Crystal or building forces the enemy to either trigger the trap or give up contesting it — both outcomes work in your favour. Demolition can blow cover and open extraction paths for your Glowhands. Mounted lets them reach and salt objectives a round sooner.",
+      "tactics": "Go forward early, salt as many objectives as possible, then abandon them. The traps do the rest. Salted Thyr or a salted building forces the enemy to either trigger the trap or give up contesting it — both outcomes work in your favour. Demolition can blow cover and open extraction paths for your Glowhands. Mounted lets them reach and salt objectives a round sooner.",
       "unit_tags": ["trap", "interact", "denial", "sabotage", "grunt"],
       "terrain_preferences": ["thyr_outcroppings", "buildings", "chokepoints", "ruins"],
       "objective_keywords": ["claim_salt", "trap", "denial", "sabotage"],
@@ -282,7 +282,7 @@
       },
       "special_scenarios": ["denial_mission", "sabotage", "claim_disruption"],
       "special_mechanics": {
-        "salted_claim": "When this unit successfully Interacts with a Thyr Crystal or Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Bootboomer in play at a time."
+        "salted_claim": "When this unit successfully Interacts with Thyr or a Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Bootboomer in play at a time."
       },
       "optional_upgrades": [
         {
@@ -537,7 +537,7 @@
         "gas_mask"
       ],
       "lore": "Nobody hired her for the Thyr magic. She came with the canyon. She seems to find the caches before anyone else does, which makes her useful and unsettling in equal measure.",
-      "tactics": "Hex the enemy unit most likely to contest your extraction — -1 die on a Leader or high-Q fighter can flip a fight entirely. Stealth keeps her alive at range. Unleashed Power and the Wild Magic Table are last resorts; the results are chaotic but occasionally game-changing. Limit 1 per force. Consuming a nearby Thyr Crystal to reroll a bad Wild Magic result can save a round.",
+      "tactics": "Hex the enemy unit most likely to contest your extraction — -1 die on a Leader or high-Q fighter can flip a fight entirely. Stealth keeps her alive at range. Unleashed Power and the Wild Magic Table are last resorts; the results are chaotic but occasionally game-changing. Limit 1 per force. Consuming a nearby Thyr to reroll a bad Wild Magic result can save a round.",
       "unit_tags": ["mystic", "hex", "stealth", "thyr", "wild_magic", "unique"],
       "terrain_preferences": ["thyr_outcroppings", "tainted_ground", "ruins", "cover"],
       "objective_keywords": ["hex", "disruption", "thyr_enhancement", "wild_magic"],
@@ -548,7 +548,7 @@
       "special_scenarios": ["mystic_site", "thyr_extraction", "hex_disruption"],
       "special_mechanics": {
         "wild_magic_table": "Roll 2d6 when using unleashed_power. Results range from Catastrophic Backfire (2) to Thyr Overcharge (12). See Wild Magic Table in core rules.",
-        "thyr_channeling": "May consume an adjacent extracted Thyr Crystal to reroll any single Wild Magic result once per game."
+        "thyr_channeling": "May consume an adjacent extracted Thyr to reroll any single Wild Magic result once per game."
       },
       "optional_upgrades": [
         {

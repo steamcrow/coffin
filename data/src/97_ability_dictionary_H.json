@@ -3,288 +3,382 @@
   "title": "Ability Dictionary — H (Interaction & Support)",
   "abilities": {
     "befriend": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND",
       "timing": "main_action",
       "desc_short": "Attempt to befriend a creature.",
       "desc_long": "Main Action. A Ranger may attempt to Befriend a neutral or uncontrolled creature they are trained to interact with (based on Monster Type). Target must be in base contact. Make an opposed Quality check: both Ranger and creature roll a number of dice equal to their current Quality; each 4+ is a success. If the Ranger scores more successes, the creature becomes Befriended. If the creature scores more successes, the attempt fails with no effect. On a tie, the creature becomes Wary. Befriended creatures will not attack Rangers and may be escorted within 6\". Befriended creatures never fight for Rangers unless explicitly stated."
     },
     "befriend_any": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND-ANY",
       "timing": "passive",
       "desc_short": "May Befriend any monster type.",
       "desc_long": "Passive. This unit may attempt Befriend actions against any monster type unless restricted by scenario rules."
     },
     "befriend_automat": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND-AUTOMAT",
       "timing": "passive",
       "desc_short": "Befriend Automat constructs.",
       "desc_long": "Passive. May attempt Befriend actions against Automat constructs. Success enables control or neutrality per scenario rules."
     },
     "befriend_beast": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND-BEAST",
       "timing": "passive",
       "desc_short": "Befriend living beasts.",
       "desc_long": "Passive. May attempt Befriend actions against living monsters of flesh, tooth, and claw. Successful Befriend prevents hostility per scenario rules."
     },
     "befriend_bloodless": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND-BLOODLESS",
       "timing": "passive",
       "desc_short": "Befriend undead.",
       "desc_long": "Passive. May attempt Befriend actions against Bloodless (undead). Successful Befriend alters hostility per scenario rules."
     },
     "befriend_spirits": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND-SPIRITS",
       "timing": "passive",
       "desc_short": "Befriend incorporeal undead.",
       "desc_long": "Passive. May attempt Befriend actions against incorporeal undead such as Ghosts, Haunts, Wraiths, and similar Spirit-class Bloodless. Does not apply to physical undead bodies."
     },
     "befriend_kaiju": {
+      "group": "shared",
+      "word": "Befriend (type)",
       "_id": "R-ABIL-H-BEFRIEND-KAIJU",
       "timing": "passive",
       "desc_short": "Befriend Titan-class Kaiju.",
       "desc_long": "Passive. May attempt Befriend actions against Titan-class Kaiju monsters. Success calms, redirects, or suppresses rampage behavior per scenario rules."
     },
     "repair": {
+      "group": "shared",
+      "word": "Repair",
       "_id": "R-ABIL-H-REPAIR",
       "timing": "main_action",
       "desc_short": "Repair mechanical units.",
       "desc_long": "Main Action. If this unit has Spare Parts available, it may restore 1 damage to an adjacent friendly vehicle, device, or mechanical unit. This consumes 1 use of Spare Parts. Can also change state from Broken to Functional if applicable."
     },
     "blood_transfusion": {
+      "group": "shared",
+      "word": "Heal",
       "_id": "R-ABIL-H-BLOOD-TRANSFUSION",
       "timing": "main_action",
       "desc_short": "Transfer Quality to ally.",
       "desc_long": "Main Action. An adjacent friendly unit gains +1 Quality (to a maximum of its starting Quality). This unit immediately loses 1 Quality."
     },
     "vitagood_brew": {
+      "group": "shared",
+      "word": "Heal",
       "_id": "R-ABIL-H-VITAGOOD-BREW",
       "timing": "main_action",
-      "desc_short": "Emergency healing brew.",
-      "desc_long": "Main Action. Once per game. This unit or an adjacent ally immediately restores 1 lost Quality and removes Suppression or Stagger or Venom."
+      "desc_short": "Use a VitaGood token to heal or clear a bad effect.",
+      "desc_long": "Main Action. Spend 1 VitaGood token (one dose) on this unit or a friendly unit within 6\": restore 1 lost Quality, or remove Rattled or Venom. The token is then used up. Monster Medics start with 2 tokens. Tokens can also be found on the battlefield or carried, and anyone except Monsterologists can use them."
     },
     "cargo_hold": {
+      "group": "shared",
+      "word": "Carry",
       "_id": "R-ABIL-H-CARGO-HOLD",
       "timing": "passive",
       "desc_short": "Transport units or objectives.",
       "desc_long": "Passive. May transport up to 4 Rangers OR 1 medium Monster OR 2 objectives. Load/unload requires base contact and one activation."
     },
     "purification_ritual": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-PURIFICATION-RITUAL",
       "timing": "main_action",
       "desc_short": "Cleanse terrain.",
       "desc_long": "Main Action. Once per game. Remove all negative terrain traits (Hazardous, Tainted, Haunted, Burning, Choking) from 12\" radius."
     },
     "forbidden_knowledge": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-FORBIDDEN-KNOWLEDGE",
       "timing": "passive",
       "desc_short": "Improve Befriend attempts.",
       "desc_long": "Passive. Friendly units within 12\" gain +1 die when attempting Befriend actions against chosen monster type (declared at start of game)."
     },
     "formulae_master": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-FORMULAE-MASTER",
       "timing": "passive",
       "desc_short": "Extend Conjure Guard abilities.",
       "desc_long": "Passive. Friendly Conjure Guard units within 12\" extend range/area of their abilities by +6\" or +3\" radius."
     },
     "kaiju_calming_ritual": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-KAIJU-CALMING-RITUAL",
       "timing": "main_action",
       "desc_short": "Two-turn Kaiju calming ritual.",
       "desc_long": "Main Action. Two-turn ritual. Round 1: Position within 6\" of rampaging Kaiju and begin ritual. Round 2: Complete ritual with Quality test. Success: Kaiju is calmed and may be Befriended or redirected. Grant +3 VP for successful calming."
     },
     "yokai_knowledge": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-YOKAI-KNOWLEDGE",
       "timing": "passive",
       "desc_short": "Bonus vs Titans.",
       "desc_long": "Passive. Friendly units within 6\" gain +1 die when attacking or defending against Titan-type units."
     },
     "fortuna_charms": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-FORTUNA-CHARMS",
       "timing": "passive",
       "desc_short": "Create reroll tokens.",
       "desc_long": "Passive. At start of game, create 3 Fortuna Charm tokens. Any friendly unit within 12\" may spend 1 token to reroll any single die roll. Tokens are consumed when used."
     },
     "third_eye_vision": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-THIRD-EYE-VISION",
       "timing": "passive",
       "desc_short": "Reveal hidden units.",
       "desc_long": "Passive. This unit can see Stealth units and reveal Hidden units within 12\". Ignores Fog and Smoke for targeting purposes."
     },
     "mind_control": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-H-MIND-CONTROL",
       "timing": "main_action",
       "desc_short": "Control enemy activation.",
       "desc_long": "Main Action. Ranged attack at 12\". If attack succeeds with 2+ successes over Defense, control target's next activation (choose their actions)."
     },
     "haunt_candy": {
+      "group": "storage",
       "_id": "R-ABIL-H-HAUNT-CANDY",
       "timing": "passive",
       "desc_short": "Bloodless support tokens.",
       "desc_long": "Passive. At start of game, create 3 Haunt Candy tokens. May spend tokens for: (1) +1 die to Befriend Bloodless, (2) Restore 1 Quality to Bloodless ally, or (3) Reroll failed Befriend attempt."
     },
     "relic_bearer": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-RELIC-BEARER",
       "timing": "passive",
       "desc_short": "Carry a sacred relic.",
       "desc_long": "Passive. This unit carries one sacred Conjure Guard relic. Choose relic at army creation. Each relic has a once-per-game powerful effect."
     },
     "calamity_parade": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-CALAMITY-PARADE",
       "timing": "main_action",
       "desc_short": "Inspire the whole force.",
       "desc_long": "Main Action. Once per game. All friendly units within 6\" gain: +3\" Move, +1 Quality, and Fearless until end of round. Inspiring battlefield moment."
     },
     "radiomancer_jam": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-H-RADIOMANCER-JAM",
       "timing": "main_action",
       "desc_short": "Jam enemy tech abilities.",
       "desc_long": "Main Action. Range 24\". Target enemy tech-based hero (Jager, Hexan, Iron Diplomat, etc.) cannot use special abilities next activation. Radio disruption effect."
     },
     "assistant": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-ASSISTANT",
       "timing": "passive",
       "desc_short": "Assist adjacent Mystic or Scientist.",
       "desc_long": "Passive. May assist an adjacent Mystic or Scientist with special activations or effects, as defined on the unit card."
     },
     "field_patch_job": {
+      "group": "shared",
+      "word": "Repair",
       "_id": "R-ABIL-H-FIELD-PATCH-JOB",
       "timing": "main_action",
       "desc_short": "Repair devices or vehicles.",
       "desc_long": "Main Action. Adjacent DEVICE or VEHICLE regains 2 Quality (once per activation). Requires Spare Parts, which are consumed."
     },
     "kick_the_machine": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-H-KICK-THE-MACHINE",
       "timing": "main_action",
       "desc_short": "Remove a debuff.",
-      "desc_long": "Main Action. Adjacent friendly unit: Remove one debuff (Hex, Stagger, Suppression, Pinned)."
+      "desc_long": "Main Action. Adjacent friendly unit: Remove one debuff (Rattled or Pinned)."
     },
     "signal_orders": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-H-SIGNAL-ORDERS",
       "timing": "main_action",
       "desc_short": "Order a quick move.",
       "desc_long": "Main Action. Once per activation: One friendly unit within 12\" may immediately move 3\"."
     },
     "sonic_nullifier": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-H-SONIC-NULLIFIER",
       "timing": "passive",
       "desc_short": "Block Mystic abilities.",
       "desc_long": "Passive. Enemy units within 6\" cannot use Hex, Charm, or other Mystic special abilities."
     },
     "steal": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-H-STEAL",
       "timing": "main_action",
       "desc_short": "Steal resources or upgrades.",
       "desc_long": "Main Action. May use Interact action in base contact with enemy unit to attempt theft. On success, choose one: remove one non-Titan upgrade from target (upgrade is destroyed), steal 1 carried resource/token, or apply -1 Defense to target until end of round."
     },
     "brain_bloom": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-H-BRAIN-BLOOM",
       "timing": "main_action",
       "desc_short": "Mind attack ignoring cover.",
       "desc_long": "Main Action. Ranged mind attack that ignores cover bonuses. Apply Morale pressure first where applicable."
     },
     "binding_rig": {
+      "group": "signature",
+      "category": "Attacking",
       "_id": "R-ABIL-H-BINDING-RIG",
       "timing": "passive",
       "desc_short": "Restrain grappled targets.",
       "desc_long": "Passive. On successful Grapple vs Brute or Monster type: target becomes Restrained (cannot move or attack until adjacent ally breaks restraints or this unit dies)."
     },
     "sonderbar_injection": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-SONDERBAR-INJECTION",
       "timing": "main_action",
       "desc_short": "Risky chemical enhancement.",
       "desc_long": "Main Action. Once per game, with adjacent Chemist Lackey, inject a Plugugly. Roll 1d6: 3-6 grants +2 Quality +1 Defense permanently, 1-2 transforms into enemy Sonderbar Ghoul."
     },
     "mismanaged_asset": {
+      "group": "signature",
+      "category": "Objectives and special",
       "_id": "R-ABIL-H-MISMANAGED-ASSET",
       "timing": "passive",
       "desc_short": "High-value liability.",
       "desc_long": "Passive. If this unit is destroyed before Round 4, your faction loses 5 Victory Points."
     },
     "anchor": {
+      "group": "shared",
+      "word": "Anchor",
       "_id": "R-ABIL-H-ANCHOR",
       "timing": "passive",
       "desc_short": "Cannot be moved.",
       "desc_long": "Passive. Cannot be moved by enemy abilities or effects. Ignores knockback and displacement."
     },
     "sovereign_presence": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-H-SOVEREIGN-PRESENCE",
       "timing": "passive",
       "desc_short": "Projects an aura of absolute command.",
       "desc_long": "Passive. While this unit is on the table, all friendly units within 18\" automatically pass any morale checks caused by enemy abilities."
     },
     "unquestioned_rule": {
+      "group": "signature",
+      "category": "Control and sabotage",
       "_id": "R-ABIL-H-UNQUESTIONED-RULE",
       "timing": "passive",
       "desc_short": "Nearby enemies cannot use reactions.",
       "desc_long": "Passive. Enemy units within 6\" of this model cannot take Reaction actions or use triggered defensive abilities."
     },
     "hierarchy_of_flesh": {
+      "group": "signature",
+      "category": "Staying alive",
       "_id": "R-ABIL-H-HIERARCHY-OF-FLESH",
       "timing": "passive",
       "desc_short": "Sacrifice nearby grunts to ignore damage.",
       "desc_long": "Passive. Once per round, when this model takes damage, you may instead remove one friendly Grunt within 3\". The damage to the Queen is negated."
     },
     "crown_of_unanswered_law": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-CROWN-OF-UNANSWERED-LAW",
       "timing": "main_action",
       "desc_short": "Reset canyon state to Exalted.",
       "desc_long": "Main Action. The Queen declares her law. Change the current Canyon State to 'Exalted' regardless of current conditions. This lasts until the end of the next round."
     },
     "veiled_whispers": {
+      "group": "shared",
+      "word": "Rattled",
       "_id": "R-ABIL-H-VEILED-WHISPERS",
       "timing": "passive",
       "desc_short": "Confuse enemies; -1 Quality for adjacent foes.",
-      "desc_long": "Passive. Enemy units in base contact with this model suffer -1 die on all rolls as they are distracted by the court's constant, unsettling murmurs."
+      "desc_long": "Passive. Enemy units in base contact with this model are Rattled (-1 die on all rolls) while they stay in contact. The court's constant, unsettling murmurs distract them."
     },
     "ritual_comfort": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-RITUAL-COMFORT",
       "timing": "main_action",
       "desc_short": "Remove Strain from a Hero or Elite.",
       "desc_long": "Main Action. Remove 1 Strain from a friendly Hero or Elite unit in base contact."
     },
     "deploy_demesne_marker": {
+      "group": "shared",
+      "word": "Consecrated Ground",
       "_id": "R-ABIL-H-DEPLOY-DEMESNE-MARKER",
       "timing": "main_action",
       "desc_short": "Place a marker to expand Consecrated Ground.",
       "desc_long": "Main Action. Place a Demesne Marker within 3\". This marker generates a 6\" radius of Consecrated Ground. Markers can be destroyed by enemy Interact actions."
     },
     "great_working": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-GREAT-WORKING",
       "timing": "main_action",
       "desc_short": "Major ritual action generating Mort VP.",
       "desc_long": "Main Action. The Feast Bishop may perform the Great Working if it has accumulated the required Mort tokens as specified by the scenario. Resolve the listed Great Working effect, which typically generates Victory Points and alters surrounding terrain. May only be performed once per game. Requires the Feast Bishop to be Immobile and unengaged."
     },
     "rattling_horde": {
+      "group": "storage",
       "_id": "R-ABIL-H-RATTLING-HORDE",
       "timing": "passive",
       "desc_short": "+1 attack die when near two or more allies of the same type.",
       "desc_long": "Passive. While within 3\" of two or more other friendly units that share this ability, this unit gains +1 die on melee attacks. The bones click and clatter together in a terrible rhythm that only gets louder."
     },
     "dead_generals_will": {
+      "group": "signature",
+      "category": "Moving",
       "_id": "R-ABIL-H-DEAD-GENERALS-WILL",
       "timing": "once_per_round",
       "desc_short": "Order a nearby skeleton to move 3\" after they have already activated.",
       "desc_long": "Once Per Round. While within 6\" of two or more friendly Canyon Skeletons, this unit may direct one of them to immediately move 3\" — even if it has already activated this round. The click of its sword against its ribcage is the only order they need."
     },
     "ruinbound": {
+      "group": "shared",
+      "word": "Guarded",
       "_id": "R-ABIL-H-RUINBOUND",
       "timing": "passive",
       "desc_short": "+1 Defense when activating near ruins.",
       "desc_long": "Passive. If this unit begins its activation within 6\" of a Ruin or Ancient Structure terrain piece, it gains +1 Defense until the end of that activation."
     },
     "tomb_curse": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-H-TOMB-CURSE",
       "timing": "passive",
       "desc_short": "Enemies engaged with this unit must test Morale after their activation.",
       "desc_long": "Passive. When an enemy unit ends its activation while engaged with this unit, that enemy must immediately test Morale. There is no bonus die or penalty to this test beyond normal modifiers."
     },
     "royal_tomb_ward": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-H-ROYAL-TOMB-WARD",
       "timing": "once_per_game",
       "desc_short": "Make a nearby ruin Hazardous for one round.",
       "desc_long": "Once Per Game. Choose one Ruin or Ancient Structure terrain piece within 12\". Until the end of the round, enemies treat that terrain as Hazardous. This does not affect friendly units or units already inside the terrain when the ability is activated."
     },
     "dust_command": {
+      "group": "signature",
+      "category": "Fear and morale",
       "_id": "R-ABIL-H-DUST-COMMAND",
       "timing": "once_per_round",
       "desc_short": "Let a nearby Bloodless ally re-roll a failed Morale test.",

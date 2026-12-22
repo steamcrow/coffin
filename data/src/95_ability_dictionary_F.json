@@ -3,84 +3,111 @@
   "title": "Ability Dictionary — F (Terrain & Environment)",
   "abilities": {
     "create_hazard": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-CREATE-HAZARD",
       "timing": "main_action",
       "desc_short": "Create Hazardous terrain.",
       "desc_long": "Main Action. Targeted area within 6\" becomes Hazardous."
     },
     "ignite": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-IGNITE",
       "timing": "main_action",
       "desc_short": "Set terrain on fire.",
       "desc_long": "Main Action. Flammable terrain within 6\" becomes Burning."
     },
     "smoke_screen": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-SMOKE-SCREEN",
       "timing": "main_action",
       "desc_short": "Create choking smoke.",
       "desc_long": "Main Action. Area within 3\" becomes Choking. Blocks clarity, not LoS. Lasts 1 round."
     },
     "collapse": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-COLLAPSE",
       "timing": "main_action",
       "desc_short": "Collapse unstable terrain.",
       "desc_long": "Main Action. Target Unstable terrain within 6\" immediately collapses."
     },
     "taint_ground": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-TAINT-GROUND",
       "timing": "passive",
       "desc_short": "Spread tainted terrain.",
       "desc_long": "Passive. When destroying enemy or ritualizing, terrain within 3\" becomes Tainted."
     },
     "haunted_wake": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-HAUNTED-WAKE",
       "timing": "passive",
       "desc_short": "Units leave Haunted trails.",
       "desc_long": "Passive. This unit leaves a trail of Haunted ground (1\" wide) adesc_long its path of movement. Trail lasts until the end of the round."
     },
     "terrain_mastery": {
+      "group": "shared",
+      "word": "Surefoot (type)",
       "_id": "R-ABIL-F-TERRAIN-MASTERY",
       "timing": "passive",
       "desc_short": "Ignore 1 terrain trait.",
       "desc_long": "Passive. Choose 1 terrain trait on deployment; ignore its penalties (not damage or escalation)."
     },
     "unstable_footing": {
+      "group": "storage",
       "_id": "R-ABIL-F-UNSTABLE-FOOTING",
       "timing": "passive",
       "desc_short": "Shaken enemies near you.",
       "desc_long": "Passive. Enemies ending movement within 3\" must test Quality or become Shaken."
     },
     "rolling_fog": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-ROLLING-FOG",
       "timing": "main_action",
       "desc_short": "Create lingering fog.",
       "desc_long": "Main Action. Once per game: Place a Fog marker (3\" radius) within 12\". Fog blocks line of sight and prevents special actions (Hex, Charm, Inspire) from being used through it. Lasts until end of next round."
     },
     "silence": {
+      "group": "shared",
+      "word": "Change Ground (type)",
       "_id": "R-ABIL-F-SILENCE",
       "timing": "main_action",
       "desc_short": "Create a silent zone.",
       "desc_long": "Main Action. Range 12\". Duration 2 rounds. Create a 12\" radius zone of absolute silence centered on a point within range. While in Silent Zone: No sound can be made or heard, Radios do not function, Audio-based abilities (Inspire, Signal Orders, Rally, Command) cannot be used, Morale tests from Fear at -1 die, Monsters with hearing-based detection cannot sense units."
     },
     "silent": {
+      "group": "signature",
+      "category": "Support and magic",
       "_id": "R-ABIL-F-SILENT",
       "timing": "passive",
       "desc_short": "No sound-based detection.",
       "desc_long": "Passive. This unit makes no noise. It cannot be detected by hearing-based sensors or abilities. It cannot use audio-based Command or Inspire abilities."
     },
     "consecrated_ground": {
+      "group": "shared",
+      "word": "Consecrated Ground",
       "_id": "R-ABIL-F-CONSECRATED-GROUND",
       "timing": "passive",
       "desc_short": "Allies gain morale; enemies suffer movement/spirit penalties.",
       "desc_long": "Passive. Within this area, the laws of the Queen are absolute. Friendly units gain +1 to Quality checks and ignore the 'Shaken' status. Enemies within this area suffer penalties to movement and spirit as determined by scenario rules."
     },
     "the_queens_law": {
+      "group": "shared",
+      "word": "Consecrated Ground",
       "_id": "R-ABIL-F-THE-QUEENS-LAW",
       "timing": "aura",
       "desc_short": "Allies in Consecrated Ground gain +1 Quality and ignore Shaken.",
       "desc_long": "Aura. Friendly units within the radius of Consecrated Ground gain +1 to Quality checks and are immune to the 'Shaken' status condition."
     },
     "consecration_engine": {
+      "group": "shared",
+      "word": "Consecrated Ground",
       "_id": "R-ABIL-F-CONSECRATION-ENGINE",
       "timing": "passive",
       "desc_short": "Generates 12\" radius of Consecrated Ground.",
