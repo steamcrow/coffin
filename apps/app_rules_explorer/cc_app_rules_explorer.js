@@ -714,6 +714,7 @@ console.log("📘 Rules Explorer app loaded");
             <div class="flex-grow-1">
               <div class="cc-list-title">${esc(it.title || it.id)}</div>
               <div class="cc-list-sub">${esc(it.type || "rule")}</div>
+              ${it.snippet ? `<div class="cc-list-snippet">${esc(it.snippet)}</div>` : ''}
             </div>
             <span class="cc-star-btn" data-star-id="${esc(it.id)}" title="Star/Unstar">
               ${starred ? '★' : '☆'}
@@ -721,6 +722,87 @@ console.log("📘 Rules Explorer app loaded");
           </div>
         </button>
       `;
+    }
+
+    // ---- FULL-TEXT SEARCH ----
+    // Reads the words inside every section, not just the section titles.
+    const searchText = new Map();
+    let searchStarted = false;
+    let searchReady   = false;
+    let dataLoaded    = Promise.resolve();
+
+    function collectText(node, out = []) {
+      if (Array.isArray(node)) node.forEach(v => collectText(v, out));
+      else if (node && typeof node === 'object') {
+        if (node.title) out.push(node.title);
+        if (node.name)  out.push(node.name);
+        visibleEntries(node).forEach(([k, v]) => {
+          if (v && typeof v === 'object' && !Array.isArray(v) && !PASS_KEYS.has(k)) out.push(titleize(k));
+          collectText(v, out);
+        });
+      } else if (typeof node === 'string' || typeof node === 'number') out.push(String(node));
+      return out;
+    }
+
+    async function buildSearchIndex() {
+      await dataLoaded;
+      await Promise.all(index.filter(it => !EXCLUDED_IDS.includes(it.id) && !it.parent).map(async (it) => {
+        try {
+          let content;
+          if (it.id.startsWith('faction_'))  content = factionsData[it.id.slice(8)]?.data;
+          else if (it.id === 'campaign_system') content = campaignData?.data;
+          else content = (await helpers.getRuleSection(it.id))?.content;
+          searchText.set(it.id, collectText(content).join(' · '));
+        } catch (e) { console.warn('Search: could not read', it.id, e); }
+      }));
+      searchReady = true;
+      renderList(searchEl.value);
+    }
+
+    const searchWords = (q) => q.toLowerCase().split(/\s+/).filter(Boolean);
+
+    function searchItems(items, query) {
+      const words = searchWords(query);
+      return items
+        .map(it => {
+          const title = String(it.title || it.id).toLowerCase();
+          const body  = searchText.get(it.id) || '';
+          const all   = title + ' ' + body.toLowerCase();
+          if (!words.every(w => all.includes(w))) return null;
+          const at = body.toLowerCase().indexOf(words[0]);
+          const snippet = at < 0 ? '' : (at > 30 ? '…' : '') + body.slice(Math.max(0, at - 30), at + 60) + '…';
+          return { ...it, snippet, inTitle: words.every(w => title.includes(w)) };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(b.inTitle) - Number(a.inTitle));
+    }
+
+    // Colour the searched words in the open section and jump to the first one
+    function highlightSearch() {
+      const words = searchWords(searchEl.value);
+      const area  = detailEl.querySelector('.cc-rule-content');
+      if (!words.length || !area) return;
+      const pattern = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+      const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+      const nodes  = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const parts = node.nodeValue.split(pattern);
+        if (parts.length < 2) return;
+        const frag = document.createDocumentFragment();
+        parts.forEach((part, i) => {
+          if (i % 2) {
+            const mark = document.createElement('mark');
+            mark.textContent = part;
+            frag.appendChild(mark);
+          } else if (part) frag.appendChild(document.createTextNode(part));
+        });
+        node.replaceWith(frag);
+      });
+      const first = area.querySelector('mark');
+      if (!first) return;
+      area.querySelectorAll('details').forEach(d => { if (d.querySelector('mark')) d.open = true; });
+      first.scrollIntoView({ block: 'center' });
     }
 
     // ---- LIST RENDER ----
@@ -752,10 +834,13 @@ console.log("📘 Rules Explorer app loaded");
       });
 
       if (f) {
-        allItems = allItems.filter(it => {
-          const hay = `${it.title || ""} ${it.id || ""} ${it.type || ""}`.toLowerCase();
-          return hay.includes(f);
-        });
+        if (!searchStarted) { searchStarted = true; buildSearchIndex(); }
+        if (!searchReady) {
+          listEl.innerHTML = `<div class="cc-muted p-2">Searching…</div>`;
+          return;
+        }
+        // child entries repeat their parent's text, so search parents only
+        allItems = searchItems(allItems.filter(it => !it.parent), f);
       }
 
       filteredIndex = allItems;
@@ -1265,21 +1350,31 @@ console.log("📘 Rules Explorer app loaded");
         ].filter(id => id && (index.find(it => it.id === id) ||
           id.startsWith('faction_') || id.startsWith('ability_dict_') || id === 'quickstart'));
 
+        // anything in the menu that the list above forgot goes at the end
+        index.forEach(it => {
+          if (!it.parent && !EXCLUDED_IDS.includes(it.id) && !PRINT_ORDER.includes(it.id)) PRINT_ORDER.push(it.id);
+        });
+
         const sections = [];
         let done = 0;
 
         for (const id of PRINT_ORDER) {
           printBtn.innerHTML = '⏳ ' + Math.round((done / PRINT_ORDER.length) * 100) + '%';
           try {
-            const raw     = await helpers.getRuleSection(id);
-            const content = raw?.content ?? raw?.data ?? raw;
-            const meta    = index.find(it => it.id === id) || { id, title: id };
-            const title   = meta.title || id;
-            if (content || title) {
+            const meta  = index.find(it => it.id === id) || { id, title: id };
+            const title = meta.title || id;
+            let body;
+            if (id.startsWith('faction_'))     body = renderFaction(id.slice(8));
+            else if (id === 'campaign_system') body = renderCampaign();
+            else {
+              const raw = await helpers.getRuleSection(id);
+              body = raw?.content ? renderContentSmart(meta, raw.content) : '';
+            }
+            if (body) {
               sections.push(
                 '<section class="cc-print-section" id="section-' + id + '">' +
                 '<h2 class="cc-print-title">' + esc(title) + '</h2>' +
-                '<div class="cc-rule-content">' + (content ? renderContentSmart(meta, content) : '') + '</div>' +
+                '<div class="cc-rule-content">' + body.replace(/<details /g, '<details open ') + '</div>' +
                 '</section>'
               );
             }
@@ -1466,6 +1561,7 @@ console.log("📘 Rules Explorer app loaded");
       }
 
       await selectRule(clickedId);
+      highlightSearch();
     });
 
     // ---- EVENTS: CONTEXT PANEL ----
@@ -1564,7 +1660,7 @@ console.log("📘 Rules Explorer app loaded");
 
     renderList();
 
-    Promise.all([
+    dataLoaded = Promise.all([
       loadCampaign().then(() => {
         if (!index.find(it => it.id === CAMPAIGN_FILE.id)) {
           index.push({ id: CAMPAIGN_FILE.id, title: CAMPAIGN_FILE.title, type: 'campaign' });
@@ -1580,7 +1676,8 @@ console.log("📘 Rules Explorer app loaded");
         });
         renderList(searchEl.value);
       })
-    ]).then(_reDismissPreloader).catch(_reDismissPreloader);
+    ]);
+    dataLoaded.then(_reDismissPreloader).catch(_reDismissPreloader);
 
     return Promise.resolve();
   } // end mount()

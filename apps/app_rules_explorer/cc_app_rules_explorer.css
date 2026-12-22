@@ -292,3 +292,7 @@
 .cc-rule-content .fw-bold { font-weight: 700; color: var(--cc-primary); }
 /* Left-aligned text is easier to read (the website centers it by default) */
 .cc-rule-content { text-align: left; }
+
+/* ===== Search results ===== */
+.cc-list-snippet { font-size: 0.78rem; line-height: 1.35; margin-top: 3px; opacity: 0.75; text-transform: none; }
+.cc-rule-content mark { background: #ffd45c; color: #111; padding: 0 2px; border-radius: 2px; }
