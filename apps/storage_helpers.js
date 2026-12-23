@@ -198,7 +198,7 @@ window.CC_STORAGE = {
           model: 'documents.document',
           method: 'read',
           args: [[docId]],
-          kwargs: { fields: ['datas', 'name'] }
+          kwargs: { fields: ['raw', 'name'] }   // Odoo renamed 'datas' to 'raw'
         }
       })
     });
@@ -209,9 +209,9 @@ window.CC_STORAGE = {
     if (data.error) throw new Error((data.error.data && data.error.data.message) || 'Load failed');
     
     const doc = data.result[0];
-    if (!doc || !doc.datas) throw new Error('No data in document');
+    if (!doc || !doc.raw) throw new Error('No data in document');
     
-    const jsonString = decodeURIComponent(escape(atob(doc.datas)));
+    const jsonString = decodeURIComponent(escape(atob(doc.raw)));
     return { json: jsonString, name: doc.name };
   },
 
