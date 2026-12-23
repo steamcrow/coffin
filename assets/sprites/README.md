@@ -31,3 +31,9 @@ To swap one, replace the unit's PNG.
 The `the_*.png` sheets are copies of other sheets, used until the Lodge has its own art.
 Doctor = Field Technician, Singer = Riot Harmonist, Artist = Sixgun Bruja, Architect = Liberty Corps Detective,
 Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Owlbear, Pale One = Wailing Haunt, Tall King = Dust King.
+
+## Brown hat Rangers
+
+`ranger_brownhat.png` (male) and `ranger_brownhat_f.png` (female Meza) are picked at random for Monster Rangers,
+except the Monster Medic, Conjure Guard, Skull Ranger and Cargo Tiger. The female attack rows reuse her walk frames
+until her combat art colors are fixed.

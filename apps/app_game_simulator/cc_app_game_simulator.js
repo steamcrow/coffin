@@ -559,7 +559,14 @@ console.log("🎮 Game Simulator loaded");
       return faction;
     }
 
+    // Monster Rangers can turn up in a brown hat (his or hers), except these.
+    const NO_BROWN_HAT = /monster medic|conjure guard|skull ranger|cargo tiger/i;
+    const RANGER_LOOKS = [null, 'ranger_brownhat', 'ranger_brownhat_f'];   // null = their own art
+
     function initUnitStates(faction) {
+      if (faction.id === 'monster_rangers') faction.allUnits.forEach(u => {
+        if (!NO_BROWN_HAT.test(u.name)) u.look = RANGER_LOOKS[Math.floor(Math.random() * RANGER_LOOKS.length)];
+      });
       faction.allUnits.forEach(u => {
         const k = unitKey(faction.id, u.id);
         if (!state.unitState[k]) state.unitState[k] = { quality: u.quality, out: false, activated: false, lastRoll: null };
@@ -1397,7 +1404,7 @@ console.log("🎮 Game Simulator loaded");
 
     // The unit's own sheet, or null (not there, or still loading).
     function getSheet(unit) {
-      const name = skillKey(unit?.name || '');
+      const name = skillKey(unit?.look || unit?.name || '');
       if (!name) return null;
       if (!sheets[name]) {
         const img = new Image();
@@ -2011,6 +2018,7 @@ console.log("🎮 Game Simulator loaded");
       a.pos.face = facing(to.x - from.x, to.y - from.y);
       d.pos.face = facing(from.x - to.x, from.y - to.y);
       a.pos.attackUntil = performance.now() + 1100;
+      if (!o.ranged) d.pos.attackUntil = a.pos.attackUntil;   // up close, both swing
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
 
@@ -3297,15 +3305,23 @@ console.log("🎮 Game Simulator loaded");
         ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
 
         const r = Math.min(W / 4 - 8, H / 2 - 8);
-        // Unit sheets face each other: attacker swings right, defender stands left
+        // Unit sheets face each other and take turns: lunge in, swing, step back.
+        const SWING = SHEET_MS.attack * 4;
+        const turn  = ts % (SWING * 2);
+        const lunge = Math.sin(Math.PI * (turn % SWING) / SWING) * r * 0.35;
+        const aTurn = turn < SWING;
         const ring = (cx, color) => {
           ctx.beginPath(); ctx.arc(cx, H / 2, r + 2, 0, Math.PI * 2);
           ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
         };
-        if (aSheet) { drawSheetFrame(ctx, aSheet, 'attack', 'right', ts, W / 4, H / 2, r * 2); ring(W / 4, aColor); }
-        else drawFighter(ctx, aDraw, aFrame, W / 4,     H / 2, r, aColor, false);
-        if (dSheet) { drawSheetFrame(ctx, dSheet, 'idle', 'left', ts, W * 3 / 4, H / 2, r * 2); ring(W * 3 / 4, dColor); }
-        else drawFighter(ctx, dDraw, dFrame, W * 3 / 4, H / 2, r, dColor, true);
+        if (aSheet) {
+          drawSheetFrame(ctx, aSheet, aTurn ? 'attack' : 'idle', 'right', ts, W / 4 + (aTurn ? lunge : 0), H / 2, r * 2);
+          ring(W / 4, aColor);
+        } else drawFighter(ctx, aDraw, aFrame, W / 4 + (aTurn ? lunge : 0), H / 2, r, aColor, false);
+        if (dSheet) {
+          drawSheetFrame(ctx, dSheet, aTurn ? 'idle' : 'attack', 'left', ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
+          ring(W * 3 / 4, dColor);
+        } else drawFighter(ctx, dDraw, dFrame, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
 
         // VS
         ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
