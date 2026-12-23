@@ -141,6 +141,7 @@ def guide(report):
         "4. **Range:** add the price for the weapon's range.",
         "5. **Unit type:** add or take away the type price.",
         "6. **Skills:** add the price of each ability and weapon word.",
+        "   These special card rules also cost points: %s." % ", ".join(F["priced_special_mechanics"]),
         "7. **Round up** to the next %s points." % step,
         "",
         "## Three rules",

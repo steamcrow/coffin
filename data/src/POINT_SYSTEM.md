@@ -11,6 +11,7 @@ To change a price, edit `cc_point_formula.json`, then run the calculator again.
 4. **Range:** add the price for the weapon's range.
 5. **Unit type:** add or take away the type price.
 6. **Skills:** add the price of each ability and weapon word.
+   These special card rules also cost points: salted_claim, trojan_tower, monster_bait.
 7. **Round up** to the next 5 points.
 
 ## Three rules
