@@ -238,8 +238,8 @@
       "category": "Attacking",
       "_id": "R-ABIL-H-BRAIN-BLOOM",
       "timing": "main_action",
-      "desc_short": "Mind attack ignoring cover.",
-      "desc_long": "Main Action. Ranged mind attack that ignores cover bonuses. Apply Morale pressure first where applicable."
+      "desc_short": "Mind attack. Ignores cover. Damage also Shakes.",
+      "desc_long": "Main Action. Attack one enemy within Range. Cover does not help the target. If you do any damage, the target also becomes Shaken."
     },
     "binding_rig": {
       "group": "signature",
@@ -334,8 +334,8 @@
       "category": "Support and magic",
       "_id": "R-ABIL-H-GREAT-WORKING",
       "timing": "main_action",
-      "desc_short": "Major ritual action generating Mort VP.",
-      "desc_long": "Main Action. The Feast Bishop may perform the Great Working if it has accumulated the required Mort tokens as specified by the scenario. Resolve the listed Great Working effect, which typically generates Victory Points and alters surrounding terrain. May only be performed once per game. Requires the Feast Bishop to be Immobile and unengaged."
+      "desc_short": "Once per game ritual: 4 VP and a boon.",
+      "desc_long": "Full Action, once per game. A Monster must have been destroyed this round, and its Mort must be within 3\" of the Feast Bishop (6\" if a friendly Devourer Adept is within 3\" of him). The Bishop must not be engaged. Use up that Mort and 1 THYR. Score 4 VP, then pick ONE: SUPREMACY: friendly Monsterology units within 8\" gain +1 Quality and Fearless until the end of the round. EXCESS: heal 2 damage in total among friendly units within 8\", or remove Pinned and Fear from them; then roll 1d6, and on a 1 one of those units takes 1 damage."
     },
     "rattling_horde": {
       "group": "storage",
