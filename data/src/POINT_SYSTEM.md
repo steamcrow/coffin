@@ -332,12 +332,12 @@ Shopkeepers (type Vendor) are not bought with points.
 | Unit | Faction | Card now | This system |
 |---|---|---|---|
 | The Regent Black | The Crow Queen | 215 | 215 |
-| Halloween Golem | The Crow Queen | 125 | 115 |
-| The Black Bailiff | The Crow Queen | 265 | 245 |
-| The High Executioner | The Crow Queen | 165 | 170 |
-| The High Huntsman | The Crow Queen | 105 | 130 |
-| The Court Jester | The Crow Queen | 120 | 140 |
-| The Dark Skald | The Crow Queen | 140 | 145 |
+| Halloween Golem | The Crow Queen | 115 | 115 |
+| The Black Bailiff | The Crow Queen | 245 | 245 |
+| The High Executioner | The Crow Queen | 170 | 170 |
+| The High Huntsman | The Crow Queen | 130 | 130 |
+| The Court Jester | The Crow Queen | 140 | 140 |
+| The Dark Skald | The Crow Queen | 145 | 145 |
 | Ladies in Waiting | The Crow Queen | 70 | 70 |
 | Patriot Asset | Liberty Corps | 45 | 45 |
 | Steam Constable | Liberty Corps | 120 | 120 |
@@ -345,66 +345,66 @@ Shopkeepers (type Vendor) are not bought with points.
 | Liberty Corps Detective | Liberty Corps | 145 | 145 |
 | Warrant Officer | Liberty Corps | 190 | 190 |
 | Marksman Contractor | Liberty Corps | 170 | 170 |
-| Riot Harmonist | Liberty Corps | 145 | 160 |
+| Riot Harmonist | Liberty Corps | 160 | 160 |
 | Liberty Corps Judge | Liberty Corps | 195 | 195 |
 | Black Mariah | Liberty Corps | 195 | 195 |
-| Classified Asset: Troll-Howitzer | Liberty Corps | 265 | 280 |
+| Classified Asset: Troll-Howitzer | Liberty Corps | 280 | 280 |
 | Uncle Liberty | Liberty Corps | 250 | 250 |
 | Core Ranger | Monster Rangers | 25 | 25 |
-| Cargo Tiger Porter | Monster Rangers | 25 | 55 |
+| Cargo Tiger Porter | Monster Rangers | 55 | 55 |
 | Crow Ranger | Monster Rangers | 95 | 95 |
-| Clocktalker Mechanic | Monster Rangers | 95 | 110 |
-| Relic Guardian | Monster Rangers | 130 | 150 |
-| Conjure Guard | Monster Rangers | 105 | 145 |
-| Dark Librarian | Monster Rangers | 80 | 125 |
-| Monster Medic | Monster Rangers | 95 | 115 |
-| Psychic Ranger | Monster Rangers | 90 | 150 |
-| Yokai Ranger | Monster Rangers | 75 | 130 |
-| Scareforce Rattlekite | Monster Rangers | 140 | 165 |
-| Doom Mime | Monster Rangers | 155 | 170 |
-| Brine Diver | Monster Rangers | 165 | 180 |
-| Signal Ranger | Monster Rangers | 155 | 185 |
+| Clocktalker Mechanic | Monster Rangers | 110 | 110 |
+| Relic Guardian | Monster Rangers | 150 | 150 |
+| Conjure Guard | Monster Rangers | 145 | 145 |
+| Dark Librarian | Monster Rangers | 125 | 125 |
+| Monster Medic | Monster Rangers | 115 | 115 |
+| Psychic Ranger | Monster Rangers | 150 | 150 |
+| Yokai Ranger | Monster Rangers | 130 | 130 |
+| Scareforce Rattlekite | Monster Rangers | 165 | 165 |
+| Doom Mime | Monster Rangers | 170 | 170 |
+| Brine Diver | Monster Rangers | 180 | 180 |
+| Signal Ranger | Monster Rangers | 185 | 185 |
 | Squab | Monsterology | 15 | 15 |
-| Chemist Lackey | Monsterology | 80 | 85 |
+| Chemist Lackey | Monsterology | 85 | 85 |
 | Devourer Adept | Monsterology | 85 | 85 |
-| Plugugly | Monsterology | 135 | 155 |
-| Scientist | Monsterology | 100 | 115 |
-| Hexan | Monsterology | 130 | 150 |
-| Jäger | Monsterology | 170 | 175 |
-| Plugugly Velocipede | Monsterology | 175 | 200 |
-| House Elder | Monsterology | 105 | 115 |
-| Feast Bishop | Monsterology | 115 | 110 |
-| Canyon Goblin | Monsters | 10 | 15 |
-| Jackalope | Monsters | 125 | 140 |
+| Plugugly | Monsterology | 155 | 155 |
+| Scientist | Monsterology | 115 | 115 |
+| Hexan | Monsterology | 150 | 150 |
+| Jäger | Monsterology | 175 | 175 |
+| Plugugly Velocipede | Monsterology | 200 | 200 |
+| House Elder | Monsterology | 115 | 115 |
+| Feast Bishop | Monsterology | 110 | 110 |
+| Canyon Goblin | Monsters | 15 | 15 |
+| Jackalope | Monsters | 140 | 140 |
 | Canyon Harpy | Monsters | 130 | 130 |
 | Ridge Satyr | Monsters | 105 | 105 |
 | Canyon Skeleton | Monsters | 80 | 80 |
 | Dog Spider | Monsters | 120 | 120 |
 | Feratu | Monsters | 155 | 155 |
 | Golem | Monsters | 120 | 120 |
-| Halloween Golem | Monsters | 125 | 115 |
+| Halloween Golem | Monsters | 115 | 115 |
 | Crag Thrallo | Monsters | 135 | 135 |
 | Gulch Minotaur | Monsters | 135 | 135 |
 | Patchwork Wonder | Monsters | 165 | 165 |
 | Owlbear | Monsters | 145 | 145 |
 | Chimera | Monsters | 185 | 185 |
-| Dust King | Monsters | 185 | 190 |
-| Kelpie | Monsters | 145 | 160 |
+| Dust King | Monsters | 190 | 190 |
+| Kelpie | Monsters | 160 | 160 |
 | Lionvulture | Monsters | 150 | 150 |
 | Valley Centaur | Monsters | 150 | 150 |
-| Lamia | Monsters | 125 | 140 |
-| Medusa | Monsters | 155 | 175 |
+| Lamia | Monsters | 140 | 140 |
+| Medusa | Monsters | 175 | 175 |
 | Bête Herdbeast | Monsters | 200 | 200 |
-| Klowna | Monsters | 240 | 270 |
-| Glowhands | Shine Riders | 95 | 105 |
-| Shard Runners | Shine Riders | 115 | 125 |
-| Bootboomers | Shine Riders | 105 | 110 |
-| Scrapjack Looters | Shine Riders | 115 | 120 |
-| Ash Slingers | Shine Riders | 130 | 135 |
-| Blast Jack | Shine Riders | 135 | 145 |
+| Klowna | Monsters | 270 | 270 |
+| Glowhands | Shine Riders | 105 | 105 |
+| Shard Runners | Shine Riders | 125 | 125 |
+| Bootboomers | Shine Riders | 110 | 110 |
+| Scrapjack Looters | Shine Riders | 120 | 120 |
+| Ash Slingers | Shine Riders | 135 | 135 |
+| Blast Jack | Shine Riders | 145 | 145 |
 | Wagon Gat Gunner | Shine Riders | 120 | 120 |
-| Thyr Whisperer | Shine Riders | 135 | 145 |
-| Canyon Jackals | Shine Riders | 95 | 120 |
-| Sixgun Bruja | Shine Riders | 130 | 185 |
-| Shine Boss | Shine Riders | 175 | 180 |
+| Thyr Whisperer | Shine Riders | 145 | 145 |
+| Canyon Jackals | Shine Riders | 120 | 120 |
+| Sixgun Bruja | Shine Riders | 185 | 185 |
+| Shine Boss | Shine Riders | 180 | 180 |
 | Rattle Cart | Shine Riders | 160 | 160 |
