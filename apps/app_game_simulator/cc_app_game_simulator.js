@@ -173,6 +173,7 @@ console.log("🎮 Game Simulator loaded");
     const SPRITE_SRC_SIZE    = 20;   // sprite sheet frame size (px)
     const SPRITE_DRAW_SIZE   = GRID_PX * 3.2; // drawn size: 3.2 grid squares
     const MAP_SIZE           = 4096;
+    const FEET_PX            = 40;   // sprite centre to sprite feet
 
     const FACTION_META = {
       monster_rangers: { name: 'Monster Rangers', color: '#4caf50', isMonster: false, file: 'faction-monster-rangers-v5.json' },
@@ -633,6 +634,11 @@ console.log("🎮 Game Simulator loaded");
       }
     }
 
+    // The table is a diamond. A model's feet sit a little below its position.
+    function isOffBoard(x, y) {
+      return Math.abs(x - 2048) / 1966 + Math.abs(y + FEET_PX - 2027) / 983 > 0.97;
+    }
+
     function buildTerrainBlockedMap() {
       // Mark grid squares occupied by impassable terrain
       sim.blockedSquares = new Set();
@@ -648,31 +654,54 @@ console.log("🎮 Game Simulator loaded");
         // scatter/area terrain is walkable by default; buildings/features block
         const defaultPassable = (kind === 'scatter' || kind === 'area' || kind === 'hazard');
         if (passable === true || (passable === undefined && defaultPassable)) return;
-        // Find which grid squares this terrain occupies
+        // The picture hangs DOWN from inst.x/y, so block the lower part of the picture
+        const img = sim.terrainImages[inst.terrain_type_id];
+        if (!img || inst.hidden_in_editor) return;
         const fp = entry.footprint && entry.footprint.size_in;
-        const fw = fp ? fp.w : 4;
-        const fd = fp ? fp.d : 4;
-        const halfW = (fw / TABLE_INCHES * MAP_SIZE) / 2;
-        const halfD = (fd / TABLE_INCHES * MAP_SIZE) / 2;
-        // In canvas coords (Y-flipped)
+        const w  = fp && fp.w ? MAP_SIZE * (fp.w / 48) * (inst.scale || 1) : img.naturalWidth * (inst.scale || 1);
+        const h  = w * img.naturalHeight / Math.max(1, img.naturalWidth);
         const cx = inst.x;
-        const cy = MAP_SIZE - inst.y;
-        const minGX = Math.floor((cx - halfW) / GRID_PX);
-        const maxGX = Math.ceil( (cx + halfW) / GRID_PX);
-        const minGY = Math.floor((cy - halfD) / GRID_PX);
-        const maxGY = Math.ceil( (cy + halfD) / GRID_PX);
-        for (let gx = minGX; gx <= maxGX; gx++) {
-          for (let gy = minGY; gy <= maxGY; gy++) {
-            sim.blockedSquares.add(gx + ',' + gy);
+        const cy = MAP_SIZE - inst.y + h * 0.65 - FEET_PX;   // where a model's centre would be
+        const rx = w * 0.45, ry = h * 0.35;
+        for (let gx = Math.floor((cx - rx) / GRID_PX); gx <= Math.floor((cx + rx) / GRID_PX); gx++) {
+          for (let gy = Math.floor((cy - ry) / GRID_PX); gy <= Math.floor((cy + ry) / GRID_PX); gy++) {
+            const dx = (gx * GRID_PX + GRID_PX / 2 - cx) / rx;
+            const dy = (gy * GRID_PX + GRID_PX / 2 - cy) / ry;
+            if (dx * dx + dy * dy <= 1) sim.blockedSquares.add(gx + ',' + gy);
           }
         }
       });
+      // Close off any little pocket behind terrain, so nobody gets stuck in it
+      const open = (x, y) => !sim.blockedSquares.has(x + ',' + y) &&
+        !isOffBoard(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2);
+      const size = Math.floor(MAP_SIZE / GRID_PX);
+      const seen = new Set();
+      const areas = [];
+      for (let sx = 0; sx < size; sx++) {
+        for (let sy = 0; sy < size; sy++) {
+          if (seen.has(sx + ',' + sy) || !open(sx, sy)) continue;
+          const area = [[sx, sy]];
+          seen.add(sx + ',' + sy);
+          for (let i = 0; i < area.length; i++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              for (let dy = -1; dy <= 1; dy++) {
+                const x = area[i][0] + dx, y = area[i][1] + dy;
+                if (!seen.has(x + ',' + y) && open(x, y)) { seen.add(x + ',' + y); area.push([x, y]); }
+              }
+            }
+          }
+          areas.push(area);
+        }
+      }
+      areas.sort((m, n) => n.length - m.length).slice(1)
+        .forEach(area => area.forEach(([x, y]) => sim.blockedSquares.add(x + ',' + y)));
       console.log('Terrain blocked squares:', sim.blockedSquares.size);
     }
 
     function isSquareBlocked(canvasX, canvasY, excludeKey) {
       const gx = Math.floor(canvasX / GRID_PX);
       const gy = Math.floor(canvasY / GRID_PX);
+      if (isOffBoard(gx * GRID_PX + GRID_PX / 2, gy * GRID_PX + GRID_PX / 2)) return true;
       // Terrain blocking
       if (sim.blockedSquares && sim.blockedSquares.has(gx + ',' + gy)) return true;
       // Also check adjacent rounding variant
@@ -692,19 +721,17 @@ console.log("🎮 Game Simulator loaded");
     }
 
     function preloadTerrainImages() {
-      if (!sim.mapData || !sim.mapData.instances) return;
+      if (!sim.mapData || !sim.mapData.instances) return Promise.resolve();
       const ids = [...new Set(sim.mapData.instances.map(i => i.terrain_type_id))];
-      sim.terrainLoadQueue = ids.length;
-      ids.forEach(id => {
-        if (sim.terrainImages[id]) { sim.terrainLoadQueue--; return; }
+      return Promise.all(ids.map(id => new Promise(resolve => {
+        if (sim.terrainImages[id]) return resolve();
         // Look up the real filename from the catalog, fall back to id.png
-        const filename = sim.terrainCatalog[id] || (id + '.png');
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.onload  = () => { sim.terrainImages[id] = img; sim.terrainLoadQueue = Math.max(0, sim.terrainLoadQueue - 1); };
-        img.onerror = () => { sim.terrainImages[id] = null;  sim.terrainLoadQueue = Math.max(0, sim.terrainLoadQueue - 1); };
-        img.src = TERRAIN_BASE + filename;
-      });
+        img.onload  = () => { sim.terrainImages[id] = img;  resolve(); };
+        img.onerror = () => { sim.terrainImages[id] = null; resolve(); };
+        img.src = TERRAIN_BASE + (sim.terrainCatalog[id] || (id + '.png'));
+      })));
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -758,9 +785,10 @@ console.log("🎮 Game Simulator loaded");
             } while (usedSquares.has(sq) && attempts < 200);
             usedSquares.add(sq);
             const cv = mapToCanvas(mx, my);
+            const at = freeSpot(cv.cx, cv.cy);   // not inside a building
             sim.unitPositions[k] = {
-              x: cv.cx, y: cv.cy,
-              mapX: mx, mapY: my,
+              x: at.x, y: at.y,
+              mapX: at.x, mapY: MAP_SIZE - at.y,
               animName: 'idle', frameIdx: 0, frameTimer: 0,
               vx: 0, vy: 0, status: 'idle',
             };
@@ -907,9 +935,10 @@ console.log("🎮 Game Simulator loaded");
       // Place immediately in center
       const mGX = Math.round((MONSTER_ZONE.xMin + MONSTER_ZONE.xMax) / 2 / GRID_PX) + Math.floor(Math.random() * 4) - 2;
       const mGY = Math.round((MONSTER_ZONE.yMin + MONSTER_ZONE.yMax) / 2 / GRID_PX) + Math.floor(Math.random() * 4) - 2;
+      const at = freeSpot(mGX * GRID_PX + GRID_PX / 2, mGY * GRID_PX + GRID_PX / 2);
       sim.unitPositions[unitKey(monsterFaction.id, unit.id)] = {
-        x: mGX * GRID_PX + GRID_PX / 2,
-        y: mGY * GRID_PX + GRID_PX / 2,
+        x: at.x,
+        y: at.y,
         animName: 'idle', frameIdx: 0, frameTimer: 0,
         vx: 0, vy: 0, status: 'idle',
       };
@@ -1044,8 +1073,9 @@ console.log("🎮 Game Simulator loaded");
             } else if (!destBlocked) {
               // Clamp — move along the vector but only maxSq squares
               const ratio = maxSq / Math.max(1, squares);
-              pos.x = sim.dragStartX + Math.round(dx * ratio / GRID_PX) * GRID_PX;
-              pos.y = sim.dragStartY + Math.round(dy * ratio / GRID_PX) * GRID_PX;
+              const nx = sim.dragStartX + Math.round(dx * ratio / GRID_PX) * GRID_PX;
+              const ny = sim.dragStartY + Math.round(dy * ratio / GRID_PX) * GRID_PX;
+              if (!isSquareBlocked(nx, ny, sim.dragUnit)) { pos.x = nx; pos.y = ny; }
             }
             // If destBlocked, pos stays at last valid position
             const rulerEl = document.getElementById('cc-sim-ruler-hud');
@@ -2150,7 +2180,9 @@ console.log("🎮 Game Simulator loaded");
       const clamp = v => Math.max(0, Math.min(size - 1, v));
       const sx = clamp(Math.floor(start.x / GRID_PX)), sy = clamp(Math.floor(start.y / GRID_PX));
       const tx = clamp(Math.floor(targetX / GRID_PX)), ty = clamp(Math.floor(targetY / GRID_PX));
-      const wall = (x, y) => !flying && sim.blockedSquares && sim.blockedSquares.has(x + ',' + y);
+      // nobody may leave the table, flyers included; flyers ignore buildings
+      const wall = (x, y) => isOffBoard(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2) ||
+        (!flying && !!sim.blockedSquares && sim.blockedSquares.has(x + ',' + y));
       const far  = (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) * 1000 + Math.abs(x - tx) + Math.abs(y - ty);
 
       const from = new Map([[sy * size + sx, -1]]);
@@ -3880,8 +3912,8 @@ console.log("🎮 Game Simulator loaded");
           const _bCX = MAP_SIZE / 2, _bCY = MAP_SIZE / 2;
           const _sdx = _bCX - _soloPos.x, _sdy = _bCY - _soloPos.y;
           const _sd  = Math.max(1, Math.hypot(_sdx, _sdy));
-          const _seX = _soloPos.x + (_sdx / _sd) * _moveIn * GRID_PX;
-          const _seY = _soloPos.y + (_sdy / _sd) * _moveIn * GRID_PX;
+          const _in  = freeSpot(_soloPos.x + (_sdx / _sd) * _moveIn * GRID_PX, _soloPos.y + (_sdy / _sd) * _moveIn * GRID_PX);
+          const _seX = _in.x, _seY = _in.y;
           _soloPos.targetX = _seX; _soloPos.targetY = _seY; _soloPos.status = 'moving';
           setTimeout(() => {
             _soloPos.x = _seX; _soloPos.y = _seY;
@@ -4168,7 +4200,7 @@ console.log("🎮 Game Simulator loaded");
               sim.mapData = safeParseJson(await res.text());
               if (sim.mapData) {
                 await loadTerrainCatalog();
-                preloadTerrainImages();
+                await preloadTerrainImages();
                 buildTerrainBlockedMap();
                 console.log('Map loaded:', mapId);
               }
