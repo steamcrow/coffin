@@ -104,7 +104,7 @@ window.CC_STORAGE = {
             model: 'documents.document',
             method: 'write',
             args: [[existing.id], {
-              datas: base64Data,
+              raw: base64Data,
               name: `${name}.json`
             }],
             kwargs: {}
@@ -133,7 +133,7 @@ window.CC_STORAGE = {
             args: [{
               name: `${name}.json`,
               folder_id: folderId || this.CONFIG.FOLDER_ID,
-              datas: base64Data,
+              raw: base64Data,
               mimetype: 'application/json'
             }],
             kwargs: {}
