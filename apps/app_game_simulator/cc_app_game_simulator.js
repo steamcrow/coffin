@@ -528,6 +528,23 @@ console.log("🎮 Game Simulator loaded");
       };
     }
 
+    // No saved roster: pick a random army that fits the scenario points,
+    // instead of putting every unit in the faction file on the table.
+    function trimToPoints(faction, points) {
+      if (faction.isMonster && faction.isNPC) {
+        faction.allUnits = [...faction.allUnits].sort(() => Math.random() - 0.5).slice(0, 3);
+        return faction;
+      }
+      let spent = 0;
+      faction.allUnits = [...faction.allUnits].sort(() => Math.random() - 0.5).filter(u => {
+        const cost = u.cost || 0;
+        if (spent + cost > points) return false;
+        spent += cost;
+        return true;
+      });
+      return faction;
+    }
+
     function initUnitStates(faction) {
       faction.allUnits.forEach(u => {
         const k = unitKey(faction.id, u.id);
@@ -1967,34 +1984,53 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // Move up to `inches` toward a point (canvas pixels). Returns inches moved.
+    // Finds a way around terrain (breadth-first search over the 1" squares).
     function moveUnitToward(key, targetX, targetY, inches) {
       const pos = sim.unitPositions[key];
       if (!pos) return 0;
       const flying = fighter(key)?.skills.has('flying');
       const start = P(pos);
-      const limit = Math.floor(MAP_SIZE / GRID_PX) - 1;
-      const clamp = v => Math.max(0, Math.min(limit, v));
-      let gx = Math.floor(start.x / GRID_PX), gy = Math.floor(start.y / GRID_PX);
+      const size = Math.floor(MAP_SIZE / GRID_PX);
+      const clamp = v => Math.max(0, Math.min(size - 1, v));
+      const sx = clamp(Math.floor(start.x / GRID_PX)), sy = clamp(Math.floor(start.y / GRID_PX));
       const tx = clamp(Math.floor(targetX / GRID_PX)), ty = clamp(Math.floor(targetY / GRID_PX));
-      const free = (x, y) => flying || !isSquareBlocked(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2, key);
-      let moved = 0;
-      while (moved < inches) {
-        const dx = Math.sign(tx - gx), dy = Math.sign(ty - gy);
-        if (!dx && !dy) break;
-        if (free(gx + dx, gy + dy))  { gx += dx; gy += dy; }
-        else if (dx && free(gx + dx, gy)) gx += dx;
-        else if (dy && free(gx, gy + dy)) gy += dy;
-        else break;
-        moved++;
+      const wall = (x, y) => !flying && sim.blockedSquares && sim.blockedSquares.has(x + ',' + y);
+      const far  = (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) * 1000 + Math.abs(x - tx) + Math.abs(y - ty);
+
+      const from = new Map([[sy * size + sx, -1]]);
+      const queue = [sy * size + sx];
+      let best = queue[0], bestFar = far(sx, sy);
+      for (let i = 0; i < queue.length && bestFar > 0; i++) {
+        const x = queue[i] % size, y = Math.floor(queue[i] / size);
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const nx = x + dx, ny = y + dy, n = ny * size + nx;
+            if (nx < 0 || ny < 0 || nx >= size || ny >= size || from.has(n) || (wall(nx, ny) && !wall(x, y))) continue;   // a model inside terrain may walk out
+            from.set(n, queue[i]);
+            queue.push(n);
+            if (far(nx, ny) < bestFar) { best = n; bestFar = far(nx, ny); }
+          }
+        }
       }
-      if (moved) {
-        pos.targetX = gx * GRID_PX + GRID_PX / 2;
-        pos.targetY = gy * GRID_PX + GRID_PX / 2;
-        pos.mapX = pos.targetX;
-        pos.mapY = MAP_SIZE - pos.targetY;
+
+      const path = [];
+      for (let n = best; from.get(n) !== -1; n = from.get(n)) path.unshift(n);
+      // Walk as far as allowed, but never end on top of another model
+      for (let steps = Math.min(inches, path.length); steps > 0; steps--) {
+        const x = (path[steps - 1] % size) * GRID_PX + GRID_PX / 2;
+        const y = Math.floor(path[steps - 1] / size) * GRID_PX + GRID_PX / 2;
+        const taken = Object.entries(sim.unitPositions).some(([k, o]) => k !== key && o && !o.staged &&
+          o.status !== 'routed' && Math.floor(P(o).x / GRID_PX) === Math.floor(x / GRID_PX) &&
+          Math.floor(P(o).y / GRID_PX) === Math.floor(y / GRID_PX));
+        if (taken) continue;
+        pos.targetX = x;
+        pos.targetY = y;
+        pos.mapX = x;
+        pos.mapY = MAP_SIZE - y;
         pos.status = 'moving';
+        return steps;
       }
-      return moved;
+      return 0;
     }
 
     // One unit's turn: two actions.
@@ -2030,6 +2066,18 @@ console.log("🎮 Game Simulator loaded");
         if (useSpecialAction(f, foe, used)) continue;
         const dist = foe ? inchesBetween(f.pos, foe.pos) : Infinity;
         const meleeOk = foe && (!foe.skills.has('flying') || f.skills.has('flying'));
+        const goal = pickGoal(f, foe);
+        // Walk to an Objective first, then use the second action to fight
+        if (goal?.objective && !moved && !(dist <= 1) && canMove() &&
+            inchesToObjective(f.pos, goal.objective) > CONTROL_INCHES) {
+          const step = moveUnitToward(key, goal.x, goal.y, speed);
+          if (step) {
+            moved += step;
+            updateControl();
+            simLog(f.unit.name + ' heads for ' + goal.objective.label + ' (' + step + '").', 'move');
+            continue;
+          }
+        }
 
         if (foe && dist <= 1 && meleeOk) {
           const charged = moved >= 3;
@@ -2052,11 +2100,11 @@ console.log("🎮 Game Simulator loaded");
           resolveEngagement(key, foe.key, true, { ranged: true });
           loud = Math.max(loud, NOISE_VALUES.shot);
           attacked = true;
-        } else if (canMove()) {
-          const goal = foe ? P(foe.pos) : { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
+        } else if (canMove() && goal) {
           const step = moveUnitToward(key, goal.x, goal.y, speed);
           if (!step) break;
           moved += step;
+          updateControl();
           simLog(f.unit.name + ' advances ' + step + '".', 'move');
         } else {
           break;
@@ -2071,22 +2119,134 @@ console.log("🎮 Game Simulator loaded");
         if (foe) moveUnitToward(key, P(foe.pos).x, P(foe.pos).y, speed);
       }
 
+      updateControl();
+
       setTimeout(() => {
         if (f.pos.status !== 'routed') f.pos.status = 'idle';
         f.pos.frameIdx = 0;
       }, attacked ? 1200 : 500);
     }
 
-    // Is there only one side left?
-    function checkGameOver() {
-      const alive = state.factions.filter(fa => getActiveUnits(fa).length > 0);
-      if (state.over || alive.length > 1) return state.over;
+    // ── SCORING (data/src/05_quickstart.json) ──────────────────────────────
+    // 3 Objectives, 4 rounds. Most Objectives at the end of Round 4 wins.
+    const LAST_ROUND = 4;
+    const CONTROL_INCHES = 3;
+
+    // Monsters run by the game can block an Objective, but they cannot win.
+    const canWin = fa => !(fa.isMonster && fa.isNPC);
+
+    // Snap to a free square, spiralling out if terrain is in the way.
+    function freeSpot(cx, cy) {
+      for (let r = 0; r < 12; r++) {
+        for (let dx = -r; dx <= r; dx++) {
+          for (let dy = -r; dy <= r; dy++) {
+            const x = (Math.floor(cx / GRID_PX) + dx) * GRID_PX + GRID_PX / 2;
+            const y = (Math.floor(cy / GRID_PX) + dy) * GRID_PX + GRID_PX / 2;
+            if (!isSquareBlocked(x, y, null)) return { x, y };
+          }
+        }
+      }
+      return { x: cx, y: cy };
+    }
+
+    function placeObjectives(names) {
+      const mid = MAP_SIZE / 2;
+      return [-12, 0, 12].map((inches, i) => {
+        const spot = freeSpot(mid + inches * GRID_PX, mid);
+        // objectives are stored with y flipped, like the rest of the map data
+        return { id: 'obj_' + i, x: spot.x, y: MAP_SIZE - spot.y, type: 'capture',
+                 label: (names[i] || 'Objective ' + (i + 1)).slice(0, 24), controlled_by: null };
+      });
+    }
+
+    function inchesToObjective(pos, obj) {
+      const p = P(pos);
+      return gridDist(p.x, p.y, obj.x, MAP_SIZE - obj.y);
+    }
+
+    // Who holds each Objective: most non-Grunt models within 3".
+    // Enemy Grunts block control, but Grunts never control.
+    function updateControl() {
+      const near = Object.keys(sim.unitPositions).map(fighter)
+        .filter(o => o && o.pos && !o.st.out && !o.pos.staged);
+      (state.objectives || []).forEach(obj => {
+        const count = {}, grunts = new Set();
+        near.filter(o => inchesToObjective(o.pos, obj) <= CONTROL_INCHES).forEach(o => {
+          if (skillKey(o.unit.type) === 'grunt') grunts.add(o.fid);
+          else count[o.fid] = (count[o.fid] || 0) + 1;
+        });
+        const ranked = Object.keys(count).sort((x, y) => count[y] - count[x]);
+        const top = ranked[0];
+        const blocked = !top || (ranked[1] && count[ranked[1]] === count[top]) ||
+                        [...grunts].some(fid => fid !== top);
+        obj.controlled_by = blocked ? null : top;
+      });
+      refreshScore();
+    }
+
+    function scoreOf(fid) { return (state.objectives || []).filter(o => o.controlled_by === fid).length; }
+
+    function scoreText() {
+      return state.factions.filter(canWin).map(fa => fa.name + ' ' + scoreOf(fa.id)).join(' · ');
+    }
+
+    function refreshScore() {
+      const el = document.getElementById('cc-sim-score-badge');
+      if (el) el.textContent = 'Objectives: ' + scoreText();
+    }
+
+    // Where should this unit walk? Returns canvas {x, y}, or null to hold position.
+    function pickGoal(f, foe) {
+      const toFoe = foe ? P(foe.pos) : { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
+      if (!canWin(getFactionById(f.fid))) return toFoe;
+      const objs = state.objectives || [];
+      const mine = objs.find(o => o.controlled_by === f.fid && inchesToObjective(f.pos, o) <= CONTROL_INCHES);
+      // Stay as guard if nobody else is holding it
+      if (mine && !unitsNear(f, 12, true).some(x => inchesToObjective(x.pos, mine) <= CONTROL_INCHES)) return null;
+      const open = objs.filter(o => o.controlled_by !== f.fid)
+        .sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
+      if (!open || (foe && inchesToObjective(f.pos, open) <= CONTROL_INCHES)) return toFoe;
+      return { x: open.x, y: MAP_SIZE - open.y, objective: open };
+    }
+
+    function finishGame(winnerText) {
       state.over = true;
       sim.autoRunning = false;
-      simLog('🏁 ' + (alive[0] ? alive[0].name + ' wins' : 'Nobody is left') + ' in Round ' + state.round + '.', 'round');
+      simLog('🏁 ' + winnerText, 'round');
       const b = document.getElementById('cc-sim-auto-btn');
       if (b) b.innerHTML = '<i class="fa fa-play"></i> Auto';
+      showResult(winnerText);
       return true;
+    }
+
+    function showResult(text) {
+      const el = document.createElement('div');
+      el.className = 'cc-sim-result';
+      el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.94);' +
+        'border:2px solid #ff7518;border-radius:10px;padding:1.5rem 2rem;z-index:10003;text-align:center;color:#fff;max-width:90vw;';
+      el.innerHTML = '<div style="font-size:1.3rem;font-weight:800;color:#ff7518;">' + text + '</div>' +
+        '<div style="margin:.6rem 0 1rem;">Objectives: ' + scoreText() + '</div>' +
+        '<button class="cc-btn">Close</button>';
+      el.querySelector('button').onclick = () => el.remove();
+      root.appendChild(el);
+    }
+
+    // Is the game over? Either one side is left, or Round 4 has ended.
+    function checkGameOver() {
+      if (state.over) return true;
+      updateControl();
+      const sides = state.factions.filter(canWin);
+      const alive = sides.filter(fa => getActiveUnits(fa).length > 0);
+      if (!alive.length) return finishGame('Every faction was wiped out. Nobody wins.');
+      if (sides.length > 1 && alive.length === 1) return finishGame(alive[0].name + ' wins: every rival is gone.');
+      if (!isRoundComplete()) return false;
+      simLog('End of Round ' + state.round + '. Objectives: ' + scoreText(), 'round');
+      if (state.round < LAST_ROUND) return false;
+      const best = Math.max(...alive.map(fa => scoreOf(fa.id)));
+      const top = alive.filter(fa => scoreOf(fa.id) === best);
+      return finishGame(top.length === 1
+        ? top[0].name + ' wins with ' + best + (best === 1 ? ' Objective.' : ' Objectives.')
+        : 'Draw: ' + top.map(fa => fa.name).join(' and ') + ' hold ' + best + ' each.');
     }
 
     function showRollDialog(attacker, defender, dice, successes, defense, damage, critFail, luckyBreak) {
@@ -2289,6 +2449,7 @@ console.log("🎮 Game Simulator loaded");
                   '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">' +
                     '<div class="cc-sim-round-badge" id="cc-sim-round-badge">Round ' + state.round + '</div>' +
                     '<div class="cc-sim-round-badge" id="cc-sim-queue-badge" style="font-size:.75rem;"></div>' +
+                    '<div class="cc-sim-round-badge" id="cc-sim-score-badge" style="font-size:.75rem;"></div>' +
                   '</div>' +
                 '</div>' +
                 '<!-- Map canvas area -->' +
@@ -3029,8 +3190,9 @@ console.log("🎮 Game Simulator loaded");
           // direction from current pos toward board center in canvas coords
           const _dx3 = MAP_SIZE / 2 - pos.x, _dy3 = MAP_SIZE / 2 - pos.y;
           const _d3  = Math.max(1, Math.hypot(_dx3, _dy3));
-          const _entX = pos.x + (_dx3 / _d3) * _moveIn * GRID_PX;
-          const _entY = pos.y + (_dy3 / _d3) * _moveIn * GRID_PX;
+          // Never walk on inside a building
+          const _spot = freeSpot(pos.x + (_dx3 / _d3) * _moveIn * GRID_PX, pos.y + (_dy3 / _d3) * _moveIn * GRID_PX);
+          const _entX = _spot.x, _entY = _spot.y;
           pos.targetX = _entX; pos.targetY = _entY; pos.status = 'moving';
           setTimeout(() => {
             pos.x = _entX; pos.y = _entY;
@@ -3135,8 +3297,8 @@ console.log("🎮 Game Simulator loaded");
             label: (o.label || o.name || o.title || ('Obj ' + (i + 1))).toString().slice(0, 16),
             controlled_by: null,
           }));
-        if (state.objectives.length) simLog('📍 ' + state.objectives.length + ' objectives loaded', 'event');
         state.round          = 1;
+        root.querySelectorAll('.cc-sim-result').forEach(e => e.remove());
         state.over           = false;
         state.lastEncounterRound = 0;
         state.unitState      = {};
@@ -3203,7 +3365,8 @@ console.log("🎮 Game Simulator loaded");
           // Fallback: load default faction data from CDN
           if (!faction) {
             const data = await loadFactionData(fid);
-            if (data) faction = buildFactionEntry(fid, data, fDef.npc, null);
+            if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), pts || 500);
+            if (faction) simLog(faction.name + ': no saved roster, so a random army was picked.', 'deploy');
           }
 
           if (faction) {
@@ -3257,6 +3420,11 @@ console.log("🎮 Game Simulator loaded");
         await Promise.all([loadSpriteAssets(), loadTabletop()]);
 
         // 6. Deploy and build queue
+        // Saved scenarios have no Objective positions, so place the standard 3
+        if (!state.objectives.length) {
+          state.objectives = placeObjectives((_scn.objective_markers || _scn.objectives || []).map(o => o && o.name).filter(Boolean));
+        }
+        simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }
         try { buildQueue(); }        catch(e) { throw new Error('buildQueue failed: ' + e.message); }
 
@@ -3320,9 +3488,8 @@ console.log("🎮 Game Simulator loaded");
         // Use a recursive setTimeout chain — waits for each activation to complete
         function autoStep() {
           if (!sim.autoRunning) return;
-          // Play on, round after round, until one side wins (or round 12)
-          if (state.over || (isRoundComplete() && state.round >= 12)) {
-            if (!state.over) simLog('Auto stopped at Round 12.', 'round');
+          // Play on, round after round, until the game is over
+          if (state.over) {
             sim.autoRunning = false;
             const b = document.getElementById('cc-sim-auto-btn');
             if (b) b.innerHTML = '<i class="fa fa-play"></i> Auto';
@@ -3370,7 +3537,11 @@ console.log("🎮 Game Simulator loaded");
   }
 
   // ── Register ─────────────────────────────────────────────────────────────────
-  window.CC_APP = { mount, destroy };
+  window.CC_APP = {
+    mount,
+    init: function (o) { return mount(o.root, o.ctx || {}); },   // used by cc_loader_core.js
+    destroy
+  };
   console.log('🎮 CC_APP (Game Simulator) registered');
 
 }()); // end IIFE

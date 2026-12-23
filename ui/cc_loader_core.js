@@ -192,6 +192,16 @@ console.log('[FIRE] cc_loader_core.js EXECUTING \u2014 LAYER 3');
         '<strong>Noise:</strong> Every loud action pushes the noise bar up. When it crosses the threshold, a monster encounter fires. The bar drops by half after each encounter.',
         '<strong>Tips:</strong> Save your game state at the end of each round using the save button in the header. You can resume a paused session from the setup screen.',
       ]
+    },
+    game_simulator: {
+      title: 'Game Simulator', icon: 'fa-gamepad', description: 'Test a battle',
+      file: 'app_game_simulator/cc_app_game_simulator.js',
+      helpTitle: 'Game Simulator',
+      helpBody: [
+        'Watch the computer play your scenario, using the rosters you saved. Pick a scenario and a map, then press Auto.',
+        'A game has 3 Objectives and lasts 4 rounds. Whoever controls the most Objectives at the end wins.',
+        '<strong>Still testing:</strong> Some skills are not simulated yet, and units can see through buildings.',
+      ]
     }
   };
 
