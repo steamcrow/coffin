@@ -387,8 +387,8 @@
     {
       "name": "Canyon Skeleton",
       "faction": "Monsters",
-      "type": "Standard",
-      "cost": 80,
+      "type": "grunt",
+      "cost": 70,
       "quality": 2,
       "defense": 2,
       "move": 5,

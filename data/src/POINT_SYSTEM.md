@@ -362,7 +362,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Jackalope | Monsters | 140 | 140 |
 | Canyon Harpy | Monsters | 130 | 130 |
 | Ridge Satyr | Monsters | 105 | 105 |
-| Canyon Skeleton | Monsters | 80 | 80 |
+| Canyon Skeleton | Monsters | 70 | 70 |
 | Dog Spider | Monsters | 120 | 120 |
 | Feratu | Monsters | 155 | 155 |
 | Golem | Monsters | 120 | 120 |
