@@ -1088,7 +1088,7 @@ _loadNamesData();
             <option value="">-- Select Version --</option>
             ${unit.supplemental_abilities.map(supp => `
               <option value="${esc(supp.name)}" ${(selected && selected.name === supp.name) ? 'selected' : ''}>
-                ${esc(supp.name)} ${supp.cost ? `(+${supp.cost}₤)` : ''}
+                ${esc(supp.name)} ${supp.cost ? `(${supp.cost > 0 ? '+' : ''}${supp.cost}₤)` : ''}
               </option>`).join('')}
           </select>
           ${selected ? `

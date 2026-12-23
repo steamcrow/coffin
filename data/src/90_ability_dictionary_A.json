@@ -57,6 +57,13 @@
       "timing": "passive",
       "desc_short": "Reduces damage by 1.",
       "desc_long": "Passive. Reduce damage taken by 1 (minimum 0). Does not affect terrain/environmental damage. It cannot block the 1 damage from a Natural Six."
+    },
+    "first_strike": {
+      "group": "shared",
+      "_id": "R-ABIL-A-FIRST-STRIKE",
+      "timing": "passive",
+      "desc_short": "Attacks first in a charge.",
+      "desc_long": "Passive. When charging or charged, this unit attacks first. If both units have First Strike, resolve at the same time."
     }
   }
 }

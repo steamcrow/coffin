@@ -67,6 +67,9 @@ def price_unit(unit):
         problems.append("unit type " + str(unit.get("type")))
     # A set, so the same skill listed twice is only paid for once.
     skills = {key(n) for n in names(unit.get("abilities")) + names(unit.get("weapon_properties")) if n}
+    # Some special card rules cost points too (listed in the price file).
+    paid = {key(x) for x in F["priced_special_mechanics"]}
+    skills |= {key(n) for n in unit.get("special_mechanics", {}) if key(n) in paid}
     for family in FAMILIES:
         owned = [k for k in family if k in skills]
         if len(owned) > 1:

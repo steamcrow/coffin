@@ -175,14 +175,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -190,7 +189,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -230,14 +229,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -245,7 +243,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -256,7 +254,7 @@
       "name": "Bootboomers",
       "faction": "Shine Riders",
       "type": "Grunt",
-      "cost": 110,
+      "cost": 120,
       "quality": 5,
       "defense": 0,
       "move": 6,
@@ -287,14 +285,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -302,7 +299,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -344,14 +341,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -359,7 +355,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -398,14 +394,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -448,14 +443,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -463,7 +457,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -503,10 +497,9 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Spare Parts",
@@ -553,14 +546,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -568,7 +560,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -608,14 +600,13 @@
       "optional_upgrades": [
         {
           "name": "Sixguns",
-          "cost": 7,
+          "cost": 10,
           "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\".",
-          "stat_modifiers": { "range": 8 }
+          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -623,7 +614,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -672,7 +663,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -715,13 +706,13 @@
       "optional_upgrades": [
         {
           "name": "Spare Horse",
-          "cost": 8,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "Once per game, when this unit would be destroyed, roll 1d6. On 4+, it survives with Q1 instead."
         },
         {
           "name": "Mounted",
-          "cost": 8,
+          "cost": 30,
           "type": "Upgrade",
           "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
           "stat_modifiers": { "move": 4 },
@@ -729,7 +720,7 @@
         },
         {
           "name": "Doomshine Drunk",
-          "cost": 10,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
           "grants_abilities": ["doomshine_drunk"]
@@ -740,7 +731,7 @@
       "name": "Rattle Cart",
       "faction": "Shine Riders",
       "type": "Titan",
-      "cost": 160,
+      "cost": 180,
       "quality": 4,
       "defense": 3,
       "move": 5,
@@ -775,7 +766,7 @@
       "optional_upgrades": []
     }
   ],
-  "_point_formula_version": "3.3",
+  "_point_formula_version": "3.4",
   "_recalculated": "2026-12-23",
   "_migrated": true,
   "_migrated_at": "2026-03-30"

@@ -164,13 +164,22 @@
       "supplemental_abilities": [
         {
           "name": "Red Goblin",
-          "cost": 67,
+          "cost": 70,
           "desc_short": "Circus goblins wearing the red hat and iron shoes. Fast, cruel, and difficult to pin down.",
-          "abilities": ["stealth", "backstab", "venom", "iron_shoes"],
-          "flags": ["CannotBeBefriended"],
-          "quality": 2,
-          "defense": 2,
-          "move": 6
+          "abilities": [
+            "stealth",
+            "backstab",
+            "venom",
+            "iron_shoes"
+          ],
+          "flags": [
+            "CannotBeBefriended"
+          ],
+          "stat_modifiers": {
+            "quality": 1,
+            "defense": 1,
+            "move": 1
+          }
         }
       ]
     },
@@ -207,17 +216,22 @@
         },
         {
           "name": "Dust Mirage",
-          "cost": 12,
+          "cost": 10,
           "desc_short": "Once per round when targeted by a ranged attack, may move 3\" before the attack is resolved."
         }
       ],
       "supplemental_abilities": [
         {
           "name": "Alpha Jackalope",
-          "cost": 25,
+          "cost": 40,
           "desc_short": "A massive horned jackalope rumored to lead desert herds. When it charges, it hits like a flying spear.",
-          "abilities": ["fear", "impact"],
-          "quality": 4
+          "abilities": [
+            "fear",
+            "impact"
+          ],
+          "stat_modifiers": {
+            "quality": 1
+          }
         }
       ]
     },
@@ -249,10 +263,16 @@
       "supplemental_abilities": [
         {
           "name": "Rotwing Harpy",
-          "cost": 30,
+          "cost": 60,
           "desc_short": "A diseased canyon harpy whose wings drip infection. Gains fear, venom, and choking_dust.",
-          "abilities": ["fear", "venom", "choking_dust"],
-          "quality": 4
+          "abilities": [
+            "fear",
+            "venom",
+            "choking_dust"
+          ],
+          "stat_modifiers": {
+            "quality": 2
+          }
         }
       ]
     },
@@ -283,18 +303,22 @@
       "optional_upgrades": [
         {
           "name": "Brass Bow",
-          "cost": 15,
+          "cost": 10,
           "desc_short": "Add a Brass Bow (Range 18\"). A strange mechanical bow of brass limbs that hums faintly when drawn.",
-          "stat_modifiers": { "range": 18 }
+          "stat_modifiers": { "range": 12 }
         }
       ],
       "supplemental_abilities": [
         {
           "name": "Moonridge Satyr",
-          "cost": 18,
+          "cost": 30,
           "desc_short": "A pale satyr that wanders the canyon by moonlight. Gains fear.",
-          "abilities": ["fear"],
-          "quality": 3
+          "abilities": [
+            "fear"
+          ],
+          "stat_modifiers": {
+            "quality": 1
+          }
         }
       ]
     },
@@ -390,24 +414,24 @@
       "optional_upgrades": [
         {
           "name": "Ancient Blade",
-          "cost": 10,
+          "cost": 15,
           "desc_short": "Gain pierce. The blade pre-dates most of the armor it encounters.",
           "grants_abilities": ["pierce"]
         },
         {
           "name": "Buckler Shield",
-          "cost": 8,
+          "cost": 10,
           "desc_short": "Once per round, when hit by a melee attack, reduce the damage by 1 (minimum 0)."
         },
         {
           "name": "Dread Rattling",
-          "cost": 12,
+          "cost": 15,
           "desc_short": "Gain fear. The sound it makes — all that grinding bone and scraping metal — is something the brain rejects.",
           "grants_abilities": ["fear"]
         },
         {
           "name": "Canyon Dirt Armor",
-          "cost": 8,
+          "cost": 15,
           "desc_short": "Gain tough. Centuries of compressed canyon sediment have filled every joint and sealed every crack.",
           "grants_abilities": ["tough"]
         }
@@ -415,18 +439,18 @@
       "supplemental_abilities": [
         {
           "name": "Skeleton Archer",
-          "cost": 85,
+          "cost": 10,
           "desc_short": "Some skeletons rose mid-draw and never put the bow down. Lose relentless, gain 12\" ranged attack.",
-          "stat_modifiers": { "quality": 2, "defense": 2, "move": 5, "range": 12 },
+          "stat_modifiers": {"range": 12},
           "abilities": ["bloodless", "fearless"],
           "flags": ["Bloodless", "SkullRangerBefriendOnly"]
         },
         {
           "name": "Skeleton Champion",
-          "cost": 160,
+          "cost": 75,
           "type": "Hero",
           "desc_short": "An old officer that went into the ground with its rank still on. Tougher, more frightening, and holds nearby skeletons in a loose and terrible formation.",
-          "stat_modifiers": { "quality": 3, "defense": 3, "move": 5 },
+          "stat_modifiers": {"quality": 1, "defense": 1},
           "abilities": ["bloodless", "fearless", "fear", "relentless", "tougher", "dead_generals_will"],
           "composition": { "per_points": 500 },
           "flags": ["Bloodless", "SkullRangerBefriendOnly"]
@@ -460,23 +484,29 @@
       "optional_upgrades": [
         {
           "name": "Web Spitter",
-          "cost": 10,
+          "cost": 15,
           "desc_short": "Gain web spit attack (Range 6\"). On a successful hit, target becomes Pinned.",
           "stat_modifiers": { "range": 6 }
         },
         {
           "name": "Burrower",
-          "cost": 15,
+          "cost": 10,
           "desc_short": "Once per game, may emerge anywhere within 8\" of starting position, not within 3\" of an enemy."
         }
       ],
       "supplemental_abilities": [
         {
           "name": "Thyrfang Spider",
-          "cost": 25,
+          "cost": 40,
           "desc_short": "A Dog Spider warped by feeding on Thyr. Fangs glow faintly. Gains fear, venom, and furious.",
-          "abilities": ["fear", "venom", "furious"],
-          "quality": 4
+          "abilities": [
+            "fear",
+            "venom",
+            "furious"
+          ],
+          "stat_modifiers": {
+            "quality": 1
+          }
         }
       ]
     },
@@ -507,13 +537,13 @@
       "optional_upgrades": [
         {
           "name": "Piercing Bite",
-          "cost": 10,
+          "cost": 15,
           "desc_short": "Gain pierce.",
           "grants_abilities": ["pierce"]
         },
         {
           "name": "Brutal Blow",
-          "cost": 15,
+          "cost": 10,
           "desc_short": "Gain brutal_blow.",
           "grants_abilities": ["brutal_blow"]
         },
@@ -527,24 +557,24 @@
       "supplemental_abilities": [
         {
           "name": "Feratu Stalker",
-          "cost": 10,
+          "cost": 15,
           "desc_short": "Feral night-hunter. Gains fast. Even Skull Rangers cannot befriend it.",
-          "stat_modifiers": { "move": 8 },
+          "stat_modifiers": { "move": 1 },
           "abilities": ["fast"],
           "flags": ["CannotBeBefriended"]
         },
         {
           "name": "Feratu Bride",
-          "cost": 15,
+          "cost": 0,
           "desc_short": "A charming predator that draws victims close before feeding. Gains brutal_fear.",
-          "stat_modifiers": { "defense": 2 },
+          "stat_modifiers": { "defense": -1 },
           "abilities": ["brutal_fear"]
         },
         {
           "name": "Feratu Gentleman",
-          "cost": 20,
+          "cost": 30,
           "desc_short": "An aristocratic hunter who studies prey before striking. Gains mark_target. Quality cannot exceed 6.",
-          "stat_modifiers": { "quality": 5 },
+          "stat_modifiers": { "quality": 1 },
           "abilities": ["mark_target"]
         }
       ]
@@ -577,27 +607,39 @@
       "supplemental_abilities": [
         {
           "name": "Flesh Golem",
-          "cost": 35,
+          "cost": 20,
           "desc_short": "Grotesque monsterologist construct. Gains relentless and fear.",
-          "abilities": ["relentless", "fear"],
-          "quality": 3,
-          "defense": 3
+          "abilities": [
+            "relentless",
+            "fear"
+          ]
         },
         {
           "name": "Clay Golem",
-          "cost": 60,
+          "cost": 40,
           "desc_short": "Shaped from canyon clay. Gains tougher and fearless.",
-          "abilities": ["tougher", "fearless"],
-          "quality": 4,
-          "defense": 4
+          "abilities": [
+            "tougher",
+            "fearless"
+          ],
+          "stat_modifiers": {
+            "quality": 1,
+            "defense": 1
+          }
         },
         {
           "name": "Iron Golem",
-          "cost": 85,
+          "cost": 70,
           "desc_short": "Brutal iron construct. Gains tougher, fearless, and spare_parts_drop.",
-          "abilities": ["tougher", "fearless", "spare_parts_drop"],
-          "quality": 5,
-          "defense": 5
+          "abilities": [
+            "tougher",
+            "fearless",
+            "spare_parts_drop"
+          ],
+          "stat_modifiers": {
+            "quality": 2,
+            "defense": 2
+          }
         }
       ]
     },
@@ -628,7 +670,7 @@
       "optional_upgrades": [
         {
           "name": "Keen Axe",
-          "cost": 6,
+          "cost": 15,
           "desc_short": "Gain pierce.",
           "grants_abilities": ["pierce"]
         }
@@ -636,9 +678,9 @@
       "supplemental_abilities": [
         {
           "name": "Rusty Halloween Golem",
-          "cost": -50,
+          "cost": -30,
           "desc_short": "A rusting piece of trash held together by habit and hope.",
-          "stat_modifiers": { "quality": 2, "defense": 2, "move": 3 }
+          "stat_modifiers": { "quality": -1, "defense": -1, "move": -2 }
         }
       ]
     },
@@ -675,17 +717,17 @@
         },
         {
           "name": "Scrap Armor",
-          "cost": 12,
+          "cost": 10,
           "desc_short": "+1 Defense.",
-          "stat_modifiers": { "defense": 5 }
+          "stat_modifiers": { "defense": 1 }
         }
       ],
       "supplemental_abilities": [
         {
           "name": "Doomshine Thrallo",
-          "cost": 15,
+          "cost": 25,
           "desc_short": "Fueled by stolen Doomshine. Gains +1 Quality and furious, but must move toward the nearest enemy each activation if able.",
-          "stat_modifiers": { "quality": 5 },
+          "stat_modifiers": { "quality": 1 },
           "abilities": ["furious"]
         }
       ]
@@ -758,22 +800,22 @@
       "optional_upgrades": [
         {
           "name": "Aethyr Surge",
-          "cost": 8,
+          "cost": 20,
           "desc_short": "Gain hex.",
           "grants_abilities": ["hex"]
         },
         {
           "name": "Heavy Limbs",
-          "cost": 6,
+          "cost": 10,
           "desc_short": "Gain an additional brutal_blow die."
         }
       ],
       "supplemental_abilities": [
         {
           "name": "Sackcloth Patchwork",
-          "cost": -40,
+          "cost": -25,
           "desc_short": "A cheap and unstable cloth-stuffed construct.",
-          "stat_modifiers": { "quality": 4, "defense": 2 }
+          "stat_modifiers": { "quality": -1, "defense": -1 }
         }
       ]
     },
@@ -804,13 +846,13 @@
       "optional_upgrades": [
         {
           "name": "Iron-Breaking Talons",
-          "cost": 14,
+          "cost": 15,
           "desc_short": "Gain pierce.",
           "grants_abilities": ["pierce"]
         },
         {
           "name": "Blood Scent",
-          "cost": 12,
+          "cost": 10,
           "desc_short": "Gain furious.",
           "grants_abilities": ["furious"]
         }
@@ -818,14 +860,14 @@
       "supplemental_abilities": [
         {
           "name": "Mama Owlbear",
-          "cost": 25,
+          "cost": 15,
           "desc_short": "Territorial mother defending her young. Gains +1 Defense and furious.",
           "stat_modifiers": { "defense": 1 },
           "abilities": ["impact", "brutal_blow", "furious"]
         },
         {
           "name": "Baby Owlbear",
-          "cost": -60,
+          "cost": -70,
           "desc_short": "A young unpredictable owlbear cub. Fast, loud, and prone to panic.",
           "stat_modifiers": { "quality": -3, "defense": -2, "move": 1 },
           "abilities": ["skittish"],
@@ -860,13 +902,13 @@
       "optional_upgrades": [
         {
           "name": "Serpent Tail",
-          "cost": 15,
+          "cost": 10,
           "desc_short": "Gain venom. A venomous serpent head lashes from the creature's tail.",
           "grants_abilities": ["venom"]
         },
         {
           "name": "Infernal Breath",
-          "cost": 18,
+          "cost": 25,
           "desc_short": "Gain hell_spray. Three-use cone attack of burning aethyr.",
           "grants_abilities": ["hell_spray"]
         }
@@ -874,9 +916,9 @@
       "supplemental_abilities": [
         {
           "name": "Alpha Chimera",
-          "cost": 25,
+          "cost": 10,
           "desc_short": "Ancient canyon apex predator with scarred hide. Gains +1 Defense and furious.",
-          "stat_modifiers": { "defense": 5 },
+          "stat_modifiers": { "defense": 1 },
           "abilities": ["fear", "furious"]
         }
       ]
@@ -908,13 +950,13 @@
       "optional_upgrades": [
         {
           "name": "Brutal Fear",
-          "cost": 8,
+          "cost": 10,
           "desc_short": "Upgrade fear to brutal_fear.",
           "grants_abilities": ["brutal_fear"]
         },
         {
           "name": "Thyr Frenzy",
-          "cost": 10,
+          "cost": 20,
           "desc_short": "Gain thyr_devourer and thyr_frenzy. Quality cannot exceed 6.",
           "grants_abilities": ["thyr_devourer", "thyr_frenzy"]
         }
@@ -922,19 +964,19 @@
       "supplemental_abilities": [
         {
           "name": "Dust King Revenant",
-          "cost": 220,
+          "cost": 40,
           "desc_short": "More powerful risen form. Gains tomb_curse: engaged enemies must test Morale after their activation.",
-          "stat_modifiers": { "quality": 6, "defense": 4, "move": 4 },
+          "stat_modifiers": {"quality": 1},
           "abilities": ["brutal_fear", "relentless", "tougher", "ruinbound", "tomb_curse"],
           "composition": { "per_points": 500 },
           "flags": ["Bloodless", "SkullRangerBefriendOnly"]
         },
         {
           "name": "Dust Emperor",
-          "cost": 275,
+          "cost": 60,
           "type": "Hero",
           "desc_short": "The apex Bloodless commander. Gains royal_tomb_ward and dust_command.",
-          "stat_modifiers": { "quality": 6, "defense": 5, "move": 4 },
+          "stat_modifiers": {"quality": 1, "defense": 1},
           "abilities": ["savage_fear", "relentless", "tougher", "ruinbound", "royal_tomb_ward", "dust_command"],
           "composition": { "per_points": 2000 },
           "flags": ["Bloodless", "SkullRangerBefriendOnly"]
@@ -968,13 +1010,13 @@
       "optional_upgrades": [
         {
           "name": "Deepwater Pull",
-          "cost": 8,
+          "cost": 10,
           "desc_short": "Gain impact.",
           "grants_abilities": ["impact"]
         },
         {
           "name": "Bog Hunter",
-          "cost": 6,
+          "cost": 10,
           "desc_short": "Gain blood_in_the_air.",
           "grants_abilities": ["blood_in_the_air"]
         }
@@ -982,16 +1024,16 @@
       "supplemental_abilities": [
         {
           "name": "River Kelpie",
-          "cost": 25,
+          "cost": 20,
           "desc_short": "Strong river hunter with greater endurance. Gains fast and +1 Defense.",
-          "stat_modifiers": { "defense": 4 },
+          "stat_modifiers": { "defense": 1 },
           "abilities": ["fast"]
         },
         {
           "name": "Starved Kelpie",
-          "cost": -25,
+          "cost": -10,
           "desc_short": "A desperate desert wanderer running on instinct and spite. Gains furious.",
-          "stat_modifiers": { "quality": 3 },
+          "stat_modifiers": { "quality": -1 },
           "abilities": ["furious"]
         }
       ]
@@ -1023,13 +1065,13 @@
       "optional_upgrades": [
         {
           "name": "Savage Pounce",
-          "cost": 6,
+          "cost": 10,
           "desc_short": "Gain impact.",
           "grants_abilities": ["impact"]
         },
         {
           "name": "Blood Scent",
-          "cost": 6,
+          "cost": 10,
           "desc_short": "Gain blood_in_the_air.",
           "grants_abilities": ["blood_in_the_air"]
         }
@@ -1039,7 +1081,7 @@
           "name": "Alpha Lionvulture",
           "cost": 30,
           "desc_short": "Dominant territorial predator leading the pack. Gains fear and +1 Quality.",
-          "stat_modifiers": { "quality": 5 },
+          "stat_modifiers": { "quality": 1 },
           "abilities": ["fear"]
         }
       ]
@@ -1071,17 +1113,17 @@
       "optional_upgrades": [
         {
           "name": "Longbow",
-          "cost": 15,
+          "cost": 10,
           "desc_short": "Replace weapon with a Longbow (Range 18\").",
-          "stat_modifiers": { "range": 18 }
+          "stat_modifiers": { "range": 12 }
         }
       ],
       "supplemental_abilities": [
         {
           "name": "Bloodhoof Centaur",
-          "cost": 40,
+          "cost": 60,
           "desc_short": "Enormous ogre-centaur that charges like a living avalanche. Gains fear, brutal_impact, and relentless.",
-          "stat_modifiers": { "quality": 5, "defense": 4, "move": 7 },
+          "stat_modifiers": { "quality": 1, "defense": 1, "move": -2 },
           "abilities": ["fear", "brutal_impact", "relentless"],
           "composition": { "per_points": 550 }
         }
@@ -1114,7 +1156,7 @@
       "optional_upgrades": [
         {
           "name": "Mirage Veil",
-          "cost": 12,
+          "cost": 10,
           "desc_short": "Once per round when targeted by a ranged attack, may move 3\" before the attack resolves."
         },
         {
@@ -1127,9 +1169,9 @@
       "supplemental_abilities": [
         {
           "name": "Dune Lamia",
-          "cost": 20,
+          "cost": 30,
           "desc_short": "Ancient Lamia that has ruled the dunes for decades. Gains fear and +1 Quality.",
-          "stat_modifiers": { "quality": 5 },
+          "stat_modifiers": { "quality": 1 },
           "abilities": ["fear", "hex"]
         }
       ]
@@ -1188,13 +1230,13 @@
       "optional_upgrades": [
         {
           "name": "Terrifying Bulk",
-          "cost": 8,
+          "cost": 10,
           "desc_short": "Upgrade fear to brutal_fear.",
           "grants_abilities": ["brutal_fear"]
         },
         {
           "name": "Thyr Sated",
-          "cost": 6,
+          "cost": 10,
           "desc_short": "Gain thyr_sated.",
           "grants_abilities": ["thyr_sated"]
         }
@@ -1210,16 +1252,16 @@
         },
         {
           "name": "Baby Bête",
-          "cost": -115,
+          "cost": -80,
           "desc_short": "A small, skittish Bête calf still learning the world is dangerous.",
-          "stat_modifiers": { "quality": 2, "defense": 2, "move": 5 },
+          "stat_modifiers": { "quality": -4, "defense": -1, "move": -1 },
           "abilities": ["fear"]
         },
         {
           "name": "Mama Bête",
-          "cost": -10,
+          "cost": -25,
           "desc_short": "A fierce mother. Gains tougher, brutal_impact, and brutal_fear. When a Baby Bête within 6\" is targeted, she may immediately move up to 4\" toward the attacker.",
-          "stat_modifiers": { "quality": 4, "defense": 4, "move": 5 },
+          "stat_modifiers": { "quality": -2, "defense": 1, "move": -1 },
           "abilities": ["tougher", "brutal_impact", "brutal_fear"]
         }
       ]
@@ -1265,7 +1307,7 @@
     "Temperament is used by the scenario engine to determine monster AI behavior when uncontrolled.",
     "Bloodless monsters are immune to Poison and Blood in the Air effects."
   ],
-  "_point_formula_version": "3.3",
+  "_point_formula_version": "3.4",
   "_recalculated": "2026-12-23",
   "_migrated": true,
   "_migrated_at": "2026-03-30"

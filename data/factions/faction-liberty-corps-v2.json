@@ -147,7 +147,7 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
@@ -161,7 +161,7 @@
         },
         {
           "name": "Citation Ledger",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Once per activation, when this model makes an Interact action tied to Seize, Arrest, Evidence, or Objective handling, gain +1 die for that Interact roll.",
           "keywords": ["procedure", "objective", "interact"]
@@ -189,14 +189,14 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Iron Slab Plating",
-          "cost": 15,
+          "cost": 20,
           "type": "Upgrade",
           "desc_short": "+1 Defense, -1\" Move. Gain armored (reduce damage taken by 1, minimum 0).",
           "stat_modifiers": { "defense": 1, "move": -1 },
@@ -205,7 +205,7 @@
         },
         {
           "name": "Cold-Iron Restraint Kit",
-          "cost": 6,
+          "cost": 15,
           "type": "Gear",
           "desc_short": "While engaged with a Grappled or Restrained enemy, that enemy cannot Disengage or use free moves (lockdown). Ends if this model becomes Shaken or is forcibly moved.",
           "grants_abilities": ["lockdown"],
@@ -235,21 +235,21 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Spare Parts Satchel",
-          "cost": 6,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "Start with 2 Spare Parts tokens. Each Repair action may spend a token instead of consuming an external Spare Parts source.",
           "keywords": ["repair", "support"]
         },
         {
           "name": "Portable Jamming Coil",
-          "cost": 8,
+          "cost": 20,
           "type": "Device",
           "desc_short": "Enemy units within 6\" cannot use Hex, Charm, or other Mystic special abilities.",
           "grants_abilities": ["sonic_nullifier"],
@@ -279,7 +279,7 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
@@ -293,7 +293,7 @@
         },
         {
           "name": "Case File: Pattern Analysis",
-          "cost": 6,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "Once per game, when you use mark_target, also make that target Rattled.",
           "grants_abilities": ["suppress"],
@@ -324,7 +324,7 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
@@ -338,7 +338,7 @@
         },
         {
           "name": "Heroic Grit",
-          "cost": 8,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per game: ignore the first wound suffered.",
           "grants_abilities": ["heroic_grit"],
@@ -367,14 +367,14 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Camouflage Mantle",
-          "cost": 6,
+          "cost": 15,
           "type": "Gear",
           "desc_short": "Gain stealth while in Cover. If you leave Cover, stealth ends until you re-enter.",
           "grants_abilities": ["stealth"],
@@ -382,7 +382,7 @@
         },
         {
           "name": "Shredder Rounds",
-          "cost": 8,
+          "cost": 15,
           "type": "Ammo",
           "desc_short": "Once per game: declare before a ranged attack. That attack upgrades pierce to savage_pierce (ignore 3 Defense) for this attack only.",
           "keywords": ["pierce", "burst_damage"]
@@ -411,14 +411,14 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Smoke Canisters",
-          "cost": 5,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "Gain smoke_screen as a Main Action, once per game.",
           "grants_abilities": ["smoke_screen"],
@@ -426,7 +426,7 @@
         },
         {
           "name": "Discipline Cadence",
-          "cost": 6,
+          "cost": 15,
           "type": "Upgrade",
           "desc_short": "Gain authority aura: friendly units within 6\" cannot be Rattled.",
           "grants_abilities": ["authority"],
@@ -456,14 +456,14 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Seal of Office",
-          "cost": 7,
+          "cost": 10,
           "type": "Relic",
           "desc_short": "Gain intimidate as a Main Action: force Morale test on enemy within 6\" and LoS. No effect on Titans.",
           "grants_abilities": ["intimidate"],
@@ -471,7 +471,7 @@
         },
         {
           "name": "Writ of Eviction",
-          "cost": 5,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "Once per round, after this model resolves an Interact action, one enemy within 6\" cannot take Reaction actions until end of round.",
           "keywords": ["anti_reaction", "control"]
@@ -500,21 +500,21 @@
       "optional_upgrades": [
         {
           "name": "Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Reinforced Cell Bars",
-          "cost": 12,
+          "cost": 5,
           "type": "Upgrade",
           "desc_short": "If this unit is destroyed, captured models are still released but enter play Shaken and Pinned.",
           "keywords": ["transport", "arrest"]
         },
         {
           "name": "Steam Booster",
-          "cost": 6,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per game: after this model moves, it may immediately move an additional 4\".",
           "keywords": ["mobility", "transport"]
@@ -543,14 +543,14 @@
       "optional_upgrades": [
         {
           "name": "Liberty Federal Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Stabilizer Spikes",
-          "cost": 8,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Gain anchor: cannot be moved by enemy abilities or effects. Ignores knockback and displacement.",
           "grants_abilities": ["anchor"],
@@ -592,14 +592,14 @@
       "optional_upgrades": [
         {
           "name": "Antique Gas Mask",
-          "cost": 3,
+          "cost": 5,
           "type": "Gear",
           "desc_short": "An old and ratty gas mask, in Red, White, and Brass. Ignores Coffin Cough and other airborne dangers.",
           "grants_abilities": ["gas_mask"]
         },
         {
           "name": "Steam Governor",
-          "cost": 10,
+          "cost": 15,
           "type": "Upgrade",
           "desc_short": "Once per game: reduce incoming damage by 2 before applying reductions (minimum 0).",
           "keywords": ["survival", "hero"]
@@ -615,7 +615,7 @@
       ]
     }
   ],
-  "_point_formula_version": "3.3",
+  "_point_formula_version": "3.4",
   "_recalculated": "2026-12-23",
   "_migrated": true,
   "_migrated_at": "2026-03-30"

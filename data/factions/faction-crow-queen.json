@@ -130,7 +130,7 @@
         },
         {
           "name": "Lead-Lined Vestments",
-          "cost": 25,
+          "cost": 15,
           "type": "Gear",
           "desc_short": "Immune to Hex, Charm, and all Spellcraft effects."
         }
@@ -163,7 +163,7 @@
       "optional_upgrades": [
         {
           "name": "Keen Axe",
-          "cost": 6,
+          "cost": 15,
           "desc_short": "Gain pierce.",
           "grants_abilities": ["pierce"]
         }
@@ -171,9 +171,9 @@
       "supplemental_abilities": [
         {
           "name": "Rusty Halloween Golem",
-          "cost": -50,
+          "cost": -30,
           "desc_short": "A rusting piece of trash held together by habit and hope.",
-          "stat_modifiers": { "quality": 2, "defense": 2, "move": 3 }
+          "stat_modifiers": { "quality": -1, "defense": -1, "move": -2 }
         }
       ]
     },
@@ -207,7 +207,7 @@
       "optional_upgrades": [
         {
           "name": "Expanded Gas Reservoirs",
-          "cost": 20,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "mustard_exhalation may be used twice per round."
         }
@@ -243,7 +243,7 @@
       "optional_upgrades": [
         {
           "name": "Hood of the Anonymous",
-          "cost": 8,
+          "cost": 15,
           "type": "Gear",
           "desc_short": "Gain stealth while in ruins or shadows.",
           "grants_abilities": ["stealth"]
@@ -284,10 +284,10 @@
         },
         {
           "name": "Brass Bow",
-          "cost": 15,
+          "cost": 5,
           "type": "Weapon",
           "desc_short": "Range increased to 24\".",
-          "stat_modifiers": { "range": 24 }
+          "stat_modifiers": { "range": 6 }
         }
       ]
     },
@@ -356,7 +356,7 @@
       "optional_upgrades": [
         {
           "name": "Witch-Stitched Silks",
-          "cost": 10,
+          "cost": 15,
           "type": "Upgrade",
           "desc_short": "+1 Defense sewn into the courtly finery.",
           "stat_modifiers": { "defense": 1 },
@@ -393,7 +393,7 @@
       "optional_upgrades": [
         {
           "name": "Armored Corset",
-          "cost": 5,
+          "cost": 10,
           "type": "Armor",
           "desc_short": "+1 Defense.",
           "stat_modifiers": { "defense": 1 }
@@ -407,7 +407,7 @@
       ]
     }
   ],
-  "_point_formula_version": "3.3",
+  "_point_formula_version": "3.4",
   "_recalculated": "2026-12-23",
   "_migrated": true,
   "_migrated_at": "2026-03-30"

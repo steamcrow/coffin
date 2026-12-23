@@ -50,21 +50,21 @@
       "optional_upgrades": [
         {
           "name": "Rotgut Drunk",
-          "cost": 2,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Gain fearless. Ignores Fear, Terror, and Dread. On a Critical Failure (all 1s) on any Quality roll, gain random_movement for the rest of the game.",
           "grants_abilities": ["fearless"]
         },
         {
           "name": "Improvised Bomb",
-          "cost": 4,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "When this model is destroyed, resolve a 3\" Blast attack centered on it. This attack ignores Cover.",
           "grants_abilities": ["blast"]
         },
         {
           "name": "Fake Hat",
-          "cost": 3,
+          "cost": 5,
           "type": "Upgrade",
           "desc_short": "Deploy using a Plugugly miniature. Enemies must treat it as a Plugugly until the disguise is revealed. Revealed when: (1) this model takes damage, (2) performs an Attack, or (3) fails a Morale test. Replace with a Squab model immediately on reveal."
         }
@@ -96,19 +96,19 @@
       "optional_upgrades": [
         {
           "name": "Monster Lures",
-          "cost": 3,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per game, throw 12\". Monsters within 6\" must test Morale or move toward it."
         },
         {
           "name": "Mustard Gas",
-          "cost": 4,
+          "cost": 5,
           "type": "Upgrade",
           "desc_short": "When this model uses smoke_screen, the terrain created is also Hazardous. Enemies activating within this Choking terrain roll -1 die on Morale tests."
         },
         {
           "name": "Binding Salts",
-          "cost": 2,
+          "cost": 5,
           "type": "Upgrade",
           "desc_short": "Once per game, create a 3\" barrier monsters cannot cross for 2 rounds."
         }
@@ -138,31 +138,31 @@
       "optional_upgrades": [
         {
           "name": "Doom Turnip",
-          "cost": 4,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per game. Plant a cursed ritual turnip in Tainted or Haunted terrain within 3\". At end of round, a Haunt spawns adjacent and all units within 3\" suffer 1 automatic damage."
         },
         {
           "name": "Chalice of Bile",
-          "cost": 3,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per game. Spend 1 Mort token. All friendly Monsterology units within 6\" gain Regeneration until end of round."
         },
         {
           "name": "Sacrificial Overload",
-          "cost": 5,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per game. Spend 1 Mort and 1 Thyr. Ignore all Fallout and Backlash this round. Terrain within 3\" becomes Hazardous and Haunted."
         },
         {
           "name": "Bone Rosary",
-          "cost": 2,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Once per round, when this model would lose 1 Quality, roll 1d6. On a 5+, ignore the damage."
         },
         {
           "name": "Gas Mask",
-          "cost": 1,
+          "cost": 5,
           "type": "Upgrade",
           "desc_short": "This unit ignores Coffin Cough, Choking Dust, and other environmental gas or smoke effects.",
           "grants_abilities": ["gas_mask"]
@@ -200,7 +200,7 @@
       "optional_upgrades": [
         {
           "name": "Untergang 2-shot Revolver",
-          "cost": 6,
+          "cost": 20,
           "type": "Weapon",
           "desc_short": "Range 12\", Rapid Fire."
         }
@@ -231,7 +231,7 @@
       "optional_upgrades": [
         {
           "name": "Reinforced Prosthetic",
-          "cost": 4,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "+1 Defense.",
           "stat_modifiers": {
@@ -265,14 +265,14 @@
       "optional_upgrades": [
         {
           "name": "Chain Lightning",
-          "cost": 3,
+          "cost": 15,
           "type": "Upgrade",
           "desc_short": "Adds blast to the Electromajik Wand.",
           "grants_abilities": ["blast"]
         },
         {
           "name": "Levitation",
-          "cost": 2,
+          "cost": 25,
           "type": "Upgrade",
           "desc_short": "Gain flying.",
           "grants_abilities": ["flying"]
@@ -305,7 +305,7 @@
       "optional_upgrades": [
         {
           "name": "Powder Monkey",
-          "cost": 4,
+          "cost": 10,
           "type": "Upgrade",
           "desc_short": "Reroll one failed attack die per turn."
         }
@@ -338,7 +338,7 @@
       "optional_upgrades": [
         {
           "name": "Armored Plating",
-          "cost": 3,
+          "cost": 5,
           "type": "Upgrade",
           "desc_short": "+1 Defense, -1 Move.",
           "stat_modifiers": {
@@ -372,7 +372,7 @@
       "optional_upgrades": [
         {
           "name": "Armored Shawl",
-          "cost": 4,
+          "cost": 10,
           "type": "Gear",
           "desc_short": "+1 Defense.",
           "stat_modifiers": {
@@ -406,7 +406,7 @@
       "optional_upgrades": []
     }
   ],
-  "_point_formula_version": "3.3",
+  "_point_formula_version": "3.4",
   "_recalculated": "2026-12-23",
   "_migrated": true,
   "_migrated_at": "2026-03-30"

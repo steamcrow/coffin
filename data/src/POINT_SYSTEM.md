@@ -1,6 +1,6 @@
 # Coffin Canyon point system
 
-Version 3.3, 2026-12-23. This page is written by `apps/tools/point_calc.py`.
+Version 3.4, 2026-12-23. This page is written by `apps/tools/point_calc.py`.
 To change a price, edit `cc_point_formula.json`, then run the calculator again.
 
 ## How to price a unit
@@ -106,11 +106,9 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Climber | 6 |  |
 | Collapse | 8 |  |
 | Command Presence | 12 |  |
-| Cone 6" | 10 |  |
 | Consecrated Ground | 35 |  |
 | Consecration Engine | 20 |  |
 | Corrode | 10 |  |
-| Courtly Inspiration | 14 |  |
 | Cowardice | 8 |  |
 | Crash Landing | 10 |  |
 | Create Hazard | 10 |  |
@@ -133,7 +131,6 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Dry Desperation | 4 |  |
 | Dust Command | 7.5 | once per round |
 | Executioner's Tithe | 16 |  |
-| Explosive | 14 |  |
 | Extraction Priority | 12 |  |
 | Fallout | -5 |  |
 | Fast | 10 |  |
@@ -166,9 +163,6 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Ignite | 8 |  |
 | Ignores Cover | 14 |  |
 | Immobile | -10 |  |
-| Immune To Broken | 10 |  |
-| Immune To Shaken | 14 |  |
-| Immune To Shaken And Broken | 18 |  |
 | Impact | 10 |  |
 | Inspire | 18 |  |
 | Interact | 5 |  |
@@ -196,7 +190,6 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Mounted | 10 |  |
 | Mustard Exhalation | 18 |  |
 | Not Yet | 12 | once per round |
-| Out Of Nowhere | 14 |  |
 | Panic Fire | 4.5 | once per round |
 | Panic Wave | 10 |  |
 | Pass Judgment | 12.1 | once per game |
@@ -215,15 +208,11 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Ranged | 0 |  |
 | Rapid Fire | 10 |  |
 | Rattling Horde | 8 |  |
-| Reach | 5 |  |
 | Regeneration | 20 |  |
 | Relentless | 8 |  |
 | Relentless Sentence | 10 |  |
 | Relic Bearer | 22 | once per game |
 | Rending | 10 |  |
-| Rending(1) | 10 |  |
-| Rending(2) | 18 |  |
-| Rending(3) | 25 |  |
 | Repair | 12 |  |
 | Ritual | 12 |  |
 | Ritual Comfort | 10 |  |
@@ -232,7 +221,6 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Ruinbound | 6 |  |
 | Runner | 8 |  |
 | Sacrificial Overload | 5.5 | once per game |
-| Sacrilege | 10 |  |
 | Salted Claim | 10 |  |
 | Savage Blast | 35 |  |
 | Savage Fear | 25 |  |
@@ -260,14 +248,11 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Steal | 10 |  |
 | Stealth | 14 |  |
 | Strain | -8 |  |
-| Stun | 12 |  |
 | Sunder | 18 |  |
 | Suppress | 7.5 | once per round |
 | Suppression | 10 |  |
-| Symbolic | 5 |  |
 | Taint Ground | 12 |  |
 | Take Cover | 6 | once per round |
-| Terrain Adaptation | 8 |  |
 | Terrain Mastery | 8 |  |
 | Terrifying Presence | 16 |  |
 | Terror | 20 |  |
@@ -275,7 +260,6 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | The Queen's Mark | 15 | once per round |
 | Third Eye Vision | 14 |  |
 | Thrown 6" | 3 |  |
-| Thrown 8" | 5 |  |
 | Thyr Beacon | 18 |  |
 | Thyr Boiler | 9.9 | once per game |
 | Thyr Devourer | 8.25 | once per game |
@@ -314,7 +298,6 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Wild Magic | 22 |  |
 | Wild Magic Table | 12.1 | once per game |
 | Wild Ricochet | 16 |  |
-| Witch Stitching | 12 |  |
 | Witch-Stitched | 12 |  |
 | Witchstitched | 12 |  |
 | Yokai Knowledge | 16 |  |
@@ -398,7 +381,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Klowna | Monsters | 270 | 270 |
 | Glowhands | Shine Riders | 105 | 105 |
 | Shard Runners | Shine Riders | 125 | 125 |
-| Bootboomers | Shine Riders | 110 | 110 |
+| Bootboomers | Shine Riders | 120 | 120 |
 | Scrapjack Looters | Shine Riders | 120 | 120 |
 | Ash Slingers | Shine Riders | 135 | 135 |
 | Blast Jack | Shine Riders | 145 | 145 |
@@ -407,4 +390,4 @@ Shopkeepers (type Vendor) are not bought with points.
 | Canyon Jackals | Shine Riders | 120 | 120 |
 | Sixgun Bruja | Shine Riders | 185 | 185 |
 | Shine Boss | Shine Riders | 180 | 180 |
-| Rattle Cart | Shine Riders | 160 | 160 |
+| Rattle Cart | Shine Riders | 180 | 180 |

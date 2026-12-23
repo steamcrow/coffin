@@ -82,6 +82,44 @@
       "timing": "main_action",
       "desc_short": "Overcharge with Thyr.",
       "desc_long": "Main Action. Once per game: Spend 1 Thyr to gain +4\" Move OR +2 Quality OR ignore terrain penalties this activation."
+    },
+    "wild_magic": {
+      "group": "rules",
+      "_id": "R-ABIL-G-WILD-MAGIC",
+      "timing": "resolution",
+      "desc_short": "Magic with random results.",
+      "desc_long": "Magic used through Unleashed Power. Roll on the Wild Magic Table (2d6) to see what happens."
+    },
+    "wild_magic_table": {
+      "group": "rules",
+      "_id": "R-ABIL-G-WILD-MAGIC-TABLE",
+      "timing": "resolution",
+      "desc_short": "Roll 2d6 for wild magic.",
+      "desc_long": "Roll 2d6 when using unleashed_power. Results range from Catastrophic Backfire (2) to Thyr Overcharge (12). See Wild Magic Table in core rules."
+    },
+    "salted_claim": {
+      "group": "signature",
+      "category": "Support and magic",
+      "_id": "R-ABIL-G-SALTED-CLAIM",
+      "timing": "main_action",
+      "desc_short": "Trap Thyr or a Building.",
+      "desc_long": "When this unit successfully Interacts with Thyr or a Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Bootboomer in play at a time."
+    },
+    "trojan_tower": {
+      "group": "signature",
+      "category": "Support and magic",
+      "_id": "R-ABIL-G-TROJAN-TOWER",
+      "timing": "main_action",
+      "desc_short": "Anchor for more Range and Cover.",
+      "desc_long": "As an action, the Rattle Cart may Anchor. While Anchored: gains +6\" Range (total 24\"), counts as in Cover, cannot move until it spends an action to un-Anchor."
+    },
+    "monster_bait": {
+      "group": "signature",
+      "category": "Support and magic",
+      "_id": "R-ABIL-G-MONSTER-BAIT",
+      "timing": "passive",
+      "desc_short": "Draws Monsters toward this unit.",
+      "desc_long": "Monsters within 12\" suffer -1 die on Morale tests to target units other than the Rattle Cart. If a Monster fails a Morale test within 12\", it must move toward the Rattle Cart if able (minimum 3\")."
     }
   }
 }
