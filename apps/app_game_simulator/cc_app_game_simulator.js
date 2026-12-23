@@ -445,7 +445,7 @@ console.log("🎮 Game Simulator loaded");
       } catch (err) { console.warn(`⚠️ Could not load ${factionId}:`, safeErr(err)); return null; }
     }
 
-    function buildFactionFromSave(factionId, saveData, isNPC) {
+    function buildFactionFromSave(factionId, saveData, isNPC, factionData) {
       const meta = FACTION_META[factionId] || {};
       if (!saveData || typeof saveData !== 'object') return null;
       const roster = saveData.roster || saveData.units || saveData.army || saveData.list || null;
@@ -454,27 +454,39 @@ console.log("🎮 Game Simulator loaded");
       const allUnits = roster.map((item, i) => {
         if (!item || typeof item !== 'object') return null;
         let _q = parseInt(item.quality) || 4, _d = parseInt(item.defense || item.armor) || null;
-        let _m = parseInt(item.move) || 6, _r = parseInt(item.range || item.shoot) || null;
+        let _m = parseInt(item.move ?? 6), _r = parseInt(item.range || item.shoot) || null;
         if (isNaN(_d)) _d = null; if (isNaN(_r)) _r = null;
         const _cfg    = item.config || {};
         const _bought = _cfg.optionalUpgrades?.length ? _cfg.optionalUpgrades : (item.upgrades || []);
-        _bought.forEach(upg => {
-          if (!upg?.stat_modifiers) return;
-          const sm = upg.stat_modifiers;
+        const _ver    = _cfg.supplemental || null;
+        let _skills   = [].concat(item.abilities || item.special || []);
+        _bought.concat(_ver ? [_ver] : []).forEach(upg => {
+          if (!upg) return;
+          _skills = _skills.concat(upg.grants_abilities || [], upg === _ver ? (upg.abilities || []) : []);
+          const sm = upg.stat_modifiers || {};
           if (sm.quality) _q += sm.quality;
           if (sm.defense) _d  = (_d || 0) + sm.defense;
           if (sm.move)    _m += sm.move;
           if (sm.range) { _r = _r ? _r + sm.range : sm.range; }
         });
+        // Some versions say "Lose relentless" or "Lose abilities: ritual and taint_ground"
+        const _lose = /Lose (?:abilities: )?([^.]+)/.exec(_ver?.desc_short || '');
+        if (_lose) {
+          const gone = _lose[1].split(/,| and /).map(skillKey);
+          _skills = _skills.filter(a => !gone.includes(skillKey(a)));
+        }
         return {
           id:       item.id       || `saved_${i}`,
-          name:     item.name     || item.unitName || `Unit ${i + 1}`,
+          name:     _ver ? _ver.name : (item.name || item.unitName || `Unit ${i + 1}`),
+          type:     _ver?.type || item.type || null,
           lore:     item.lore     || null,
           quality: _q, move: _m, defense: _d, range: _r,
           cost:    item.totalCost || item.cost || null,
           weapon:  item.weapon    || null,
-          weapon_properties: item.weapon_properties || [],
-          special: item.abilities || item.special || [],
+          // Saved rosters don't store weapon Pierce etc., so read it from the faction file
+          weapon_properties: item.weapon_properties ||
+            (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.weapon_properties || [],
+          special: _skills,
           isTitan: item.isTitan   || false,
         };
       }).filter(Boolean);
@@ -496,8 +508,9 @@ console.log("🎮 Game Simulator loaded");
         id:      u.id       || `unit_${i}`,
         name:    u.name     || `Unit ${i + 1}`,
         lore:    u.lore     || null,
+        type:    u.type     || null,
         quality: parseInt(u.quality) || 4,
-        move:    parseInt(u.move)    || 6,
+        move:    parseInt(u.move ?? 6),
         defense: (parseInt(u.defense || u.armor) || null),
         range:   (parseInt(u.range   || u.shoot) || null),
         cost:    u.cost     || u.points || null,
@@ -633,8 +646,8 @@ console.log("🎮 Game Simulator loaded");
         if (!pos || pos.status === 'routed' || pos.staged) continue;
         if (k === excludeKey) continue;
         // Use floor to match terrain grid key convention
-        const ugx = Math.floor(pos.x / GRID_PX);
-        const ugy = Math.floor(pos.y / GRID_PX);
+        const ugx = Math.floor((pos.targetX ?? pos.x) / GRID_PX);
+        const ugy = Math.floor((pos.targetY ?? pos.y) / GRID_PX);
         if (ugx === gx && ugy === gy) return true;
       }
       return false;
@@ -827,10 +840,12 @@ console.log("🎮 Game Simulator loaded");
 
     function checkMonsterTrigger() {
       if (state.noiseLevel < state.noiseThreshold) return;
+      if (state.lastEncounterRound === state.round) return;   // at most one new monster a round
       const monsterDef = pickEncounterMonster();
       if (!monsterDef) return;
 
       state._lastMonsterTriggered = monsterDef.id;
+      state.lastEncounterRound = state.round;
       state.monstersTriggered++;
       state.noiseLevel = 0; // reset fully after trigger to prevent chained encounters
       simLog(`🔥 Encounter! ${monsterDef.name} approaches!`, 'monster');
@@ -1529,6 +1544,8 @@ console.log("🎮 Game Simulator loaded");
     // TURN QUEUE ENGINE (mirrors turn counter)
     // ═════════════════════════════════════════════════════════════════════════
 
+    const SOLO_ACTIONS = new Set(['rally', 'mark_target', 'mind_control', 'brain_bloom', 'unleashed_power']);
+
     function buildQueue() {
       const monsters = state.factions.filter(f => f.isMonster);
       let   others   = state.factions.filter(f => !f.isMonster);
@@ -1561,9 +1578,18 @@ console.log("🎮 Game Simulator loaded");
       const cur = currentQueueItem();
       if (cur) {
         setUnitState(cur.factionId, cur.unitId, { activated: true });
-        // Shaken clears at end of this unit's activation
+        // Conditions wear off at the end of this unit's turn (venom bites first)
         const us = getUnitState(cur.factionId, cur.unitId);
-        if (us && us.shaken) setUnitState(cur.factionId, cur.unitId, { shaken: false });
+        if (us && !us.out) {
+          if (us.venom) {
+            simLog(unitName(cur.factionId, cur.unitId) + ' suffers venom.', 'combat');
+            setUnitState(cur.factionId, cur.unitId, { venom: false });
+            damageUnit(unitKey(cur.factionId, cur.unitId), 1);
+          }
+          if (us.shakenFresh) setUnitState(cur.factionId, cur.unitId, { shakenFresh: false });
+          else setUnitState(cur.factionId, cur.unitId, { shaken: false, panicked: false });
+          setUnitState(cur.factionId, cur.unitId, { rattled: false, pinned: false });
+        }
         const pos = sim.unitPositions[unitKey(cur.factionId, cur.unitId)];
         if (pos) { pos.status = 'idle'; pos.frameIdx = 0; }
       }
@@ -1587,7 +1613,7 @@ console.log("🎮 Game Simulator loaded");
       // Reset activation flags
       state.factions.forEach(f => f.allUnits.forEach(u => {
         const k = unitKey(f.id, u.id);
-        if (state.unitState[k]) { state.unitState[k].activated = false; state.unitState[k].lastRoll = null; }
+        if (state.unitState[k]) { state.unitState[k].activated = false; state.unitState[k].lastRoll = null; state.unitState[k].marked = false; }
       }));
 
       rollCanyonEvent();
@@ -1607,8 +1633,8 @@ console.log("🎮 Game Simulator loaded");
         if (!ePos || ePos.status === 'routed' || ePos.staged) return; // staged = off-table
         const [eFid] = key.split('::');
         if (eFid === fid) return; // same faction
-        const dx   = ePos.x - pos.x;
-        const dy   = ePos.y - pos.y;
+        const dx   = (ePos.targetX ?? ePos.x) - pos.x;
+        const dy   = (ePos.targetY ?? ePos.y) - pos.y;
         const dist = Math.hypot(dx, dy);
         if (dist < nearestDist) { nearestDist = dist; nearestKey = key; }
       });
@@ -1635,116 +1661,432 @@ console.log("🎮 Game Simulator loaded");
       return gridDist(acx, acy, bcx, bcy) <= 1;
     }
 
-    function moveUnitToward(key, targetMapX, targetMapY, moveInches) {
-      const pos = sim.unitPositions[key];
-      if (!pos) return;
-      // Work in map coord grid squares
-      const maxSquares = Math.floor(moveInches);
-      const curGX = Math.round((pos.mapX || pos.x) / GRID_PX);
-      const curGY = Math.round((pos.mapY || (MAP_SIZE - pos.y)) / GRID_PX);
-      const tgtGX = Math.round(targetMapX / GRID_PX);
-      const tgtGY = Math.round(targetMapY / GRID_PX);
-      let gx = curGX, gy = curGY;
-      for (let step = 0; step < maxSquares; step++) {
-        const ddx = Math.sign(tgtGX - gx);
-        const ddy = Math.sign(tgtGY - gy);
-        if (ddx === 0 && ddy === 0) break;
-        // Stop 1 square away ONLY if target is an enemy unit (for melee adjacency)
-        // Don't stop early for open-field movement
-        const distToTgt = Math.max(Math.abs(tgtGX - gx), Math.abs(tgtGY - gy));
-        if (distToTgt === 0) break;
-        const nextX = gx + ddx;
-        const nextY = gy + ddy;
-        // Skip blocked terrain squares
-        const nextCX = nextX * GRID_PX + GRID_PX / 2;
-        const nextCY = nextY * GRID_PX + GRID_PX / 2;
-        if (isSquareBlocked(nextCX, nextCY, key)) {
-          // Blocked — try each axis separately as a detour
-          const canX = ddx !== 0 && !isSquareBlocked((gx + ddx) * GRID_PX + GRID_PX/2, gy * GRID_PX + GRID_PX/2, key);
-          const canY = ddy !== 0 && !isSquareBlocked(gx * GRID_PX + GRID_PX/2, (gy + ddy) * GRID_PX + GRID_PX/2, key);
-          if      (canX) { gx += ddx; }
-          else if (canY) { gy += ddy; }
-          else { break; } // fully blocked, stop here
-        } else {
-          gx = nextX; gy = nextY;
-        }
-      }
-      const newMapX = gx * GRID_PX + GRID_PX / 2;
-      const newMapY = gy * GRID_PX + GRID_PX / 2;
-      pos.mapX = newMapX;
-      pos.mapY = newMapY;
-      const cv = mapToCanvas(newMapX, newMapY);
-      // Slide to new position with easing instead of snapping
-      pos.targetX = cv.cx;
-      pos.targetY = cv.cy;
-      pos.status  = 'moving';
+    // ═══════════════════════════════════════════════════════════════════════
+    // RULES ENGINE: the game's dice rules, in one place.
+    // Sources: data/src/10_core_mechanics, 60_morale_vault, 70_unit_identities,
+    // the ability dictionaries (9x) and 100_wild_magic_table.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // "Brutal Pierce" and "brutal_pierce" are the same skill.
+    function skillKey(n) {
+      return String((n && (n.id || n.name)) || n || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     }
+    function skillsOf(unit) {
+      const s = new Set([].concat(unit.special || unit.abilities || [], unit.weapon_properties || []).map(skillKey));
+      if (skillKey(unit.type) === 'rogue') s.add('first_strike');
+      return s;
+    }
+    // Pierce / Impact level: plain 1, Brutal 2, Savage 3.
+    function levelOf(skills, name) {
+      return skills.has('savage_' + name) ? 3 : skills.has('brutal_' + name) ? 2 : skills.has(name) ? 1 : 0;
+    }
+    function d6() { return Math.floor(Math.random() * 6) + 1; }
 
-    // ═══════════════════════════════════════════════════════════════════════
-    // CORE MECHANICS — per official Coffin Canyon rules
-    // ═══════════════════════════════════════════════════════════════════════
-
-    // Roll [qualityScore] d6s. 4+ = success.
-    // Returns { dice, successes, critFail, luckyBreak }
-    function rollQualityDice(qualityScore) {
+    // Roll Quality dice. 4+ is a success. With no dice left, roll 1 die and need 5+.
+    function rollQualityDice(count) {
+      const desperate = count < 1;
       const dice = [];
-      for (let i = 0; i < Math.max(1, qualityScore); i++) {
-        dice.push(Math.floor(Math.random() * 6) + 1);
-      }
-      const successes  = dice.filter(d => d >= 4).length;
-      const critFail   = dice.every(d => d === 1);                    // all 1s
-      const luckyBreak = dice.length > 0 && dice.every(d => d === 6); // all 6s
-      return { dice, successes, critFail, luckyBreak };
+      for (let i = 0; i < Math.max(1, count); i++) dice.push(d6());
+      return {
+        dice,
+        successes:  dice.filter(d => d >= (desperate ? 5 : 4)).length,
+        critFail:   dice.every(d => d === 1),
+        luckyBreak: dice.every(d => d === 6),
+      };
     }
 
-    // Apply Shaken to a unit (–1 die on all rolls, removed at end of next activation)
+    // How many dice a unit rolls right now.
+    function dicePool(st, bonus) {
+      return (st.quality || 0) - (st.shaken ? 1 : 0) - (st.rattled ? 1 : 0) - (st.panicked ? 1 : 0) + (bonus || 0);
+    }
+
+    // Work out one attack. Changes nothing: it only returns the result.
+    // a / d = { unit, st, skills }.  o = { ranged, distance, moved, cover, shieldAura, flanking, noCover }
+    function rollAttack(a, d, o) {
+      let bonus = 0;
+      if (!o.ranged && a.skills.has('furious') && a.st.hurt) bonus += 1;
+      if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
+      const roll = rollQualityDice(dicePool(a.st, bonus));
+
+      let defense = d.unit.defense || 0;
+      if (o.ranged && o.cover && !o.noCover && !a.skills.has('sonic') && !a.skills.has('ignores_cover')) defense += 1;
+      if (o.shieldAura) defense += 1;
+      defense = Math.max(0, defense - levelOf(a.skills, 'pierce'));
+
+      const out = { dice: roll.dice, successes: roll.successes, defense, damage: 0, hit: false,
+                    critFail: roll.critFail, luckyBreak: roll.luckyBreak, dodged: false, notes: [] };
+      if (roll.critFail) return out;
+
+      let successes = roll.successes;
+      if (d.skills.has('dodge') && !d.st.shaken && !d.st.dodged && successes > 0) { successes -= 1; out.dodged = true; }
+
+      // Natural Six: any 6 always does at least 1 damage, and nothing blocks that point.
+      const floor = roll.dice.indexOf(6) >= 0 ? 1 : 0;
+      let damage = Math.max(0, successes - defense);
+      out.hit = damage > 0 || floor > 0;
+      if (damage > 0 && !o.ranged && a.skills.has('brutal_blow')) damage += 1;
+      if (damage > 0 && o.flanking && a.skills.has('backstab')) damage += 1;
+      damage = Math.max(damage, floor);
+      if (!o.ranged && o.moved >= 3) {
+        const auto = levelOf(a.skills, 'impact');
+        if (auto) { damage += auto; out.hit = true; out.notes.push('Impact +' + auto); }
+      }
+      if (damage > 0 && d.st.marked) damage += 1;
+      if (d.skills.has('armored') && damage > floor) damage -= 1;
+
+      const toughDice = d.skills.has('tougher') ? 2 : d.skills.has('tough') ? 1 : 0;
+      if (toughDice) {
+        let ignored = 0;
+        for (let i = floor; i < damage; i++) {
+          for (let j = 0; j < toughDice; j++) { if (d6() >= 5) { ignored++; break; } }
+        }
+        if (ignored) out.notes.push('Tough ignores ' + ignored);
+        damage -= ignored;
+      }
+      out.damage = damage;
+      return out;
+    }
+
+    // Wild Magic Table (2d6). 3 = +1 damage and roll again.
+    function rollWildMagic() {
+      let roll = d6() + d6(), extra = 0, guard = 0;
+      while (roll === 3 && guard++ < 10) { extra += 1; roll = d6() + d6(); if (roll === 3) roll = 4; }
+      const table = { 2: 0, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 2, 10: 3, 11: 3, 12: 4 };
+      return { roll, damage: (table[roll] || 0) + (roll === 2 ? 0 : extra),
+               selfDamage: roll === 2 ? 2 : 0, splash: roll === 9 ? 1 : 0 };
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // END OF RULES ENGINE. Below: applying those rules to units on the map.
+    // ═══════════════════════════════════════════════════════════════════════
+
+    // Where a unit really is (its destination, if it is still sliding there).
+    function P(pos) { return { x: pos.targetX ?? pos.x, y: pos.targetY ?? pos.y }; }
+    function inchesBetween(a, b) { const p = P(a), q = P(b); return gridDist(p.x, p.y, q.x, q.y); }
+
+    function unitName(fid, uid) { return getUnitById(getFactionById(fid), uid)?.name || 'unit'; }
+
+    // Everything the rules need to know about one unit on the table.
+    function fighter(key) {
+      const [fid, uid] = key.split('::');
+      const unit = getUnitById(getFactionById(fid), uid);
+      const st   = getUnitState(fid, uid);
+      if (!unit || !st) return null;
+      return { key, fid, uid, unit, st, skills: skillsOf(unit), pos: sim.unitPositions[key] };
+    }
+
+    // Living units on the table within `inches` of a unit (friends or enemies).
+    function unitsNear(f, inches, wantFriends) {
+      return Object.keys(sim.unitPositions)
+        .filter(k => k !== f.key)
+        .map(fighter)
+        .filter(o => o && o.pos && !o.st.out && !o.pos.staged && (o.fid === f.fid) === wantFriends
+                     && inchesBetween(f.pos, o.pos) <= inches);
+    }
+
+    function inCover(pos) {
+      if (!sim.blockedSquares) return false;
+      const p = P(pos), gx = Math.floor(p.x / GRID_PX), gy = Math.floor(p.y / GRID_PX);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) if (sim.blockedSquares.has((gx + dx) + ',' + (gy + dy))) return true;
+      }
+      return false;
+    }
+
     function applyShaken(fid, uid) {
       const us = getUnitState(fid, uid);
-      if (!us) return;
+      if (!us || us.out) return;
+      // Fresh = gained during this unit's own turn, so it lasts until the end of the next one.
+      const fresh = currentQueueItem()?.factionId === fid && currentQueueItem()?.unitId === uid;
       if (us.shaken) {
-        // Already Shaken → Panicked
-        setUnitState(fid, uid, { panicked: true });
-        simLog(getUnitById(getFactionById(fid), uid)?.name + ' PANICS!', 'combat');
+        setUnitState(fid, uid, { panicked: true, shakenFresh: fresh });
+        simLog(unitName(fid, uid) + ' PANICS!', 'combat');
       } else {
-        setUnitState(fid, uid, { shaken: true });
-        simLog(getUnitById(getFactionById(fid), uid)?.name + ' is Shaken.', 'combat');
+        setUnitState(fid, uid, { shaken: true, shakenFresh: fresh });
+        simLog(unitName(fid, uid) + ' is Shaken.', 'combat');
       }
     }
 
-    // Run a morale test for a unit
+    // Morale test: roll Quality dice, any 4+ holds.
+    // Fearless ignores Fear penalties but still tests for damage.
     function testMorale(fid, uid) {
-      const us   = getUnitState(fid, uid);
-      const unit = getUnitById(getFactionById(fid), uid);
-      if (!us || !unit) return;
-      // fearless / unshakable abilities skip morale
-      const abilities = unit.special || [];
-      const abilityNames = abilities.map(a => (typeof a === 'string' ? a : (a.name || '')).toLowerCase());
-      if (abilityNames.includes('fearless') || abilityNames.includes('unshakable')) return;
-      const q = Math.max(1, us.quality);
-      const { successes } = rollQualityDice(q);
-      if (successes === 0) applyShaken(fid, uid);
+      const f = fighter(unitKey(fid, uid));
+      if (!f || !f.pos || f.st.out) return true;
+      let bonus = 0;
+      if (!f.skills.has('fearless')) {
+        const foes = unitsNear(f, 6, false);
+        if (foes.some(o => o.skills.has('brutal_fear')))  bonus -= 2;
+        else if (foes.some(o => o.skills.has('fear')))    bonus -= 1;
+      }
+      const friends = unitsNear(f, 6, true);
+      if (friends.some(o => o.skills.has('inspire'))) bonus += 1;
+      const test = () => rollQualityDice(dicePool(f.st, bonus)).successes > 0;
+      let held = test();
+      if (!held && f.st.commandRound !== state.round &&
+          friends.some(o => o.skills.has('command_presence') && !o.st.shaken)) {
+        setUnitState(fid, uid, { commandRound: state.round });
+        held = test();
+      }
+      if (!held) applyShaken(fid, uid);
+      return held;
     }
 
-    // Get effective defense, applying ability modifiers
-    function getEffectiveDefense(unit, us, attackerAbilities) {
-      let def = unit.defense || 0;
-      // shaken defender: –1 die on their side but doesn't reduce defense directly
-      // pierce ability on attacker reduces defense
-      const atk = (attackerAbilities || []).map(a => (typeof a === 'string' ? a : (a.name || '')).toLowerCase());
-      if (atk.includes('pierce'))        def = Math.max(0, def - 1);
-      if (atk.includes('brutal pierce')) def = Math.max(0, def - 2);
-      if (atk.includes('savage pierce')) def = Math.max(0, def - 3);
-      // shield_wall: +1 defense when adjacent to ally (simplified: always apply if unit has it)
-      const defAbil = (unit.special || []).map(a => (typeof a === 'string' ? a : (a.name || '')).toLowerCase());
-      if (defAbil.includes('shield_wall') || defAbil.includes('shield wall')) def += 1;
-      return Math.max(0, def);
+    // Take Quality off a unit. Handles death and the fear it spreads.
+    function damageUnit(key, amount) {
+      const f = fighter(key);
+      if (!f || f.st.out || amount <= 0) return;
+      const newQ = Math.max(0, f.st.quality - amount);
+      setUnitState(f.fid, f.uid, { quality: newQ, hurt: true });
+      if (newQ > 0) return;
+      setUnitState(f.fid, f.uid, { out: true });
+      if (f.pos) {
+        const p = P(f.pos);
+        f.pos.x = p.x; f.pos.y = p.y; f.pos.targetX = undefined; f.pos.targetY = undefined;
+        f.pos.status = 'routed';
+        sim.deathMarkers.push({ x: p.x, y: p.y, name: f.unit.name });
+      }
+      simLog('☠ ' + f.unit.name + ' is KILLED!', 'combat');
+      showDeathCallout(f.unit.name, getFactionById(f.fid));
+      // Grunts cause no morale loss. Others shake nearby Grunts and weak units.
+      if (skillKey(f.unit.type) !== 'grunt' && f.pos) {
+        unitsNear(f, 6, true)
+          .filter(o => skillKey(o.unit.type) === 'grunt' || o.st.quality <= 2)
+          .forEach(o => testMorale(o.fid, o.uid));
+      }
     }
 
-    // Get effective attack dice count (applying Shaken penalty)
-    function getEffectiveQuality(unit, us) {
-      let q = us.quality || 1;
-      if (us.shaken) q = Math.max(1, q - 1); // Shaken: –1 die
-      return q;
+    // Resolve a full attack on the map.
+    function resolveEngagement(attackerKey, defenderKey, showDialog, opts) {
+      const a = fighter(attackerKey), d = fighter(defenderKey);
+      if (!a || !d || a.st.out || d.st.out || !a.pos || !d.pos) return;
+      const o = Object.assign({ moved: 0 }, opts);
+      o.distance = inchesBetween(a.pos, d.pos);
+      if (o.ranged === undefined) o.ranged = o.distance > 1;
+      o.cover      = inCover(d.pos);
+      o.shieldAura = unitsNear(d, 6, true).some(x => x.skills.has('shield_aura'));
+      o.flanking   = unitsNear(d, 1, false).some(x => x.key !== a.key);
+
+      // Terror: test the first time this enemy gets into contact.
+      if (!o.ranged && a.skills.has('terror') && !d.skills.has('fearless') && d.st.terrorRound !== state.round) {
+        setUnitState(d.fid, d.uid, { terrorRound: state.round });
+        testMorale(d.fid, d.uid);
+      }
+
+      const r = rollAttack(a, d, o);
+      a.pos.status = 'fighting';
+      if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
+      if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
+
+      if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
+      showCombatSpotlight(attackerKey, defenderKey);
+      const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
+      if (r.damage > 0) {
+        simLog(a.unit.name + ' deals ' + r.damage + ' damage to ' + d.unit.name + '!' + notes +
+               ' (Q' + Math.max(0, d.st.quality - r.damage) + ' left)', 'combat');
+        damageUnit(defenderKey, r.damage);
+        const after = getUnitState(d.fid, d.uid);
+        if (!after.out) testMorale(d.fid, d.uid);
+        if (!after.out && !o.ranged && a.skills.has('venom') && !d.skills.has('bloodless')) {
+          setUnitState(d.fid, d.uid, { venom: true });
+        }
+      } else {
+        simLog(d.unit.name + ' blocked! (' + r.successes + ' vs D' + r.defense + ')' + notes, 'combat');
+      }
+
+      // Effects that only need a hit.
+      if (r.hit && !getUnitState(d.fid, d.uid).out) {
+        const authority = unitsNear(d, 6, true).some(x => x.skills.has('authority'));
+        if ((a.skills.has('hex') || a.skills.has('suppression')) && !authority) {
+          setUnitState(d.fid, d.uid, { rattled: true });
+        }
+        if (a.skills.has('pinning_shot') && skillKey(d.unit.type) !== 'titan') setUnitState(d.fid, d.uid, { pinned: true });
+      }
+      return r;
+    }
+
+    // Skills that use one action instead of a normal attack. Returns true if used.
+    function useSpecialAction(f, foe, used) {
+      const dist  = foe ? inchesBetween(f.pos, foe.pos) : Infinity;
+      const reach = f.unit.range || 0;
+      const once  = k => !used.has(k) && used.add(k);
+
+      if (f.skills.has('rally')) {
+        const shaken = unitsNear(f, 6, true).find(o => o.st.shaken);
+        if (shaken && once('rally')) {
+          setUnitState(shaken.fid, shaken.uid, { shaken: false });
+          simLog(f.unit.name + ' rallies ' + shaken.unit.name + '.', 'event');
+          return true;
+        }
+      }
+      if (!foe) return false;
+      if (f.skills.has('mark_target') && !f.st.markUsed && dist <= 12 && once('mark')) {
+        setUnitState(f.fid, f.uid, { markUsed: true });
+        setUnitState(foe.fid, foe.uid, { marked: true });
+        simLog(f.unit.name + ' marks ' + foe.unit.name + '.', 'event');
+        return true;
+      }
+      if (f.skills.has('mind_control') && dist <= 12 && once('mind')) {
+        // Needs 2+ successes over Defense. The target then attacks its own nearest friend.
+        const roll = rollQualityDice(dicePool(f.st));
+        if (roll.successes - (foe.unit.defense || 0) >= 2) {
+          const victim = unitsNear(foe, Math.max(1, foe.unit.range || 0), true)[0];
+          simLog(f.unit.name + ' takes control of ' + foe.unit.name + '!', 'event');
+          if (victim) resolveEngagement(foe.key, victim.key, false);
+        } else {
+          simLog(f.unit.name + ' fails to control ' + foe.unit.name + '.', 'event');
+        }
+        addNoise(NOISE_VALUES.ability, 'Mind Control');
+        return true;
+      }
+      if (f.skills.has('brain_bloom') && reach > 0 && dist <= reach && once('bloom')) {
+        const r = resolveEngagement(f.key, foe.key, false, { ranged: true, noCover: true });
+        if (r && r.damage > 0) applyShaken(foe.fid, foe.uid);
+        addNoise(NOISE_VALUES.ability, 'Brain Bloom');
+        return true;
+      }
+      if (f.skills.has('unleashed_power') && dist <= Math.max(reach, 8) && once('wild')) {
+        const m = rollWildMagic();
+        simLog(f.unit.name + ' unleashes wild magic! (rolled ' + m.roll + ')', 'event');
+        if (m.selfDamage) {
+          const bystanders = unitsNear(f, 3, true);
+          damageUnit(f.key, m.selfDamage);
+          bystanders.forEach(o => damageUnit(o.key, 1));
+          applyShaken(f.fid, f.uid);
+        }
+        if (m.damage) {
+          const next = m.splash ? unitsNear(foe, 1, true)[0] : null;
+          simLog(foe.unit.name + ' takes ' + m.damage + ' magic damage.', 'combat');
+          damageUnit(foe.key, m.damage);
+          if (next) damageUnit(next.key, m.splash);
+          if (!getUnitState(foe.fid, foe.uid).out) testMorale(foe.fid, foe.uid);
+        }
+        addNoise(NOISE_VALUES.ritual, 'Wild Magic');
+        return true;
+      }
+      return false;
+    }
+
+    // Move up to `inches` toward a point (canvas pixels). Returns inches moved.
+    function moveUnitToward(key, targetX, targetY, inches) {
+      const pos = sim.unitPositions[key];
+      if (!pos) return 0;
+      const flying = fighter(key)?.skills.has('flying');
+      const start = P(pos);
+      const limit = Math.floor(MAP_SIZE / GRID_PX) - 1;
+      const clamp = v => Math.max(0, Math.min(limit, v));
+      let gx = Math.floor(start.x / GRID_PX), gy = Math.floor(start.y / GRID_PX);
+      const tx = clamp(Math.floor(targetX / GRID_PX)), ty = clamp(Math.floor(targetY / GRID_PX));
+      const free = (x, y) => flying || !isSquareBlocked(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2, key);
+      let moved = 0;
+      while (moved < inches) {
+        const dx = Math.sign(tx - gx), dy = Math.sign(ty - gy);
+        if (!dx && !dy) break;
+        if (free(gx + dx, gy + dy))  { gx += dx; gy += dy; }
+        else if (dx && free(gx + dx, gy)) gx += dx;
+        else if (dy && free(gx, gy + dy)) gy += dy;
+        else break;
+        moved++;
+      }
+      if (moved) {
+        pos.targetX = gx * GRID_PX + GRID_PX / 2;
+        pos.targetY = gy * GRID_PX + GRID_PX / 2;
+        pos.mapX = pos.targetX;
+        pos.mapY = MAP_SIZE - pos.targetY;
+        pos.status = 'moving';
+      }
+      return moved;
+    }
+
+    // One unit's turn: two actions.
+    // spent = what was already used (walking onto the table is one Move).
+    function simulateActivation(fid, uid, spent) {
+      const key = unitKey(fid, uid);
+      const f   = fighter(key);
+      if (!f || !f.pos || f.st.out) return;
+
+      setUnitState(fid, uid, { dodged: false });
+      const used  = new Set();
+      const speed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0);
+      const canMove = () => speed > 0 && !f.skills.has('immobile') && !f.st.pinned;
+      let actions = spent ? 1 : 2, moved = spent || 0, attacked = false, loud = 0;
+
+      const nearestFoe = () => {
+        const n = findNearestEnemy(fid, P(f.pos));
+        return n.key ? fighter(n.key) : null;
+      };
+
+      if (f.st.panicked) {
+        const foe = nearestFoe();
+        actions = 0;                       // one action is lost, the other is spent fleeing
+        if (foe && canMove()) {
+          const me = P(f.pos), them = P(foe.pos);
+          moveUnitToward(key, me.x * 2 - them.x, me.y * 2 - them.y, speed);
+          simLog(f.unit.name + ' flees!', 'move');
+        }
+      }
+
+      while (actions-- > 0 && !getUnitState(fid, uid).out) {
+        const foe = nearestFoe();
+        if (useSpecialAction(f, foe, used)) continue;
+        const dist = foe ? inchesBetween(f.pos, foe.pos) : Infinity;
+        const meleeOk = foe && (!foe.skills.has('flying') || f.skills.has('flying'));
+
+        if (foe && dist <= 1 && meleeOk) {
+          const charged = moved >= 3;
+          // A unit with First Strike that gets charged hits first.
+          if (charged && foe.skills.has('first_strike') && !f.skills.has('first_strike')) {
+            resolveEngagement(foe.key, key, false, { ranged: false });
+            if (getUnitState(fid, uid).out) break;
+          }
+          const r = resolveEngagement(key, foe.key, true, { ranged: false, moved });
+          loud = Math.max(loud, NOISE_VALUES.melee);
+          attacked = true;
+          moved = 0;
+          const dead = getUnitState(foe.fid, foe.uid).out;
+          if (r && dead && f.skills.has('relentless') && canMove()) {
+            const next = nearestFoe();
+            if (next) moveUnitToward(key, P(next.pos).x, P(next.pos).y, 2);
+          }
+        } else if (foe && (f.unit.range || 0) > 1 && dist > 1 && dist <= f.unit.range) {
+          simLog(f.unit.name + ' fires at ' + foe.unit.name + '!', 'combat');
+          resolveEngagement(key, foe.key, true, { ranged: true });
+          loud = Math.max(loud, NOISE_VALUES.shot);
+          attacked = true;
+        } else if (canMove()) {
+          const goal = foe ? P(foe.pos) : { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
+          const step = moveUnitToward(key, goal.x, goal.y, speed);
+          if (!step) break;
+          moved += step;
+          simLog(f.unit.name + ' advances ' + step + '".', 'move');
+        } else {
+          break;
+        }
+      }
+
+      // Noise counts once per turn (the loudest attack), not once per swing
+      if (loud) addNoise(loud, 'Attack');
+
+      if (!attacked && f.skills.has('runner') && canMove()) {
+        const foe = nearestFoe();
+        if (foe) moveUnitToward(key, P(foe.pos).x, P(foe.pos).y, speed);
+      }
+
+      setTimeout(() => {
+        if (f.pos.status !== 'routed') f.pos.status = 'idle';
+        f.pos.frameIdx = 0;
+      }, attacked ? 1200 : 500);
+    }
+
+    // Is there only one side left?
+    function checkGameOver() {
+      const alive = state.factions.filter(fa => getActiveUnits(fa).length > 0);
+      if (state.over || alive.length > 1) return state.over;
+      state.over = true;
+      sim.autoRunning = false;
+      simLog('🏁 ' + (alive[0] ? alive[0].name + ' wins' : 'Nobody is left') + ' in Round ' + state.round + '.', 'round');
+      const b = document.getElementById('cc-sim-auto-btn');
+      if (b) b.innerHTML = '<i class="fa fa-play"></i> Auto';
+      return true;
     }
 
     function showRollDialog(attacker, defender, dice, successes, defense, damage, critFail, luckyBreak) {
@@ -1793,157 +2135,6 @@ console.log("🎮 Game Simulator loaded");
       }
       overlay._dismiss = dismissRollOverlay;
       setTimeout(dismissRollOverlay, 4500);
-    }
-
-    function resolveEngagement(attackerKey, defenderKey, showDialog) {
-      const [aFid, aUid] = attackerKey.split('::');
-      const [dFid, dUid] = defenderKey.split('::');
-      const attackerUnit  = getUnitById(getFactionById(aFid), aUid);
-      const defenderUnit  = getUnitById(getFactionById(dFid), dUid);
-      const attackerState = getUnitState(aFid, aUid);
-      const defenderState = getUnitState(dFid, dUid);
-      if (!attackerUnit || !defenderUnit || !attackerState || !defenderState) return;
-
-      const aPos = sim.unitPositions[attackerKey];
-      const dPos = sim.unitPositions[defenderKey];
-      if (aPos) aPos.status = 'fighting';
-
-      // Effective stats with ability modifiers
-      const attackQ  = getEffectiveQuality(attackerUnit, attackerState);
-      const defenseD = getEffectiveDefense(defenderUnit, defenderState, attackerUnit.special);
-
-      const { dice, successes, critFail, luckyBreak } = rollQualityDice(attackQ);
-
-      // Critical Failure: attacker becomes Shaken
-      if (critFail) {
-        applyShaken(aFid, aUid);
-        if (showDialog !== false) showRollDialog(attackerUnit, defenderUnit, dice, 0, defenseD, 0, true, false);
-        return { dice, successes: 0, damage: 0, critFail: true };
-      }
-
-      // Lucky Break: all 6s — attacker gets a free bonus (we auto-apply Quick Step)
-      if (luckyBreak) {
-        simLog(attackerUnit.name + ' — Lucky Break! (all sixes)', 'combat');
-      }
-
-      // Natural Six: did the attacker roll any 6?
-      const hasNaturalSix = dice.some(d => d === 6);
-
-      // Natural Six: any 6 always does at least 1 damage, and nothing blocks that point
-      let damage = Math.max(0, successes - defenseD);
-      const sixPoint = hasNaturalSix ? 1 : 0;
-      if (sixPoint && damage === 0) damage = 1;
-
-      // Tough / Tougher: roll to ignore damage beyond the Natural Six point
-      const defAbil = (defenderUnit.special || []).map(a => (typeof a === 'string' ? a : (a.name || '')).toLowerCase());
-      const dicePerWound = defAbil.includes('tougher') ? 2 : defAbil.includes('tough') ? 1 : 0;
-      if (dicePerWound > 0 && damage > sixPoint) {
-        let ignored = 0;
-        for (let i = sixPoint; i < damage; i++) {
-          for (let j = 0; j < dicePerWound; j++) {
-            if (Math.floor(Math.random() * 6) + 1 >= 5) { ignored++; break; }
-          }
-        }
-        if (ignored > 0) simLog(defenderUnit.name + ' shrugs off ' + ignored + ' wound(s) (Tough).', 'combat');
-        damage -= ignored;
-      }
-
-      if (showDialog !== false) showRollDialog(attackerUnit, defenderUnit, dice, successes, defenseD, damage, false, luckyBreak);
-      // Show combat spotlight with both fighters animating
-      showCombatSpotlight(attackerKey, defenderKey);
-      if (aPos) aPos.status = 'fighting';
-      // Show fight animation in unit preview panel for 2 seconds
-      const _curItem = currentQueueItem();
-      if (_curItem && _curItem.factionId === aFid) {
-        startUnitPreview(aFid, aUid, 'fighting');
-        setTimeout(() => { startUnitPreview(aFid, aUid, 'idle'); }, 2000);
-      }
-
-      if (damage > 0) {
-        const newQ = Math.max(0, defenderState.quality - damage);
-        setUnitState(dFid, dUid, { quality: newQ });
-        simLog(attackerUnit.name + ' deals ' + damage + ' damage to ' + defenderUnit.name + '! (Q' + newQ + ' remaining)', 'combat');
-        // Morale test after taking damage (non-titan, non-fearless)
-        if (damage > 0 && newQ > 0) testMorale(dFid, dUid);
-        if (newQ <= 0) {
-          setUnitState(dFid, dUid, { out: true });
-          if (dPos) {
-            dPos.status = 'routed';
-            // Place skull at death position
-            if (!sim.deathMarkers) sim.deathMarkers = [];
-            sim.deathMarkers.push({ x: dPos.x, y: dPos.y, name: defenderUnit.name });
-          }
-          simLog('☠ ' + defenderUnit.name + ' is KILLED!', 'combat');
-          // Show death callout overlay briefly
-          showDeathCallout(defenderUnit.name, getFactionById(dFid));
-          // Cascading fear: nearby enemies of same faction test morale
-          const defFaction = getFactionById(dFid);
-          if (defFaction) {
-            defFaction.allUnits.forEach(u => {
-              const uKey = unitKey(dFid, u.id);
-              const uPos = sim.unitPositions[uKey];
-              if (!uPos || uKey === defenderKey) return;
-              const dx = uPos.x - (dPos ? dPos.x : 0);
-              const dy = uPos.y - (dPos ? dPos.y : 0);
-              if (Math.hypot(dx, dy) < GRID_PX * 6) testMorale(dFid, u.id);
-            });
-          }
-        }
-      } else {
-        simLog(defenderUnit.name + ' blocked! (' + successes + ' vs D' + defenseD + ')', 'combat');
-      }
-      return { dice, successes, damage, critFail: false };
-    }
-
-
-    function simulateActivation(fid, uid) {
-      const key  = unitKey(fid, uid);
-      const pos  = sim.unitPositions[key];
-      const unit = getUnitById(getFactionById(fid), uid);
-      if (!pos || !unit) return;
-
-      const moveInches  = unit.move  || 6;
-      const rangeInches = unit.range || 0;
-      const { key: enemyKey, dist: enemyDist } = findNearestEnemy(fid, pos);
-      const ePos = enemyKey ? sim.unitPositions[enemyKey] : null;
-
-      // Check grid adjacency for melee
-      const inMelee  = ePos && isGridAdjacent(pos.x, pos.y, ePos.x, ePos.y);
-      // Check ranged: enemy within range inches (in grid squares) and not adjacent
-      const inRange  = !inMelee && rangeInches > 0 && ePos &&
-                       gridDist(pos.x, pos.y, ePos.x, ePos.y) <= rangeInches;
-
-      if (inMelee) {
-        resolveEngagement(key, enemyKey);
-        addNoise(NOISE_VALUES.melee, 'Melee');
-      } else if (inRange) {
-        // Ranged attack — no movement needed
-        pos.status = 'fighting';
-        simLog(unit.name + ' fires at ' + (getUnitById(getFactionById(enemyKey.split('::')[0]), enemyKey.split('::')[1])?.name || '?') + '!', 'combat');
-        resolveEngagement(key, enemyKey, true);
-        addNoise(NOISE_VALUES.shot, 'Shot');
-      } else if (ePos) {
-        // Move toward enemy — use map coords
-        const eMX = ePos.mapX || ePos.x;
-        const eMY = ePos.mapY || (MAP_SIZE - ePos.y);
-        moveUnitToward(key, eMX, eMY, moveInches);
-        simLog(unit.name + ' advances.', 'move');
-        // After moving, check melee or range
-        if (isGridAdjacent(pos.x, pos.y, ePos.x, ePos.y)) {
-          resolveEngagement(key, enemyKey);
-          addNoise(NOISE_VALUES.melee, 'Melee');
-        } else if (rangeInches > 0 && gridDist(pos.x, pos.y, ePos.x, ePos.y) <= rangeInches) {
-          pos.status = 'fighting';
-          resolveEngagement(key, enemyKey, true);
-          addNoise(NOISE_VALUES.shot, 'Shot');
-        }
-      }
-
-      const fightDuration = (inMelee || inRange) ? 1200 : 500;
-      setTimeout(() => {
-        if (pos && pos.status !== 'routed') pos.status = 'idle';
-        pos.frameIdx = 0;
-      }, fightDuration);
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -2663,12 +2854,8 @@ console.log("🎮 Game Simulator loaded");
         });
       }
 
-      // Ability buttons for mystic/special units
-      const abilities = (unit.special || []).filter(a => {
-        const n = (typeof a === 'string' ? a : (a.name || '')).toLowerCase();
-        return n.includes('hex') || n.includes('ritual') || n.includes('curse') ||
-               n.includes('charm') || n.includes('inspire') || n.includes('rally');
-      });
+      // Skills that use an action
+      const abilities = (unit.special || []).filter(a => SOLO_ACTIONS.has(skillKey(a)));
       abilities.forEach(a => {
         const name = typeof a === 'string' ? a : (a.name || a);
         buttonsHtml += '<button class="cc-btn cc-btn-secondary" style="width:100%;margin-bottom:6px;" ' +
@@ -2698,7 +2885,7 @@ console.log("🎮 Game Simulator loaded");
       if (menu) menu.remove();
       const aPos = sim.unitPositions[attackerKey];
       if (aPos) aPos.status = 'fighting';
-      resolveEngagement(attackerKey, defenderKey, true);
+      resolveEngagement(attackerKey, defenderKey, true, { ranged: type === 'ranged' });
       addNoise(type === 'ranged' ? NOISE_VALUES.shot : NOISE_VALUES.melee, type);
       setTimeout(() => window.CC_SIM.soloMoveComplete(), 800);
     };
@@ -2721,65 +2908,13 @@ console.log("🎮 Game Simulator loaded");
     };
 
     function applyAbilityEffect(attackerKey, abilityName) {
-      // Apply mechanical effects of abilities per rules
-      const [aFid, aUid] = attackerKey.split('::');
-      const attackerUnit  = getUnitById(getFactionById(aFid), aUid);
-      const attackerState = getUnitState(aFid, aUid);
-      if (!attackerUnit || !attackerState) return;
-
-      const name = abilityName.toLowerCase();
-
-      // Find nearest enemy for targeted abilities
-      const pos = sim.unitPositions[attackerKey];
-      const { key: enemyKey } = pos ? findNearestEnemy(aFid, pos) : { key: null };
-
-      if (name.includes('hex') || name.includes('curse') || name.includes('charm')) {
-        // Targeted debuff — apply shaken to nearest enemy
-        if (enemyKey) {
-          const [eFid, eUid] = enemyKey.split('::');
-          applyShaken(eFid, eUid);
-          const eName = getUnitById(getFactionById(eFid), eUid)?.name || 'enemy';
-          simLog(attackerUnit.name + ' hexes ' + eName + '!', 'event');
-        }
-        addNoise(NOISE_VALUES.ritual, abilityName);
-      } else if (name.includes('ritual') || name.includes('unleashed')) {
-        // Ritual/wild magic — roll on wild magic table
-        const roll = Math.floor(Math.random() * 11) + 2; // 2d6 simplified
-        simLog(attackerUnit.name + ' channels ' + abilityName + '! (Roll ' + roll + ')', 'event');
-        if (enemyKey && roll >= 6) {
-          const dmg = roll >= 10 ? 3 : roll >= 8 ? 2 : 1;
-          const [eFid, eUid] = enemyKey.split('::');
-          const eState = getUnitState(eFid, eUid);
-          if (eState) {
-            const newQ = Math.max(0, eState.quality - dmg);
-            setUnitState(eFid, eUid, { quality: newQ });
-            const eName = getUnitById(getFactionById(eFid), eUid)?.name || 'enemy';
-            simLog(eName + ' takes ' + dmg + ' magic damage! (Q' + newQ + ' left)', 'combat');
-            if (newQ <= 0) {
-              setUnitState(eFid, eUid, { out: true });
-              const ePos = sim.unitPositions[enemyKey];
-              if (ePos) { ePos.status = 'routed'; sim.deathMarkers.push({ x: ePos.x, y: ePos.y, name: eName }); }
-              showDeathCallout(eName, getFactionById(eFid));
-            }
-          }
-        }
-        addNoise(NOISE_VALUES.ritual, abilityName);
-      } else if (name.includes('inspire') || name.includes('rally') || name.includes('calamity')) {
-        // Buff nearby allies — remove shaken from nearby friendlies
-        let healed = 0;
-        Object.entries(sim.unitPositions).forEach(([k, p]) => {
-          if (!p || p.status === 'routed') return;
-          const [fid] = k.split('::');
-          if (fid !== aFid) return;
-          const dist = gridDist(p.x, p.y, pos.x, pos.y);
-          if (dist <= 6) {
-            const [, uid] = k.split('::');
-            const us = getUnitState(fid, uid);
-            if (us && us.shaken) { setUnitState(fid, uid, { shaken: false }); healed++; }
-          }
-        });
-        simLog(attackerUnit.name + ' rallies allies! ' + (healed ? '(' + healed + ' Shaken removed)' : ''), 'event');
-        addNoise(NOISE_VALUES.ability, abilityName);
+      const f = fighter(attackerKey);
+      if (!f || !f.pos) return;
+      const n = findNearestEnemy(f.fid, P(f.pos));
+      // Offer only the chosen skill to the rules
+      f.skills = new Set([skillKey(abilityName)]);
+      if (!useSpecialAction(f, n.key ? fighter(n.key) : null, new Set())) {
+        simLog(f.unit.name + ': no target for ' + abilityName + '.', 'event');
       }
     }
 
@@ -2792,7 +2927,7 @@ console.log("🎮 Game Simulator loaded");
       const pos = sim.unitPositions[key];
       if (pos) {
         const { key: enemyKey, dist: enemyDist } = findNearestEnemy(cur.factionId, pos);
-        if (enemyKey && enemyDist <= ENGAGEMENT_PX) {
+        if (enemyKey && enemyDist <= GRID_PX * 1.5) {
           resolveEngagement(key, enemyKey, true);
           addNoise(NOISE_VALUES.melee, 'Melee');
         }
@@ -2805,12 +2940,14 @@ console.log("🎮 Game Simulator loaded");
     };
 
     window.CC_SIM.nextActivation = function() {
+      if (state.over) return;
       if (isRoundComplete()) {
         startNewRound();
         render();
         return;
       }
       advanceQueue();
+      if (checkGameOver()) { refreshFactionList(); return; }
 
       const cur = currentQueueItem();
 
@@ -2862,7 +2999,7 @@ console.log("🎮 Game Simulator loaded");
 
     window.CC_SIM.activateAndAdvance = function(callback) {
       const cur = currentQueueItem();
-      if (!cur) { if (callback) callback(); return; }
+      if (!cur || state.over) { if (callback) callback(); return; }
 
       // Skip solo player's units — they control manually
       if (sim.soloFactionId && cur.factionId === sim.soloFactionId && !sim.autoRunning) {
@@ -2886,7 +3023,7 @@ console.log("🎮 Game Simulator loaded");
           pos.staged = false;
           // Entry point: move inward from edge toward board center
           const _unit3 = unit;
-          const _moveIn = Math.max(2, (_unit3 ? _unit3.move || 6 : 6));
+          const _moveIn = _unit3?.move ?? 6;
           const _boardCX = MAP_SIZE / 2 * sim.viewScale + sim.viewX;  // canvas center
           const _boardCY = MAP_SIZE / 2 * sim.viewScale + sim.viewY;
           // direction from current pos toward board center in canvas coords
@@ -2899,7 +3036,7 @@ console.log("🎮 Game Simulator loaded");
             pos.x = _entX; pos.y = _entY;
             pos.mapX = _entX; pos.mapY = MAP_SIZE - _entY;
             pos.targetX = undefined; pos.targetY = undefined;
-            simulateActivation(cur.factionId, cur.unitId);
+            simulateActivation(cur.factionId, cur.unitId, _moveIn);
             const moveDuration = unit ? Math.max(600, (unit.move || 6) * 80) : 800;
             setTimeout(() => { window.CC_SIM.nextActivation(); if (callback) callback(); }, moveDuration);
           }, 700);
@@ -3000,6 +3137,11 @@ console.log("🎮 Game Simulator loaded");
           }));
         if (state.objectives.length) simLog('📍 ' + state.objectives.length + ' objectives loaded', 'event');
         state.round          = 1;
+        state.over           = false;
+        state.lastEncounterRound = 0;
+        state.unitState      = {};
+        sim.unitPositions    = {};
+        sim.deathMarkers     = [];
         state.noiseThreshold = 16 + ((payload.danger || (payload.scenario && payload.scenario.danger_rating) || 3) * 2);
         const mp = state.scenarioSave && state.scenarioSave.monster_pressure;
         state.monsterRoster  = (mp && mp.monsters) || [];
@@ -3054,7 +3196,7 @@ console.log("🎮 Game Simulator loaded");
             matchDoc = matches[0];
           }
           if (matchDoc && matchDoc._data) {
-            faction = buildFactionFromSave(fid, matchDoc._data, fDef.npc);
+            faction = buildFactionFromSave(fid, matchDoc._data, fDef.npc, await loadFactionData(fid));
             console.log('Loaded saved roster for', fid, ':', matchDoc.name);
           }
 
@@ -3082,7 +3224,7 @@ console.log("🎮 Game Simulator loaded");
         if (!loadedFactions.length) throw new Error('No factions loaded');
         state.factions       = loadedFactions;
         state.noiseLevel     = scenario.noiseLevel     || 0;
-        state.noiseThreshold = scenario.noiseThreshold || 12;
+        state.noiseThreshold = scenario.noiseThreshold || state.noiseThreshold;
         state.monstersTriggered = scenario.monstersTriggered || 0;
         state.monsterRoster  = scenario.monsterRoster  || [];
 
@@ -3178,10 +3320,19 @@ console.log("🎮 Game Simulator loaded");
         // Use a recursive setTimeout chain — waits for each activation to complete
         function autoStep() {
           if (!sim.autoRunning) return;
-          if (isRoundComplete()) {
+          // Play on, round after round, until one side wins (or round 12)
+          if (state.over || (isRoundComplete() && state.round >= 12)) {
+            if (!state.over) simLog('Auto stopped at Round 12.', 'round');
             sim.autoRunning = false;
             const b = document.getElementById('cc-sim-auto-btn');
             if (b) b.innerHTML = '<i class="fa fa-play"></i> Auto';
+            return;
+          }
+          if (isRoundComplete()) {
+            window.CC_SIM.nextActivation();   // starts the next round
+            const b = document.getElementById('cc-sim-auto-btn');
+            if (b) b.innerHTML = '<i class="fa fa-stop"></i> Stop';
+            setTimeout(autoStep, sim.simSpeed);
             return;
           }
           window.CC_SIM.activateAndAdvance(function() {
