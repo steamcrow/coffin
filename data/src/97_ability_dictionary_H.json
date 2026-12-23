@@ -255,7 +255,7 @@
       "_id": "R-ABIL-H-SONDERBAR-INJECTION",
       "timing": "main_action",
       "desc_short": "Risky chemical enhancement.",
-      "desc_long": "Main Action. Once per game, with adjacent Chemist Lackey, inject a Plugugly. Roll 1d6: 3-6 grants +2 Quality +1 Defense permanently, 1-2 transforms into enemy Sonderbar Ghoul."
+      "desc_long": "Main Action. Once per game, with adjacent Chemist Lackey, inject a Plugugly. Roll 1d6: 3-6 grants +2 Quality +1 Defense permanently, 1-2 the injection fails: the Plugugly turns into a Sonderbar Ghoul, which is now a Monster."
     },
     "mismanaged_asset": {
       "group": "signature",

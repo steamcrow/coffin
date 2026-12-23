@@ -1938,7 +1938,7 @@ console.log("🎮 Game Simulator loaded");
       setUnitState(f.fid, f.uid, { quality: newQ, hurt: true });
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
-      scoreKill(f.fid);
+      scoreKill(f.st.ghoul ? f.st.turned : f.fid, f.st.ghoul);
       const dropped = carriedBy(key);
       if (dropped) {
         if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
@@ -2016,7 +2016,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // Skills that use one action instead of a normal attack. Returns true if used.
-    // 3-6: the Plugugly grows stronger. 1-2: it becomes an enemy Sonderbar Ghoul.
+    // 3-6: the Plugugly grows stronger. 1-2: it becomes a Sonderbar Ghoul, a Monster.
     function sonderbarInject(f, plug, roll) {
       const head = f.unit.name + ' injects ' + plug.unit.name + ' (rolled ' + roll + '): ';
       if (roll >= 3) {
@@ -2024,9 +2024,9 @@ console.log("🎮 Game Simulator loaded");
         simLog(head + '+2 Quality, +1 Defense!', 'event');
         return;
       }
-      // It joins whoever is closest among the Scientist's enemies.
-      const n = findNearestEnemy(sideOf(f.key), P(plug.pos));
-      setUnitState(plug.fid, plug.uid, { ghoul: true, turned: n.key ? sideOf(n.key) : 'ghoul' });
+      // It joins the Monsters. With no Monsters in the game, it attacks everyone.
+      const wild = state.factions.find(x => x.isMonster && canWin(x));
+      setUnitState(plug.fid, plug.uid, { ghoul: true, turned: wild ? wild.id : 'ghoul' });
       simLog(head + 'it turns into a Sonderbar Ghoul!', 'event');
     }
 
@@ -2408,16 +2408,20 @@ console.log("🎮 Game Simulator loaded");
             if (state.streak[once] === r.need) award(fa.id, r.vp, g.name);
           }
           if (r.kind === 'intact' && last && getActiveUnits(fa).length) award(fa.id, r.vp, g.name);
-          if (r.kind === 'alive' && last && getActiveUnits(fa).filter(u => !getUnitState(fa.id, u.id).friend && !getUnitState(fa.id, u.id).turned).length >= r.need) award(fa.id, r.vp, g.name);
+          if (r.kind === 'alive' && last) {
+            const own = getActiveUnits(fa).filter(u => !getUnitState(fa.id, u.id).friend && !getUnitState(fa.id, u.id).turned);
+            const ghouls = Object.values(state.unitState).filter(s => s.ghoul && !s.out && s.turned === fa.id);
+            if (own.length + ghouls.length >= r.need) award(fa.id, r.vp, g.name);
+          }
         });
       });
       refreshScore();
     }
 
     // "+N VP per monster eliminated", counted the moment it happens.
-    function scoreKill(victimFid) {
+    function scoreKill(victimFid, isGhoul) {
       const by = sim.actor;
-      if (!by || by === victimFid || !getFactionById(victimFid)?.isMonster) return;
+      if (!by || by === victimFid || !(isGhoul || getFactionById(victimFid)?.isMonster)) return;
       (goalsFor(by) || []).forEach(g => {
         const r = readGoal(g.text);
         if (r?.kind === 'kill') award(by, r.vp, g.name);
