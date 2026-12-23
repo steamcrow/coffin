@@ -1,0 +1,298 @@
+{
+  "map_id": "martygrail",
+  "map_title": "Martygrail",
+  "location_id": "martygrail",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "martygrail_01",
+      "terrain_type_id": "westchurch_03",
+      "x": 2048,
+      "y": 3060,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1585,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_02",
+      "terrain_type_id": "building_town_ruined_large_01",
+      "x": 1311,
+      "y": 2602,
+      "rotation_deg": 0,
+      "scale": 0.9,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1708,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_03",
+      "terrain_type_id": "building_town_ruined_small_01",
+      "x": 2834,
+      "y": 2618,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1732,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_04",
+      "terrain_type_id": "hazard_obelisk_4",
+      "x": 2048,
+      "y": 2201,
+      "rotation_deg": 0,
+      "scale": 1.3,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_05",
+      "terrain_type_id": "hazard_obelisk_1",
+      "x": 1556,
+      "y": 2134,
+      "rotation_deg": 0,
+      "scale": 1.2,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_06",
+      "terrain_type_id": "hazard_obelisk_2",
+      "x": 2540,
+      "y": 2170,
+      "rotation_deg": 0,
+      "scale": 1.2,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_07",
+      "terrain_type_id": "westtotem_03",
+      "x": 3129,
+      "y": 2242,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_08",
+      "terrain_type_id": "westtotem_04",
+      "x": 967,
+      "y": 2296,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_09",
+      "terrain_type_id": "hazard_obelisk_3",
+      "x": 2048,
+      "y": 1976,
+      "rotation_deg": 0,
+      "scale": 1.2,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2273,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_10",
+      "terrain_type_id": "westskulls_04",
+      "x": 2687,
+      "y": 1886,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2346,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_11",
+      "terrain_type_id": "scatter_human_skull",
+      "x": 1556,
+      "y": 1787,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2371,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_12",
+      "terrain_type_id": "camp_lodge_tent",
+      "x": 2146,
+      "y": 1859,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2518,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "martygrail_13",
+      "terrain_type_id": "westcacti_04",
+      "x": 2097,
+      "y": 1445,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2789,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}

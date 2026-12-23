@@ -1,0 +1,298 @@
+{
+  "map_id": "bandit-buck",
+  "map_title": "Bandit Buck",
+  "location_id": "bandit-buck",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "bandit-buck_01",
+      "terrain_type_id": "westbuild_22",
+      "x": 1950,
+      "y": 2954,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1388,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_02",
+      "terrain_type_id": "westcacti_03",
+      "x": 1360,
+      "y": 2649,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1585,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_03",
+      "terrain_type_id": "building_rail_station_large",
+      "x": 1704,
+      "y": 2690,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1757,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_04",
+      "terrain_type_id": "westdeco_01",
+      "x": 2195,
+      "y": 2420,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1757,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_05",
+      "terrain_type_id": "feature_boxcar",
+      "x": 2736,
+      "y": 2681,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1781,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_06",
+      "terrain_type_id": "feature_water_tower_wooden",
+      "x": 918,
+      "y": 2567,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1953,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_07",
+      "terrain_type_id": "feature_power_pole",
+      "x": 2687,
+      "y": 2130,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2052,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_08",
+      "terrain_type_id": "westbuild_12",
+      "x": 3178,
+      "y": 2329,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2052,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_09",
+      "terrain_type_id": "feature_steam_engine_freight",
+      "x": 1950,
+      "y": 2452,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2076,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_10",
+      "terrain_type_id": "westdeco_04",
+      "x": 2441,
+      "y": 1971,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2322,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_11",
+      "terrain_type_id": "feature_freight_cars_pair",
+      "x": 1439,
+      "y": 2268,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2332,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_12",
+      "terrain_type_id": "feature_power_pole",
+      "x": 2048,
+      "y": 1811,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2371,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "bandit-buck_13",
+      "terrain_type_id": "westcacti_02",
+      "x": 2245,
+      "y": 1567,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2666,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}

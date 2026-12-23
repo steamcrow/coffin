@@ -3101,7 +3101,7 @@ console.log("🎮 Game Simulator loaded");
               <select id="cc-sim-map-id-input"
                 style="width:100%;padding:8px 10px;background:var(--cc-bg-soft);border:1px solid var(--cc-border);
                        border-radius:6px;color:var(--cc-text);font-size:.85rem;margin-bottom:14px;cursor:pointer;">
-                <option value="">-- No map --</option>
+                <option value="">-- Match the scenario's place --</option>
                 ${MAP_LIST.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('')}
               </select>
               <div class="cc-sim-solo-faction-select">
@@ -4154,7 +4154,10 @@ console.log("🎮 Game Simulator loaded");
         await loadMonsterPool();
 
         // 4. Load map (optional) — use value captured before loading screen rendered
-        const mapId = mapIdValue || scenario.mapId || '';
+        // No map chosen? Use the one named after the scenario's place, if there is one.
+        const place = String(payload.location || state.scenarioSave?.location?.name || '')
+          .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const mapId = mapIdValue || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
         if (mapId) {
           state.loadingMsg = `Loading map "${mapId}"…`;
           render();

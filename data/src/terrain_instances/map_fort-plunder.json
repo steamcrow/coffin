@@ -1,0 +1,298 @@
+{
+  "map_id": "fort-plunder",
+  "map_title": "Fort Plunder",
+  "location_id": "fort-plunder",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "fort-plunder_01",
+      "terrain_type_id": "feature_canyon_wall_02",
+      "x": 2461,
+      "y": 2933,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1624,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_02",
+      "terrain_type_id": "feature_canyon_wall_01",
+      "x": 1655,
+      "y": 2949,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1634,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_03",
+      "terrain_type_id": "westfort_01",
+      "x": 2048,
+      "y": 2563,
+      "rotation_deg": 0,
+      "scale": 1.3,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1880,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_04",
+      "terrain_type_id": "westfort_04",
+      "x": 1360,
+      "y": 2430,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1880,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_05",
+      "terrain_type_id": "westfort_07",
+      "x": 2736,
+      "y": 2482,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1880,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_06",
+      "terrain_type_id": "obstacle_rock_outcrop_large_01",
+      "x": 3326,
+      "y": 2246,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2076,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_07",
+      "terrain_type_id": "obstacle_rock_spire_01",
+      "x": 721,
+      "y": 2122,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2101,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_08",
+      "terrain_type_id": "westgallows_01",
+      "x": 2048,
+      "y": 2146,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2224,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_09",
+      "terrain_type_id": "westdeco_01",
+      "x": 2490,
+      "y": 1928,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2248,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_10",
+      "terrain_type_id": "westdeco_01",
+      "x": 1606,
+      "y": 1879,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2297,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_11",
+      "terrain_type_id": "westcaravan_01",
+      "x": 2441,
+      "y": 1801,
+      "rotation_deg": 0,
+      "scale": 0.9,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2469,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_12",
+      "terrain_type_id": "westskulls_03",
+      "x": 1851,
+      "y": 1677,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2518,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "fort-plunder_13",
+      "terrain_type_id": "westcacti_01",
+      "x": 2048,
+      "y": 1469,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2764,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}

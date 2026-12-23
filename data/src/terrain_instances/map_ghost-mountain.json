@@ -1,0 +1,276 @@
+{
+  "map_id": "ghost-mountain",
+  "map_title": "Ghost Mountain",
+  "location_id": "ghost-mountain",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "ghost-mountain_01",
+      "terrain_type_id": "obstacle_mesa_cliff_large",
+      "x": 2048,
+      "y": 2977,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1634,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_02",
+      "terrain_type_id": "wildmountain_22",
+      "x": 2687,
+      "y": 2656,
+      "rotation_deg": 0,
+      "scale": 0.9,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1658,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_03",
+      "terrain_type_id": "wildmountain_28",
+      "x": 1262,
+      "y": 2628,
+      "rotation_deg": 0,
+      "scale": 0.9,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1732,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_04",
+      "terrain_type_id": "hazard_obelisk_5",
+      "x": 2687,
+      "y": 2174,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2052,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_05",
+      "terrain_type_id": "obstacle_rock_spire_02",
+      "x": 3129,
+      "y": 2244,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2076,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_06",
+      "terrain_type_id": "obstacle_rock_spire_01",
+      "x": 967,
+      "y": 2160,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2076,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_07",
+      "terrain_type_id": "wildmountain_14",
+      "x": 2146,
+      "y": 2202,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2125,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_08",
+      "terrain_type_id": "scatter_horned_skull_large",
+      "x": 1458,
+      "y": 2096,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2125,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_09",
+      "terrain_type_id": "hazard_pit_1",
+      "x": 2834,
+      "y": 1762,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2371,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_10",
+      "terrain_type_id": "westskulls_03",
+      "x": 1507,
+      "y": 1751,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2445,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_11",
+      "terrain_type_id": "feature_rock_arch_or_ridge_large",
+      "x": 2245,
+      "y": 1918,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2469,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "ghost-mountain_12",
+      "terrain_type_id": "westcacti_02",
+      "x": 2048,
+      "y": 1469,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2764,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}

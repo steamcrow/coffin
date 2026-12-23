@@ -1,0 +1,298 @@
+{
+  "map_id": "camp-coffin",
+  "map_title": "Camp Coffin",
+  "location_id": "camp-coffin",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "camp-coffin_01",
+      "terrain_type_id": "camp_lodge_tent",
+      "x": 2048,
+      "y": 2849,
+      "rotation_deg": 0,
+      "scale": 1.2,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1585,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_02",
+      "terrain_type_id": "camp_yurt_reinforced",
+      "x": 2490,
+      "y": 2615,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1708,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_03",
+      "terrain_type_id": "camp_canvas_tent_large",
+      "x": 1507,
+      "y": 2632,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1708,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_04",
+      "terrain_type_id": "camp_tipi_plain",
+      "x": 2687,
+      "y": 2297,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2002,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_05",
+      "terrain_type_id": "feature_windmill_small",
+      "x": 3178,
+      "y": 2289,
+      "rotation_deg": 0,
+      "scale": 1.4,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2002,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_06",
+      "terrain_type_id": "westcaravan_03",
+      "x": 819,
+      "y": 2254,
+      "rotation_deg": 0,
+      "scale": 0.9,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2002,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_07",
+      "terrain_type_id": "camp_tipi_striped",
+      "x": 1950,
+      "y": 2309,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_08",
+      "terrain_type_id": "camp_canvas_tent_small",
+      "x": 1262,
+      "y": 2206,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2125,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_09",
+      "terrain_type_id": "feature_totem_winged_01",
+      "x": 2048,
+      "y": 2113,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2224,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_10",
+      "terrain_type_id": "westdeco_03",
+      "x": 1655,
+      "y": 1938,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2273,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_11",
+      "terrain_type_id": "wildmountain_17",
+      "x": 2687,
+      "y": 1954,
+      "rotation_deg": 0,
+      "scale": 0.8,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2346,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_12",
+      "terrain_type_id": "camp_canvas_tent_small",
+      "x": 2146,
+      "y": 1911,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2420,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "camp-coffin_13",
+      "terrain_type_id": "westcacti_01",
+      "x": 2048,
+      "y": 1518,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2715,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}

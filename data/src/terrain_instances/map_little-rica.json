@@ -1,0 +1,298 @@
+{
+  "map_id": "little-rica",
+  "map_title": "Little Rica",
+  "location_id": "little-rica",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "little-rica_01",
+      "terrain_type_id": "westmine_01",
+      "x": 1999,
+      "y": 2942,
+      "rotation_deg": 0,
+      "scale": 1.2,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1462,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_02",
+      "terrain_type_id": "westmine_05",
+      "x": 2736,
+      "y": 2587,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1732,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_03",
+      "terrain_type_id": "westmine_03",
+      "x": 1262,
+      "y": 2538,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1781,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_04",
+      "terrain_type_id": "westdeco_02",
+      "x": 1999,
+      "y": 2379,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1806,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_05",
+      "terrain_type_id": "obstacle_rock_outcrop_medium_01",
+      "x": 3277,
+      "y": 2394,
+      "rotation_deg": 0,
+      "scale": 1.1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2002,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_06",
+      "terrain_type_id": "hazard_pit_2",
+      "x": 2048,
+      "y": 2129,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2027,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_07",
+      "terrain_type_id": "hazard_pit_1",
+      "x": 2687,
+      "y": 2081,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2052,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_08",
+      "terrain_type_id": "westtower_02",
+      "x": 721,
+      "y": 2511,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2052,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_09",
+      "terrain_type_id": "westcaravan_02",
+      "x": 1163,
+      "y": 2113,
+      "rotation_deg": 0,
+      "scale": 0.9,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2174,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_10",
+      "terrain_type_id": "westdeco_01",
+      "x": 2195,
+      "y": 1830,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2346,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_11",
+      "terrain_type_id": "camp_canvas_tent_small",
+      "x": 2736,
+      "y": 1961,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2371,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_12",
+      "terrain_type_id": "camp_canvas_tent_small",
+      "x": 1606,
+      "y": 1887,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2445,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "little-rica_13",
+      "terrain_type_id": "camp_canvas_tent_large",
+      "x": 2195,
+      "y": 1845,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2494,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}
