@@ -265,7 +265,7 @@ console.log("🎮 Game Simulator loaded");
           .map(f => {
             // Derive a readable name from filename: map_quinine-jimmy.json -> Quinine Jimmy
             const base = f.name.replace(/\.json$/i, '').replace(/^map[_-]/i, '');
-            const name = base.replace(/[-_]/g, ' ').replace(/\w/g, c => c.toUpperCase());
+            const name = base.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
             return { id: base, name };
           })
           .sort((a, b) => a.name.localeCompare(b.name));
@@ -1599,6 +1599,7 @@ console.log("🎮 Game Simulator loaded");
         const us = getUnitState(cur.factionId, cur.unitId);
         if (us && !us.out) {
           if (us.venom) {
+            sim.actor = null;
             simLog(unitName(cur.factionId, cur.unitId) + ' suffers venom.', 'combat');
             setUnitState(cur.factionId, cur.unitId, { venom: false });
             damageUnit(unitKey(cur.factionId, cur.unitId), 1);
@@ -1856,6 +1857,7 @@ console.log("🎮 Game Simulator loaded");
       setUnitState(f.fid, f.uid, { quality: newQ, hurt: true });
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
+      scoreKill(f.fid);
       if (f.pos) {
         const p = P(f.pos);
         f.pos.x = p.x; f.pos.y = p.y; f.pos.targetX = undefined; f.pos.targetY = undefined;
@@ -1889,6 +1891,7 @@ console.log("🎮 Game Simulator loaded");
         testMorale(d.fid, d.uid);
       }
 
+      sim.actor = a.fid;   // who gets the credit if this kills
       const r = rollAttack(a, d, o);
       a.pos.status = 'fighting';
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
@@ -1963,6 +1966,7 @@ console.log("🎮 Game Simulator loaded");
       }
       if (f.skills.has('unleashed_power') && dist <= Math.max(reach, 8) && once('wild')) {
         const m = rollWildMagic();
+        sim.actor = f.fid;
         simLog(f.unit.name + ' unleashes wild magic! (rolled ' + m.roll + ')', 'event');
         if (m.selfDamage) {
           const bystanders = unitsNear(f, 3, true);
@@ -2040,6 +2044,7 @@ console.log("🎮 Game Simulator loaded");
       const f   = fighter(key);
       if (!f || !f.pos || f.st.out) return;
 
+      sim.actor = fid;
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
       const speed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0);
@@ -2132,8 +2137,9 @@ console.log("🎮 Game Simulator loaded");
     const LAST_ROUND = 4;
     const CONTROL_INCHES = 3;
 
-    // Monsters run by the game can block an Objective, but they cannot win.
-    const canWin = fa => !(fa.isMonster && fa.isNPC);
+    // Every faction in the scenario can win, Monsters included. Wandering encounter
+    // monsters with no Monsters faction in the scenario cannot.
+    const canWin = fa => fa.id !== 'encounters';
 
     // Snap to a free square, spiralling out if terrain is in the way.
     function freeSpot(cx, cy) {
@@ -2149,14 +2155,115 @@ console.log("🎮 Game Simulator loaded");
       return { x: cx, y: cy };
     }
 
-    function placeObjectives(names) {
+    // Board tokens. A scenario objective can be several tokens (a "group").
+    function placeObjectives(list) {
       const mid = MAP_SIZE / 2;
-      return [-12, 0, 12].map((inches, i) => {
-        const spot = freeSpot(mid + inches * GRID_PX, mid);
+      const spots = [[-12, 0], [0, 0], [12, 0], [-6, -6], [6, 6]];
+      return list.slice(0, spots.length).map((item, i) => {
+        const spot = freeSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
         // objectives are stored with y flipped, like the rest of the map data
-        return { id: 'obj_' + i, x: spot.x, y: MAP_SIZE - spot.y, type: 'capture',
-                 label: (names[i] || 'Objective ' + (i + 1)).slice(0, 24), controlled_by: null };
+        return { id: 'obj_' + i, group: item.group, x: spot.x, y: MAP_SIZE - spot.y, type: 'capture',
+                 label: item.name.slice(0, 24), controlled_by: null };
       });
+    }
+
+    // The scenario lists its objectives, and how many tokens each one has.
+    function tokensFor(scn) {
+      const list = [];
+      (scn.objectives || []).forEach((o, group) => {
+        const marker = (scn.objective_markers || []).find(m => m.type === o.type);
+        const count = Math.min(3, parseInt(marker?.count) || 1);
+        for (let i = 0; i < count; i++) list.push({ group, name: (o.name || 'Objective') + (count > 1 ? ' ' + (i + 1) : '') });
+      });
+      return list.length ? list : [1, 2, 3].map((n, group) => ({ group, name: 'Objective ' + n }));
+    }
+
+    // ── VICTORY POINTS (the scenario's own faction goals) ───────────────────
+    // Goals are written as sentences, so only the kinds below can be counted:
+    //   round  "+N VP per round controlled"      scored at the end of every round
+    //   end    "+N VP base" / "at game end"      scored once, if you control it at the end
+    //   kill   "+N VP per monster eliminated"    scored for each monster you remove
+    // plus three finales: monsters alive, hold everything, hold the centre 3 rounds.
+    // Anything about extracting, escorting, converting etc. is listed as not counted.
+    function readGoal(text) {
+      const t = String(text || '');
+      let m;
+      if ((m = t.match(/(\d+) VP per monster eliminated/i))) return { kind: 'kill', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP if (\d+)\+ monster units alive/i))) return { kind: 'alive', vp: +m[1], need: +m[2] };
+      if ((m = t.match(/(\d+) VP if you hold all objectives/i))) return { kind: 'all', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP if .*holds center objective for (\d+)/i))) return { kind: 'centre', vp: +m[1], need: +m[2] };
+      m = t.match(/(\d+) VP/i);
+      if (!m) return null;
+      if (/per round (you )?(control|controlled|territory held)/i.test(t)) return { kind: 'round', vp: +m[1] };
+      if (/\bper\b|escort|extract|exit|convert|befriend|avoid|redirect|destroy|captur|terrain|if /i.test(t)) return null;
+      return { kind: 'end', vp: +m[1] };
+    }
+
+    function goalsFor(fid) {
+      const card = state.scenarioSave?.victory_conditions?.[fid];
+      if (!card) return null;
+      // Match each goal to its objective by name ("Feed — Thyr Cache"); otherwise by position.
+      const names = (state.scenarioSave.objectives || []).map(o => o.name);
+      const list = (card.objectives || []).map((o, i) => {
+        const named = names.findIndex(n => n && String(o.name).includes(n));
+        return { name: o.name, text: o.vp, group: named >= 0 ? named : i };
+      });
+      if (card.finale) list.push({ name: card.finale.name, text: card.finale.vp, group: null });
+      return list;
+    }
+
+    const hasGoals = () => !!state.scenarioSave?.victory_conditions;
+
+    function award(fid, vp, why) {
+      state.vp[fid] = (state.vp[fid] || 0) + vp;
+      simLog(getFactionById(fid).name + ' +' + vp + ' VP: ' + why, 'round');
+    }
+
+    const holds = (fid, group) => (state.objectives || []).some(o => o.group === group && o.controlled_by === fid);
+
+    // Called at the end of every round; `last` is true for the final round.
+    function scoreRound(last) {
+      state.factions.filter(canWin).forEach(fa => {
+        const goals = goalsFor(fa.id);
+        if (!goals) {   // no written goals: 2 VP per Objective held at the end
+          if (last && scoreOf(fa.id)) award(fa.id, 2 * scoreOf(fa.id), 'Objectives held');
+          return;
+        }
+        goals.forEach(g => {
+          const r = readGoal(g.text);
+          if (!r) return;
+          const once = fa.id + ':' + g.name;
+          if (r.kind === 'round' && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
+          if (r.kind === 'end' && last && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
+          if (r.kind === 'all' && !state.scored[once] && scoreOf(fa.id) === state.objectives.length) {
+            state.scored[once] = true;
+            award(fa.id, r.vp, g.name);
+          }
+          if (r.kind === 'centre') {
+            const mid = [...state.objectives].sort((x, y) => Math.abs(x.x - MAP_SIZE / 2) - Math.abs(y.x - MAP_SIZE / 2))[0];
+            state.streak[once] = mid?.controlled_by === fa.id ? (state.streak[once] || 0) + 1 : 0;
+            if (state.streak[once] === r.need) award(fa.id, r.vp, g.name);
+          }
+          if (r.kind === 'alive' && last && getActiveUnits(fa).length >= r.need) award(fa.id, r.vp, g.name);
+        });
+      });
+      refreshScore();
+    }
+
+    // "+N VP per monster eliminated", counted the moment it happens.
+    function scoreKill(victimFid) {
+      const by = sim.actor;
+      if (!by || by === victimFid || !getFactionById(victimFid)?.isMonster) return;
+      (goalsFor(by) || []).forEach(g => {
+        const r = readGoal(g.text);
+        if (r?.kind === 'kill') award(by, r.vp, g.name);
+      });
+      refreshScore();
+    }
+
+    function uncountedGoals() {
+      return state.factions.filter(canWin).flatMap(fa =>
+        (goalsFor(fa.id) || []).filter(g => !readGoal(g.text)).map(g => fa.name + ': ' + g.text));
     }
 
     function inchesToObjective(pos, obj) {
@@ -2185,14 +2292,16 @@ console.log("🎮 Game Simulator loaded");
     }
 
     function scoreOf(fid) { return (state.objectives || []).filter(o => o.controlled_by === fid).length; }
+    const points = fid => hasGoals() ? (state.vp[fid] || 0) : scoreOf(fid);
 
     function scoreText() {
-      return state.factions.filter(canWin).map(fa => fa.name + ' ' + scoreOf(fa.id)).join(' · ');
+      return (hasGoals() ? 'VP: ' : 'Objectives: ') +
+        state.factions.filter(canWin).map(fa => fa.name + ' ' + points(fa.id)).join(' · ');
     }
 
     function refreshScore() {
       const el = document.getElementById('cc-sim-score-badge');
-      if (el) el.textContent = 'Objectives: ' + scoreText();
+      if (el) el.textContent = scoreText();
     }
 
     // Where should this unit walk? Returns canvas {x, y}, or null to hold position.
@@ -2209,44 +2318,54 @@ console.log("🎮 Game Simulator loaded");
       return { x: open.x, y: MAP_SIZE - open.y, objective: open };
     }
 
-    function finishGame(winnerText) {
+    function finishGame(winnerText, winnerId) {
       state.over = true;
       sim.autoRunning = false;
       simLog('🏁 ' + winnerText, 'round');
+      const after = winnerId && state.scenarioSave?.victory_conditions?.[winnerId]?.aftermath;
+      const land = after?.canyon_state ? 'This territory becomes ' + after.canyon_state + '.' : '';
+      if (land) simLog(land, 'round');
       const b = document.getElementById('cc-sim-auto-btn');
       if (b) b.innerHTML = '<i class="fa fa-play"></i> Auto';
-      showResult(winnerText);
+      showResult(winnerText, land);
       return true;
     }
 
-    function showResult(text) {
+    function showResult(text, land) {
       const el = document.createElement('div');
       el.className = 'cc-sim-result';
-      el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.94);' +
-        'border:2px solid #ff7518;border-radius:10px;padding:1.5rem 2rem;z-index:10003;text-align:center;color:#fff;max-width:90vw;';
+      el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.96);' +
+        'border:2px solid #ff7518;border-radius:10px;padding:1.5rem 2rem;z-index:10003;text-align:center;color:#fff;' +
+        'width:min(560px,92vw);max-height:85vh;overflow:auto;';
+      const skipped = uncountedGoals();
       el.innerHTML = '<div style="font-size:1.3rem;font-weight:800;color:#ff7518;">' + text + '</div>' +
-        '<div style="margin:.6rem 0 1rem;">Objectives: ' + scoreText() + '</div>' +
+        (land ? '<div style="margin-top:.4rem;color:#ffd600;">' + land + '</div>' : '') +
+        '<div style="margin:.8rem 0;">' + scoreText() + '</div>' +
+        (skipped.length ? '<details style="text-align:left;font-size:.8rem;color:#aaa;margin-bottom:.8rem;">' +
+          '<summary>' + skipped.length + ' goals the simulator cannot count yet</summary>' +
+          skipped.map(x => '<div>• ' + x + '</div>').join('') + '</details>' : '') +
         '<button class="cc-btn">Close</button>';
       el.querySelector('button').onclick = () => el.remove();
       root.appendChild(el);
     }
 
-    // Is the game over? Either one side is left, or Round 4 has ended.
+    // Is the game over? It ends after Round 4, or if every model is gone.
     function checkGameOver() {
       if (state.over) return true;
       updateControl();
       const sides = state.factions.filter(canWin);
-      const alive = sides.filter(fa => getActiveUnits(fa).length > 0);
-      if (!alive.length) return finishGame('Every faction was wiped out. Nobody wins.');
-      if (sides.length > 1 && alive.length === 1) return finishGame(alive[0].name + ' wins: every rival is gone.');
+      if (!sides.some(fa => getActiveUnits(fa).length)) return finishGame('Every faction was wiped out. Nobody wins.');
       if (!isRoundComplete()) return false;
-      simLog('End of Round ' + state.round + '. Objectives: ' + scoreText(), 'round');
-      if (state.round < LAST_ROUND) return false;
-      const best = Math.max(...alive.map(fa => scoreOf(fa.id)));
-      const top = alive.filter(fa => scoreOf(fa.id) === best);
-      return finishGame(top.length === 1
-        ? top[0].name + ' wins with ' + best + (best === 1 ? ' Objective.' : ' Objectives.')
-        : 'Draw: ' + top.map(fa => fa.name).join(' and ') + ' hold ' + best + ' each.');
+      const last = state.round >= LAST_ROUND;
+      if (hasGoals()) scoreRound(last);
+      simLog('End of Round ' + state.round + '. ' + scoreText(), 'round');
+      if (!last) return false;
+      const best = Math.max(...sides.map(fa => points(fa.id)));
+      const top = sides.filter(fa => points(fa.id) === best);
+      const unit = hasGoals() ? ' VP' : (best === 1 ? ' Objective' : ' Objectives');
+      return top.length === 1
+        ? finishGame(top[0].name + ' wins with ' + best + unit + '.', top[0].id)
+        : finishGame('Draw: ' + top.map(fa => fa.name).join(' and ') + ' with ' + best + unit + ' each.');
     }
 
     function showRollDialog(attacker, defender, dice, successes, defense, damage, critFail, luckyBreak) {
@@ -3300,6 +3419,9 @@ console.log("🎮 Game Simulator loaded");
         state.round          = 1;
         root.querySelectorAll('.cc-sim-result').forEach(e => e.remove());
         state.over           = false;
+        state.vp             = {};
+        state.scored         = {};
+        state.streak         = {};
         state.lastEncounterRound = 0;
         state.unitState      = {};
         sim.unitPositions    = {};
@@ -3422,7 +3544,7 @@ console.log("🎮 Game Simulator loaded");
         // 6. Deploy and build queue
         // Saved scenarios have no Objective positions, so place the standard 3
         if (!state.objectives.length) {
-          state.objectives = placeObjectives((_scn.objective_markers || _scn.objectives || []).map(o => o && o.name).filter(Boolean));
+          state.objectives = placeObjectives(tokensFor(_scn));
         }
         simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }

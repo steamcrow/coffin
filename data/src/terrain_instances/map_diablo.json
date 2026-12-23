@@ -1,0 +1,232 @@
+{
+  "map_id": "diablo",
+  "map_title": "Diablo",
+  "location_id": "diablo",
+  "map_image": "https://cdn.jsdelivr.net/gh/steamcrow/coffin@main/assets/textures/isometric_tile_48x48.svg",
+  "map_size_px": {
+    "w": 4096,
+    "h": 4096
+  },
+  "instances": [
+    {
+      "instance_id": "diablo_02",
+      "terrain_type_id": "feature_steam_engine_freight",
+      "x": 1661,
+      "y": 2641,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1455,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_07",
+      "terrain_type_id": "feature_water_tower_wooden",
+      "x": 2395,
+      "y": 2496,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1600,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_10",
+      "terrain_type_id": "feature_power_pole",
+      "x": 2729,
+      "y": 2481,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 1615,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_04",
+      "terrain_type_id": "westbuild_14",
+      "x": 2979,
+      "y": 2082,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": true,
+      "mirror_y": false,
+      "z_index": 2014,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_09",
+      "terrain_type_id": "westdeco_01",
+      "x": 1801,
+      "y": 2080,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2016,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_03",
+      "terrain_type_id": "westbuild_05",
+      "x": 777,
+      "y": 2039,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2057,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_06",
+      "terrain_type_id": "building_town_small_shop_01",
+      "x": 3553,
+      "y": 2027,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2069,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_08",
+      "terrain_type_id": "westgallows_01",
+      "x": 2323,
+      "y": 2023,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2073,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_01",
+      "terrain_type_id": "building_rail_station_large",
+      "x": 1561,
+      "y": 1666,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2430,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    },
+    {
+      "instance_id": "diablo_05",
+      "terrain_type_id": "feature_boxcar",
+      "x": 2461,
+      "y": 1457,
+      "rotation_deg": 0,
+      "scale": 1,
+      "mirror_x": false,
+      "mirror_y": false,
+      "z_index": 2639,
+      "opacity": 1,
+      "locked": false,
+      "hidden_in_editor": false,
+      "state": {
+        "destroyed": false,
+        "disabled": false,
+        "variant_override": null
+      },
+      "slot_bindings": [],
+      "tags": [],
+      "notes": ""
+    }
+  ]
+}
