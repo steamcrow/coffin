@@ -1241,6 +1241,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.textBaseline = 'middle';
       ctx.globalAlpha  = 0.75;
       sim.deathMarkers.forEach(m => {
+        if (m.pos && getSheet(m.unit) && performance.now() - m.pos.fellAt < FALL_TIME) return;
         // Draw skull unicode as fallback (FA may not be on canvas)
         ctx.fillStyle = 'rgba(239,83,80,0.9)';
         ctx.font = Math.round(SPRITE_DRAW_SIZE * 0.8) + 'px serif';
@@ -1369,10 +1370,68 @@ console.log("🎮 Game Simulator loaded");
       return frames[frameIdx % frames.length];
     }
 
+    // ── UNIT SPRITE SHEETS (assets/sprites/<unit_name>.png) ─────────────────
+    // 64 x 224 px: 16 px boxes, 4 frames per row. Rows: stand 0-3, walk 4-7,
+    // attack 8-11 (each right, left, front, back), fall down 12-13.
+    const SHEET_BASE = RAW_BASE + 'assets/sprites/';
+    const SHEET_ROW  = { idle: 0, walk: 4, attack: 8 };
+    const SHEET_DIR  = { right: 0, left: 1, front: 2, back: 3 };
+    const SHEET_MS   = { idle: 220, walk: 120, attack: 110, fall: 180 };
+    const FALL_TIME  = 1300;   // how long a falling model stays on screen (ms)
+    const sheets = {};
+
+    // The unit's own sheet, or null (not there, or still loading).
+    function getSheet(unit) {
+      const name = skillKey(unit?.name || '');
+      if (!name) return null;
+      if (!sheets[name]) {
+        const img = new Image();
+        sheets[name] = { img, ready: false };
+        img.onload = () => { sheets[name].ready = img.naturalWidth === 64 && img.naturalHeight === 224; };
+        img.onerror = () => { sheets[name].missing = true; };
+        img.src = SHEET_BASE + name + '.png';
+      }
+      return sheets[name].ready ? sheets[name].img : null;
+    }
+
+    const facing = (dx, dy) => Math.abs(dx) >= Math.abs(dy)
+      ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'back' : 'front');
+
+    // What this model is doing right now.
+    function actionOf(pos, now) {
+      if (pos.targetX !== undefined) {
+        const dx = pos.targetX - pos.x, dy = pos.targetY - pos.y;
+        if (Math.hypot(dx, dy) > 4) pos.face = facing(dx, dy);
+        return 'walk';
+      }
+      return now < (pos.attackUntil || 0) ? 'attack' : 'idle';
+    }
+
+    function drawSheetFrame(ctx, sheet, action, dir, now, x, y, size) {
+      let row, col;
+      if (action === 'fall') {
+        row = 12 + (dir === 'left' ? 1 : 0);
+        col = Math.max(0, Math.min(3, Math.floor(now / SHEET_MS.fall)));   // now = time since it fell
+      } else {
+        row = SHEET_ROW[action] + SHEET_DIR[dir || 'front'];
+        col = Math.floor(now / SHEET_MS[action]) % 4;
+      }
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;                        // keep pixel art crisp
+      ctx.drawImage(sheet, col * 16, row * 16, 16, 16, x - size / 2, y - size / 2, size, size);
+      ctx.restore();
+    }
+
     function drawUnits(ctx, timestamp) {
       const curItem = currentQueueItem();
 
       Object.entries(sim.unitPositions).forEach(([key, pos]) => {
+        if (pos && pos.fellAt !== undefined && timestamp - pos.fellAt < FALL_TIME) {
+          const [ffid, fuid] = key.split('::');
+          const sheet = getSheet(getUnitById(getFactionById(ffid), fuid));
+          if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, SPRITE_DRAW_SIZE);
+          return;
+        }
         if (!pos || pos.status === 'routed') return;
 
         const [fid, uid] = key.split('::');
@@ -1437,7 +1496,19 @@ console.log("🎮 Game Simulator loaded");
 
         // Draw sprite OR colored circle fallback
         const frame = animName ? getSpriteFrame(animName, pos.frameIdx) : null;
-        if (frame && sim.spriteSheet) {
+        const sheet = getSheet(unit);
+        if (sheet) {
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
+          ctx.fillStyle = color + '33';
+          ctx.fill();
+          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, SPRITE_DRAW_SIZE);
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth   = 2;
+          ctx.stroke();
+        } else if (frame && sim.spriteSheet) {
           ctx.save();
           // Clip to circle centered on pos
           ctx.beginPath();
@@ -1872,7 +1943,8 @@ console.log("🎮 Game Simulator loaded");
         const p = P(f.pos);
         f.pos.x = p.x; f.pos.y = p.y; f.pos.targetX = undefined; f.pos.targetY = undefined;
         f.pos.status = 'routed';
-        sim.deathMarkers.push({ x: p.x, y: p.y, name: f.unit.name });
+        f.pos.fellAt = performance.now();
+        sim.deathMarkers.push({ x: p.x, y: p.y, name: f.unit.name, pos: f.pos, unit: f.unit });
       }
       simLog('☠ ' + f.unit.name + ' is KILLED!', 'combat');
       showDeathCallout(f.unit.name, getFactionById(f.fid));
@@ -1904,6 +1976,10 @@ console.log("🎮 Game Simulator loaded");
       sim.actor = a.fid;   // who gets the credit if this kills
       const r = rollAttack(a, d, o);
       a.pos.status = 'fighting';
+      const from = P(a.pos), to = P(d.pos);
+      a.pos.face = facing(to.x - from.x, to.y - from.y);
+      d.pos.face = facing(from.x - to.x, from.y - to.y);
+      a.pos.attackUntil = performance.now() + 1100;
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
 
@@ -2396,6 +2472,9 @@ console.log("🎮 Game Simulator loaded");
       if (!m || m.st.friend || !getFactionById(m.fid)?.isMonster || !getFactionById(m.fid).isNPC) return false;
       const tags = new Set([].concat(m.unit.unit_tags || []).map(skillKey));
       if (tags.has('vendor')) return false;
+      const flags = [].concat(m.unit.flags || []);
+      if (flags.includes('CannotBeBefriended')) return false;
+      if (flags.includes('SkullRangerBefriendOnly') && !/skull ranger/i.test(f.unit.name)) return false;
       const bloodless = tags.has('bloodless') || tags.has('undead') || m.skills.has('bloodless');
       const automat = tags.has('mechanical') || tags.has('construct');
       const kaiju = tags.has('titan') || skillKey(m.unit.type) === 'titan';
@@ -2852,6 +2931,9 @@ console.log("🎮 Game Simulator loaded");
       const dAnim = dSet && sim.spriteData[dSet.attack] ? sim.spriteData[dSet.attack] : null;
       const aIdle = aSet && sim.spriteData[aSet.idle]   ? sim.spriteData[aSet.idle]   : null;
       const dIdle = dSet && sim.spriteData[dSet.idle]   ? sim.spriteData[dSet.idle]   : null;
+      const aSheet = getSheet(getUnitById(aFaction, aUid));
+      const dSheet = getSheet(getUnitById(dFaction, dUid));
+
       // Use attack anim if available, else fall back to idle
       const aDraw = aAnim || aIdle;
       const dDraw = dAnim || dIdle;
@@ -2913,8 +2995,15 @@ console.log("🎮 Game Simulator loaded");
         ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
 
         const r = Math.min(W / 4 - 8, H / 2 - 8);
-        drawFighter(ctx, aDraw, aFrame, W / 4,     H / 2, r, aColor, false);
-        drawFighter(ctx, dDraw, dFrame, W * 3 / 4, H / 2, r, dColor, true);
+        // Unit sheets face each other: attacker swings right, defender stands left
+        const ring = (cx, color) => {
+          ctx.beginPath(); ctx.arc(cx, H / 2, r + 2, 0, Math.PI * 2);
+          ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+        };
+        if (aSheet) { drawSheetFrame(ctx, aSheet, 'attack', 'right', ts, W / 4, H / 2, r * 2); ring(W / 4, aColor); }
+        else drawFighter(ctx, aDraw, aFrame, W / 4,     H / 2, r, aColor, false);
+        if (dSheet) { drawSheetFrame(ctx, dSheet, 'idle', 'left', ts, W * 3 / 4, H / 2, r * 2); ring(W * 3 / 4, dColor); }
+        else drawFighter(ctx, dDraw, dFrame, W * 3 / 4, H / 2, r, dColor, true);
 
         // VS
         ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
@@ -2932,8 +3021,32 @@ console.log("🎮 Game Simulator loaded");
     function startUnitPreview(fid, uid, status) {
       // Animate the small sprite canvas in the active unit panel
       const previewCanvas = document.getElementById('cc-sim-unit-preview');
-      if (!previewCanvas || !sim.spriteSheet || !sim.spriteData) return;
+      if (!previewCanvas) return;
       if (_previewAnimId) cancelAnimationFrame(_previewAnimId);
+
+      const unit = getUnitById(getFactionById(fid), uid);
+      getSheet(unit);   // start loading
+      if (skillKey(unit?.name || '') && sheets[skillKey(unit.name)]) {
+        const draw = ts => {
+          const el = document.getElementById('cc-sim-unit-preview');
+          if (el !== previewCanvas) return;
+          const sheet = getSheet(unit);
+          if (sheet) {
+            const c = el.getContext('2d');
+            c.clearRect(0, 0, el.width, el.height);
+            drawSheetFrame(c, sheet, status === 'fighting' ? 'attack' : 'idle', 'front', ts, el.width / 2, el.height / 2, el.width);
+          } else if (!sheets[skillKey(unit.name)].missing) {
+            _previewAnimId = requestAnimationFrame(draw);
+            return;
+          } else {
+            startUnitPreview(fid, uid, status);   // no sheet: use the old sprite
+            return;
+          }
+          _previewAnimId = requestAnimationFrame(draw);
+        };
+        if (!sheets[skillKey(unit.name)].missing) { _previewAnimId = requestAnimationFrame(draw); return; }
+      }
+      if (!sim.spriteSheet || !sim.spriteData) return;
 
       const ctx    = previewCanvas.getContext('2d');
       const W      = previewCanvas.width;

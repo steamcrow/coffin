@@ -1378,6 +1378,76 @@
           "desc_long": "A heavy-duty respirator built from salvaged canyon parts and rubber tubing. The wearer is completely immune to Coffin Cough — the toxic spore clouds that drift through the canyon lowlands — and cannot be Blinded by smoke, dust, or chemical effects. Standard kit for Rangers operating near the Brine Flats or the lower Coffin vents."
         }
       ]
+    },
+    {
+      "name": "Skull Ranger",
+      "faction": "Monster Rangers",
+      "type": "Tank",
+      "cost": 170,
+      "quality": 4,
+      "defense": 3,
+      "move": 6,
+      "range": 0,
+      "weapon": "Thrice-Blessed Shovel",
+      "weapon_properties": [],
+      "composition": {
+        "per_points": 400
+      },
+      "abilities": [
+        "befriend_bloodless",
+        "haunt_candy",
+        "tough",
+        "fearless",
+        "brutal_blow",
+        "gas_mask"
+      ],
+      "lore": "Ancient sect (500+ years). Care for Bloodless: Haunts, Vampires, Embalma, Rotters. Founded by Joh Woefix. Cemetery caretakers. Only wear black, smell like earth, see beauty in death.",
+      "tactics": "Durable undead specialist. Befriend Bloodless monsters and use Haunt Candy to help: a bonus die, a heal, or a second try. Fearless keeps it steady, Tough keeps it standing, and the Thrice-Blessed Shovel hits hard.",
+      "unit_tags": [
+        "tank",
+        "durable",
+        "undead_specialist",
+        "hazard_immune"
+      ],
+      "terrain_preferences": [
+        "ruins",
+        "mines",
+        "tombs"
+      ],
+      "objective_keywords": [
+        "befriend",
+        "control",
+        "durability"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted",
+          "Poisoned"
+        ],
+        "bad_in": []
+      },
+      "optional_upgrades": [
+        {
+          "name": "Witch-Stitched",
+          "cost": 15,
+          "type": "Upgrade",
+          "desc_short": "+1 Defense. Does not inhibit movement.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "grants_abilities": [
+            "witch_stitched"
+          ],
+          "desc_long": "Armor reinforced with hex-thread and warded cloth panels sewn by a Conjure Guard. Adds +1 to the unit's Defense roll, representing a light physical barrier hardened by protective stitching. Unlike heavy plate, Witch-Stitched armor does not slow movement — Rangers can still climb, crawl, and sprint freely."
+        },
+        {
+          "name": "Pocket Snacks",
+          "cost": 5,
+          "type": "Gear",
+          "desc_short": "Once per game, gain advantage on a Befriend attempt with flying monsters.",
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+        }
+      ]
     }
   ],
   "_point_formula_version": "3.4",
