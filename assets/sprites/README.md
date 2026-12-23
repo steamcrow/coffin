@@ -20,7 +20,7 @@ A unit uses the sheet named after it (Dust King = dust_king.png). Sonderbar Ghou
 ## Which person each unit uses (Old Town - Citizens pack)
 To swap one, replace the unit's PNG.
 
-- **Monster Rangers:** Core Ranger = Hark, Crow Ranger = Khali, Clocktalker Mechanic = Nyro, Relic Guardian = Reza, Conjure Guard = Seza, Dark Librarian = Hana, Monster Medic = Artun, Psychic Ranger = Julz, Yokai Ranger = Meza, Signal Ranger = Grym, Skull Ranger = Serek
+- **Monster Rangers:** Core Ranger = Hark, Crow Ranger = Khali, Clocktalker Mechanic = Nyro, Relic Guardian = Reza, Conjure Guard = own art, Dark Librarian = Hana, Monster Medic = Artun, Psychic Ranger = Julz, Yokai Ranger = Meza, Signal Ranger = Grym, Skull Ranger = own art
 - **Shine Riders:** Glowhands = Julz, Shard Runners = Meza, Bootboomers = Grym, Scrapjack Looters = Janik, Blast Jack = Serek, Thyr Whisperer = Khali, Canyon Jackals = Hark, Sixgun Bruja = Vash, Shine Boss = Reza
 - **Monsterology:** Squab = Grym, Chemist Lackey = Nyro, Devourer Adept = Khali, Plugugly = Hark, Scientist = Artun, Hexan = Hana, Jäger = Janik, House Elder = Reza, Feast Bishop = Serek
 - **Liberty Corps:** Patriot Asset = Julz, Steam Constable = Grym, Field Technician = Nyro, Liberty Corps Detective = Janik, Warrant Officer = Hana, Marksman Contractor = Hark, Riot Harmonist = Vash, Liberty Corps Judge = Artun, Uncle Liberty = Reza
