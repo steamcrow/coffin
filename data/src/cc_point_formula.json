@@ -1,7 +1,7 @@
 {
-  "_description": "Coffin Canyon point formula \u2014 all values used by cc_point_calculator and the Faction Studio. Edit this file to tune the formula; the apps load it at runtime.",
-  "_version": "3.2",
-  "_last_updated": "2026-03-21",
+  "_description": "Coffin Canyon point formula \u2014 all values the one price list for Coffin Canyon. Edit this file, then run apps/tools/point_calc.py.",
+  "_version": "3.3",
+  "_last_updated": "2026-12-23",
   "base_stats": {
     "quality_multiplier": 18,
     "defense_per_point": 8,
@@ -39,6 +39,7 @@
     "once_per_round": 0.75
   },
   "type_modifiers": {
+    "standard": 0,
     "grunt": -10,
     "rogue": 10,
     "brute": 10,
@@ -54,6 +55,14 @@
     "device": 5,
     "titan": 22
   },
+  "one_level_only": [
+    ["pierce", "brutal pierce", "savage pierce"],
+    ["impact", "brutal impact", "savage impact"],
+    ["blast", "brutal blast", "savage blast", "massive blast"],
+    ["rending", "rending(1)", "rending(2)", "rending(3)"],
+    ["fear", "brutal fear", "savage fear"],
+    ["tough", "tougher"]
+  ],
   "weapon_properties": {
     "pierce": 12,
     "brutal pierce": 22,
@@ -86,11 +95,7 @@
     "melee": 0,
     "ranged": 0,
     "reach": 5,
-    "light": -3,
-    "heavy": 5,
-    "area": 14,
     "gas": 10,
-    "crushing": 8,
     "symbolic": 5,
     "unstable": -6,
     "shatter": 10,
@@ -99,6 +104,36 @@
     "breach": 6
   },
   "abilities": {
+    "_comment_K": "K - Added 2026-12-23 (not yet playtested)",
+    "massive blast": 40,
+    "savage fear": 25,
+    "petrify": 22,
+    "lingering hex": 20,
+    "the queen's mark": 20,
+    "great working": 18,
+    "maddening mimicry": 18,
+    "royal tomb ward": 18,
+    "brutal fear": 18,
+    "doomshine drunk": 18,
+    "sonic nullifier": 18,
+    "down the hatch": 18,
+    "dead generals will": 16,
+    "wild ricochet": 16,
+    "command presence": 12,
+    "brain bloom": 12,
+    "field patch job": 12,
+    "tomb curse": 12,
+    "mounted": 10,
+    "dust command": 10,
+    "acrobatic leap": 8,
+    "monster tracker": 8,
+    "rattling horde": 8,
+    "amphibious": 6,
+    "ruinbound": 6,
+    "iron shoes": 6,
+    "water lurker": 5,
+    "spare parts drop": 5,
+    "dry desperation": 4,
     "_comment_A": "A - Deployment & Timing",
     "ambush": 18,
     "first strike": 12,
@@ -303,6 +338,9 @@
     "gas_mask": 5
   },
   "once_per_game": [
+    "maddening mimicry",
+    "great working",
+    "royal tomb ward",
     "deadeye",
     "grit",
     "heroic grit",
@@ -334,6 +372,9 @@
     "thyr sated"
   ],
   "once_per_round": [
+    "the queen's mark",
+    "dead generals will",
+    "dust command",
     "take cover",
     "panic fire",
     "dodge",
