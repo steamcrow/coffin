@@ -156,7 +156,8 @@ console.log("⏱️ Turn Counter loaded");
       monsterology:    { name: 'Monsterology',     color: '#9c27b0', isMonster: false, file: 'faction-monsterology-v2.json'   },
       monsters:        { name: 'Monsters',         color: '#ff7518', isMonster: true,  file: 'faction-monsters-v2.json'       },
       shine_riders:    { name: 'Shine Riders',     color: '#ffd600', isMonster: false, file: 'faction-shine-riders-v2.json'   },
-      crow_queen:      { name: 'Crow Queen',       color: '#00bcd4', isMonster: false, file: 'faction-crow-queen.json'        }
+      crow_queen:      { name: 'Crow Queen',       color: '#00bcd4', isMonster: false, file: 'faction-crow-queen.json'        },
+      eaters_of_thyr:  { name: 'Eaters of Thyr',   color: '#c2185b', isMonster: false, file: 'faction-eaters-of-thyr-v1.json' }
     };
 
     const LOGO_BASE           = 'https://raw.githubusercontent.com/steamcrow/coffin/main/assets/logos/';
@@ -286,7 +287,8 @@ console.log("⏱️ Turn Counter loaded");
 
     function buildFactionEntry(factionId, factionData, isNPC, isMonster) {
       const meta = FACTION_META[factionId] || {};
-      const allUnits = (factionData?.units || factionData?.roster || []).map((u, i) => ({
+      // Summoned units (the Arisen) never start on the table.
+      const allUnits = (factionData?.units || factionData?.roster || []).filter(u => u.composition?.purchasable !== false).map((u, i) => ({
         id:       u.id       || `unit_${i}`,
         name:     u.name     || `Unit ${i + 1}`,
         lore:     u.lore     || u.Lore    || u.flavor || null,

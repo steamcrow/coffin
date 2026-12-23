@@ -315,7 +315,8 @@ _loadNamesData();
       { id: 'monsterology',    title: 'Monsterology',     file: 'faction-monsterology-v2.json'    },
       { id: 'monsters',        title: 'Monsters',         file: 'faction-monsters-v2.json'        },
       { id: 'shine_riders',    title: 'Shine Riders',     file: 'faction-shine-riders-v2.json'    },
-      { id: 'crow_queen',      title: 'Crow Queen',       file: 'faction-crow-queen.json'         }
+      { id: 'crow_queen',      title: 'Crow Queen',       file: 'faction-crow-queen.json'         },
+      { id: 'eaters_of_thyr',  title: 'Eaters of Thyr',   file: 'faction-eaters-of-thyr-v1.json' }
     ];
 
     const FACTION_TITLES = {
@@ -324,7 +325,8 @@ _loadNamesData();
       monsterology:    'Monsterology',
       monsters:        'Monsters',
       shine_riders:    'Shine Riders',
-      crow_queen:      'Crow Queen'
+      crow_queen:      'Crow Queen',
+      eaters_of_thyr:  'Eaters of Thyr'
     };
 
     // ================================
@@ -336,7 +338,8 @@ _loadNamesData();
       monsterology:    '#9c27b0',
       monsters:        '#ff7518',
       shine_riders:    '#ffd600',
-      crow_queen:      '#00bcd4'
+      crow_queen:      '#00bcd4',
+      eaters_of_thyr:  '#c2185b'
     };
 
 
@@ -505,8 +508,27 @@ _loadNamesData();
       return cost;
     }
 
+    // Summoned units (like the Arisen) can be read but never bought.
+    const isSummoned = unit => unit.composition?.purchasable === false;
+
+    // Weapon choices, Awakening and Communion recipe (Eaters of Thyr).
+    function renderExtraRules(unit) {
+      const block = (label, body) => `<div class="mt-3"><div class="cc-field-label">${label}</div>${body}</div>`;
+      let html = '';
+      if (unit.weapon_profiles) {
+        html += block('Weapon choices (pick one per attack)', unit.weapon_profiles.map(w =>
+          `<div class="mb-1">• <strong>${esc(w.name)}</strong> (${w.range ? w.range + '"' : 'melee'}) — ${esc((w.weapon_properties || []).filter(p => p !== 'melee').join(', ') || 'no extra rules')}</div>`).join(''));
+      }
+      Object.values(unit.special_mechanics || {}).forEach(m => {
+        if (m.recipe) html += block('Grand Communion', `<div>Made from: ${m.recipe.map(r => esc('The ' + r.charAt(0).toUpperCase() + r.slice(1))).join(' + ')}. Cannot be bought.</div>`);
+        else if (m.trigger) html += block(esc(m.name), `<div><strong>When:</strong> ${esc(m.trigger)}</div><div><strong>Gain:</strong> ${esc(m.effect)}</div>`);
+      });
+      return html;
+    }
+
     function getMaxAllowed(unit) {
       const comp = unit.composition || {};
+      if (isSummoned(unit)) return 0;
 
       // Hard cap: unit.unique OR composition.max_count  → use that number, period.
       // This is for heroes, named characters, etc. Budget size is irrelevant.
@@ -959,7 +981,7 @@ _loadNamesData();
         const inRoster   = countInRoster(unit.name);
         const atLimit    = maxAllowed !== Infinity && inRoster >= maxAllowed;
 
-        const limitHint = maxAllowed !== Infinity
+        const limitHint = maxAllowed !== Infinity && !isSummoned(unit)
           ? `<span style="font-size:0.72rem;font-weight:600;margin-left:4px;color:${atLimit ? '#ff4444' : '#888'};">(${inRoster}/${maxAllowed})</span>`
           : '';
 
@@ -970,7 +992,7 @@ _loadNamesData();
                 <div class="cc-list-title">${esc(unit.name)}${limitHint}</div>
                 <div class="cc-list-sub">${esc(unit.type)}</div>
               </div>
-              <div class="fw-bold" style="color: var(--cc-primary)">${unit.cost} ₤</div>
+              <div class="fw-bold" style="color: var(--cc-primary)">${isSummoned(unit) ? 'Summoned' : unit.cost + ' ₤'}</div>
             </div>
           </div>`;
       }).join('');
@@ -1194,6 +1216,7 @@ _loadNamesData();
               }).join('')}
             </div>` : ''}
 
+          ${renderExtraRules(unit)}
           ${renderSupplemental(unit, config)}
           ${renderOptionalUpgrades(unit, config)}
 
@@ -1203,7 +1226,7 @@ _loadNamesData();
               This unit costs <strong>${previewCost} ₤</strong> and you only have <strong>${state.budget - currentTotal} ₤</strong> left.
             </div>` : ''}
 
-          ${wouldExceedLimit ? `
+          ${wouldExceedLimit && !isSummoned(unit) ? `
             <div class="cc-warning-bar">
               ⚠️ Roster limit reached! At <strong>${state.budget} ₤</strong>, this unit type is capped at <strong>${maxAllowed}</strong>
               ${unit.unique || (unit.composition && unit.composition.max_count) ? `${unit.name} is a unique character — only ${maxAllowed} per roster.` : `(1 per ${unit.composition.per_points} ₤). Raise your budget to add more.`}

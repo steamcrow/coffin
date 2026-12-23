@@ -213,6 +213,7 @@ console.log("📘 Rules Explorer app loaded");
       { id: 'monsters',        title: 'Monsters',        emoji: '👾', file: 'faction-monsters-v2.json'       },
       { id: 'shine_riders',    title: 'Shine Riders',    emoji: '✨', file: 'faction-shine-riders-v2.json'   },
       { id: 'crow_queen',      title: 'Crow Queen',      emoji: '🐦', file: 'faction-crow-queen.json'        },
+      { id: 'eaters_of_thyr',  title: 'Eaters of Thyr',  emoji: '👁️', file: 'faction-eaters-of-thyr-v1.json' },
     ];
 
     // ---- CAMPAIGN SYSTEM DATA ----
@@ -310,7 +311,7 @@ console.log("📘 Rules Explorer app loaded");
 
               <div class="d-flex justify-content-between align-items-baseline mb-1">
                 <h4 class="fw-bold mb-0 cc-unit-name">${esc(unit.name)}</h4>
-                <div class="cc-unit-cost-display">${unit.cost}₤</div>
+                <div class="cc-unit-cost-display">${unit.composition?.purchasable === false ? 'Summoned' : unit.cost + '₤'}</div>
               </div>
 
               <div class="cc-unit-type-label">${esc(unit.type || 'Unit')}</div>
@@ -339,6 +340,11 @@ console.log("📘 Rules Explorer app loaded");
                   </div>
                 ` : ''}
               </div>
+
+              ${(unit.weapon_profiles || []).map(w => `<div class="small">• <strong>${esc(w.name)}</strong> (${w.range ? w.range + '"' : 'melee'}) — ${esc((w.weapon_properties || []).join(', '))}</div>`).join('')}
+              ${Object.values(unit.special_mechanics || {}).map(m => m.recipe
+                ? `<div class="mb-2"><strong>Grand Communion:</strong> ${esc(m.recipe.join(' + '))}</div>`
+                : m.trigger ? `<div class="mb-2"><strong>${esc(m.name)}:</strong> ${esc(m.trigger)} <em>${esc(m.effect)}</em></div>` : '').join('')}
 
               ${unit.weapon ? `
                 <div class="mb-2">

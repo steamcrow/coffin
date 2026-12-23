@@ -4,6 +4,14 @@
   "notes": "These abilities are used by the Crow Queen faction. They are marked STUB and need full design. Each entry has placeholder mechanics that fit the unit's lore and role. Replace desc_long content when finalizing.",
 
   "abilities": {
+    "soul_siphon": {
+      "_id": "R-ABIL-J-SOUL-SIPHON",
+      "group": "signature",
+      "category": "Staying alive",
+      "timing": "reaction",
+      "desc_short": "Enemy morale failure restores a nearby ally's Quality.",
+      "desc_long": "Reaction, once per round. When an enemy within 6 inches of this unit fails a Morale test, choose another friendly Lodge member or Arisen within 6 inches of this unit that has lost Quality. Restore 1 lost Quality, up to that model's starting Quality. This is not an attack or bonus action. If there is no eligible recipient, no healing occurs and the rule is not used."
+    },
 
     "walking_writ_of_law": {
       "group": "signature",

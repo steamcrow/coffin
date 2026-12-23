@@ -1,6 +1,6 @@
 # Coffin Canyon point system
 
-Version 3.4, 2026-12-23. This page is written by `apps/tools/point_calc.py`.
+Version 3.5, 2026-12-23. This page is written by `apps/tools/point_calc.py`.
 To change a price, edit `cc_point_formula.json`, then run the calculator again.
 
 ## How to price a unit
@@ -11,7 +11,7 @@ To change a price, edit `cc_point_formula.json`, then run the calculator again.
 4. **Range:** add the price for the weapon's range.
 5. **Unit type:** add or take away the type price.
 6. **Skills:** add the price of each ability and weapon word.
-   These special card rules also cost points: salted_claim, trojan_tower, monster_bait.
+   These special card rules also cost points: salted_claim, trojan_tower, monster_bait, awakening_doctor, awakening_singer, awakening_artist, awakening_architect, awakening_medium, awakening_undertaker.
 7. **Round up** to the next 5 points.
 
 ## Three rules
@@ -72,6 +72,12 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Audio Blast | 12 |  |
 | Audio Suppression | 12 |  |
 | Authority | 14 |  |
+| Awakening Architect | 16 |  |
+| Awakening Artist | 8.8 |  |
+| Awakening Doctor | 10 |  |
+| Awakening Medium | 14 |  |
+| Awakening Singer | 12 |  |
+| Awakening Undertaker | 14 |  |
 | Backlash | -8 |  |
 | Backstab | 8 |  |
 | Barely Controlled | -10 |  |
@@ -156,6 +162,7 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Haunt Candy | 7.7 | once per game |
 | Haunted Engine | 10 |  |
 | Haunted Wake | 10 |  |
+| Heal | 20 |  |
 | Hell Spray | 25 |  |
 | Heroic Grit | 6.6 | once per game |
 | Hex | 16 |  |
@@ -241,6 +248,7 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Sonderbar Injection | 12 |  |
 | Sonic | 12 |  |
 | Sonic Nullifier | 18 |  |
+| Soul Siphon | 15 | once per round |
 | Sovereign Presence | 13.75 | once per game |
 | Spare Parts Drop | 5 |  |
 | Stagger | 10 |  |
@@ -323,6 +331,15 @@ Shopkeepers (type Vendor) are not bought with points.
 | The Court Jester | The Crow Queen | 140 | 140 |
 | The Dark Skald | The Crow Queen | 145 | 145 |
 | Ladies in Waiting | The Crow Queen | 70 | 70 |
+| The Doctor | Eaters of Thyr | 115 | 115 |
+| The Singer | Eaters of Thyr | 110 | 110 |
+| The Artist | Eaters of Thyr | 115 | 115 |
+| The Architect | Eaters of Thyr | 125 | 125 |
+| The Medium | Eaters of Thyr | 110 | 100 |
+| The Undertaker | Eaters of Thyr | 100 | 100 |
+| The Ringer | Eaters of Thyr | 250 | 250 |
+| The Pale One | Eaters of Thyr | 260 | 260 |
+| The Tall King | Eaters of Thyr | 280 | 280 |
 | Patriot Asset | Liberty Corps | 45 | 45 |
 | Steam Constable | Liberty Corps | 120 | 120 |
 | Field Technician | Liberty Corps | 105 | 105 |

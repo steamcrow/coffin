@@ -1,0 +1,1308 @@
+{
+  "type": "faction",
+  "id": "eaters_of_thyr",
+  "faction": "Eaters of Thyr",
+  "version": "1.0",
+  "status": "playtest",
+  "ability_dictionary_refs": [
+    "91_ability_dictionary_B.json",
+    "92_ability_dictionary_C.json",
+    "93_ability_dictionary_D.json",
+    "94_ability_dictionary_E.json",
+    "95_ability_dictionary_F.json",
+    "96_ability_dictionary_G.json",
+    "97_ability_dictionary_H.json",
+    "99_ability_dictionary_J.json"
+  ],
+  "desc_short": "The Canyon shall have new gods.",
+  "desc_long": "Respectable men and women by daylight, the Eaters of Thyr gather behind the closed doors of their Lodge to pursue the Greater Condition. They consume Thyr, gather Monster Mort, and unite their perfected intentions through Communion. Their masks conceal the faces of ordinary citizens and reveal the archetypes of their future selves. Through a successful Grand Communion they manifest the Arisen, deathless divinities known collectively as the Greater Arcana.",
+  "history": "The Eaters arose from a turn-of-the-century tradition of secret lodges, spiritual study, psychical inquiry and occult art. In Coffin Canyon they found the missing substance in their theories: Thyr, condensed Otherness. They believe Life is temporary, Death is dissolution, and Unlife is a higher condition. The Lodge does not summon gods to serve it; its members voluntarily give up their separate identities to manifest new Godlings. This origin is a proposed setting foundation; the exact founders, year, and public Lodge name remain open.",
+  "introduction": {
+    "name": "Eaters of Thyr",
+    "motto": "Many shall become One.",
+    "pantheon": "The Greater Arcana",
+    "manifested_title": "Arisen / Godlings",
+    "doctrine": {
+      "life": "Temporary, imperfect and individual.",
+      "death": "Dissolution of the mortal individual.",
+      "unlife": "A collective and divine condition beyond ordinary Life and Death."
+    },
+    "visual_direction": "Edwardian suits, fezzes, ceremonial collars, gloves and profession-specific masks. The Arisen are monumental, skeletal, celestial or heraldic divinities, with bone, black velvet, tarnished brass and burgundy. Elegant, uncanny and deathless rather than rotting or grotesque."
+  },
+  "faction_identity": {
+    "core_values": [
+      "Unlife",
+      "Communion",
+      "Transcendence",
+      "Collective intent",
+      "Manifestation"
+    ],
+    "what_they_fight_for": [
+      "Thyr Pearls and Monster Mort as ritual substances",
+      "Recovery of sacred objects and occult knowledge",
+      "Successful Grand Communion",
+      "Manifestation and protection of the Greater Arcana",
+      "Establishment of shrines guarded by resident Arisen"
+    ],
+    "what_they_fight_against": [
+      "Disruption of the Lodge and its rites",
+      "Extraction or confiscation of ritual resources",
+      "The destruction or displacement of manifested Godlings"
+    ],
+    "reputation": {
+      "allies_see_them_as": "An unnervingly courteous society with rites that promise transcendence.",
+      "enemies_see_them_as": "A secretive Lodge arranging the arrival of something enormous.",
+      "monsters_see_them_as": "Manlings who covet Mort and Thyr, yet seek to become something Other.",
+      "the_canyon_sees_them_as": "New gods arriving one congregation at a time."
+    }
+  },
+  "faction_mechanics": {
+    "signature_ability": "Grand Communion",
+    "signature_ability_description": "Six kinds of Masked Lodge members perform useful battlefield Workings to Awaken. Three compatible Awakened members can spend Thyr and Monster Mort to manifest one Arisen. Different overlapping recipes produce different Godlings. The Arisen retain the normal two-action economy.",
+    "primary_verb": "MANIFEST",
+    "secondary_verbs": [
+      "GATHER",
+      "AWAKEN",
+      "COMMUNE",
+      "ENSHRINE"
+    ],
+    "playstyle": "Begin as useful independent specialists, perform Workings while pursuing scenario objectives, and decide when to sacrifice those specialists for the concentrated offensive power of an Arisen. Manifest additional Godlings if the roster, resources and scenario permit.",
+    "strengths": [
+      "Adaptive in-battle roster transformation",
+      "Useful specialists before transformation",
+      "Arisen support one another through Defense reduction, morale disruption and exploitation of Shaken or Panicked targets",
+      "High Quality Titans with different offensive roles",
+      "Strong campaign identity through defending established shrines"
+    ],
+    "weaknesses": [
+      "Opponents can deny resources, eliminate specific recipe members, or interrupt positioning before Communion",
+      "Sacrificing three independent units reduces board coverage and potential actions",
+      "Some Workings depend on meaningful battlefield opportunities",
+      "Godlings do not grant additional actions and may be outmaneuvered",
+      "Ritual resources spent on Communion cannot also be extracted as loot"
+    ]
+  },
+  "faction_tags": [
+    "cult",
+    "occult_lodge",
+    "masked",
+    "unlife",
+    "thyr",
+    "mort",
+    "manifestation",
+    "greater_arcana",
+    "godling",
+    "arisen",
+    "ritual",
+    "morale"
+  ],
+  "canyon_state_relationships": {
+    "preferred_states": [
+      {
+        "state": "Haunted",
+        "reason": "Spiritual phenomena and Mort are natural subjects of Lodge inquiry."
+      },
+      {
+        "state": "Strangewild",
+        "reason": "Monster activity and Thyr-bearing locations may provide ritual resources."
+      }
+    ],
+    "neutral_states": [
+      {
+        "state": "Lawless",
+        "reason": "The Lodge can pursue its work without constant official scrutiny."
+      },
+      {
+        "state": "Held",
+        "reason": "Containment may preserve resources while restricting ritual access."
+      }
+    ],
+    "opposed_states": [
+      {
+        "state": "Liberated",
+        "reason": "Official suppression and Thyr scarcity obstruct the Lodge."
+      },
+      {
+        "state": "Extracted",
+        "reason": "Industrial extraction competes for Thyr and Mort."
+      }
+    ],
+    "proposed_state": {
+      "state": "Enshrined",
+      "status": "campaign_concept_only",
+      "reason": "A territory guarded by an Arisen; do not add this to the global State registry until campaign rules are designed."
+    }
+  },
+  "scenario_preferences": {
+    "ideal_scenarios": [
+      "Gather Ritual Components",
+      "Recover Ancient Artifact",
+      "Recover Mort",
+      "Extract Thyr",
+      "Manifest a Godling",
+      "Pilgrimage",
+      "Defend the Shrine"
+    ],
+    "challenging_scenarios": [
+      "No available Mort or Thyr",
+      "Forced dispersal or limited time for Workings",
+      "Long-range gunlines targeting essential recipe members"
+    ],
+    "scenario_setup_note": "If a scenario allows Grand Communion, make sufficient Mort and Thyr accessible for the intended number of manifestations. Mort may be harvested from destroyed Monsters or placed as recoverable scenario caches, avoiding dependency on a Monster opponent. A recovered artifact or designated ritual site may be required by the scenario, not by every Communion."
+  },
+  "faction_features": [
+    {
+      "name": "Lodge Regalia",
+      "cost": 0,
+      "required": true,
+      "effect": "Each Masked Lodge member includes a Ceremonial Gas Mask (standard Gas Mask ability) and a Ceremonial Knife at no additional cost. All six professions may purchase one Armored Waistcoat. The Arisen do not receive Lodge gear or these upgrades. Weapons are alternative attack profiles, not additional attacks or actions. Each profile uses only its own weapon properties and attack-specific abilities.",
+      "keywords": [
+        "mask",
+        "equipment",
+        "lodge"
+      ]
+    },
+    {
+      "name": "Awakening",
+      "cost": 0,
+      "required": true,
+      "effect": "Each Masked Lodge member has one personal Working. When it actually succeeds, mark that model as Awakened; it immediately gains the specific benefit for the rest of the game. A Working can only Awaken a model once per game. Awakening is not a bonus action, does not heal the model unless the triggering action itself does so, and does not grant automatic VP unless the scenario specifies it. No extra Quality roll is required.",
+      "keywords": [
+        "working",
+        "awakening",
+        "mask",
+        "progression"
+      ]
+    },
+    {
+      "name": "Grand Communion",
+      "cost": 0,
+      "required": true,
+      "effect": "Three compatible Awakened Lodge members within 3 inches of each other may expend 1 Mort and 1 Thyr Pearl carried by the participants to manifest the listed Arisen. One participating member spends one action. Remove the three and place the Arisen at the agreed legal ritual position. The Arisen cannot activate until the next round. A scenario may require additional substances, a relic, or a ritual site. Communion itself requires no test.",
+      "keywords": [
+        "communion",
+        "manifestation",
+        "thyr",
+        "mort",
+        "arisen"
+      ]
+    },
+    {
+      "name": "The Greater Arcana",
+      "cost": 0,
+      "required": true,
+      "effect": "The Arisen are Titan units with Bloodless and Fearless. Their printed costs are combat reference values, not additional points paid upon manifestation. They cannot normally be purchased or deployed. Several Arisen may manifest if the Lodge contains the necessary duplicate professions, all members fulfill their Workings, and resources remain.",
+      "keywords": [
+        "titan",
+        "arisen",
+        "godling",
+        "pantheon"
+      ]
+    },
+    {
+      "name": "Enshrine the Arisen",
+      "cost": 0,
+      "required": false,
+      "effect": "After a scenario victory, where campaign and scenario rules permit, surviving Arisen may be assigned to the contested territory as shrine guardians. They remain there and are unavailable to the travelling Lodge. A defending scenario may permit a recorded guardian to deploy. Territory victory and State changes still follow the campaign rules; manifestation does not automatically win the battle or claim a region.",
+      "keywords": [
+        "campaign",
+        "shrine",
+        "territory",
+        "guardian"
+      ]
+    }
+  ],
+  "victory_objectives": [
+    {
+      "type": "Gather the Substance",
+      "vp": "Scenario dependent",
+      "description": "Gather Monster Mort and Thyr Pearls. Record recovered materials when the scenario awards VP and consume required materials at Communion."
+    },
+    {
+      "type": "Recover the Sacred Object",
+      "vp": "Scenario dependent",
+      "description": "Recover a relic, effigy, ceremonial instrument or other designated artifact and deliver it to the ritual site."
+    },
+    {
+      "type": "Manifest a Godling",
+      "vp": "Scenario dependent",
+      "description": "Complete Grand Communion to manifest an Arisen. Multiple manifestations score only as permitted by the scenario."
+    },
+    {
+      "type": "Enshrine the Godling",
+      "vp": "Scenario dependent",
+      "description": "Win the battle and leave one or more surviving Arisen guarding the territory where the campaign permits."
+    }
+  ],
+  "prototype_scenario": {
+    "status": "illustrative_playtest",
+    "name": "The Birth of a God",
+    "objective_values": [
+      {
+        "objective": "Recover at least two Mort tokens",
+        "vp": 2
+      },
+      {
+        "objective": "Recover at least two Thyr Pearls",
+        "vp": 2
+      },
+      {
+        "objective": "Secure and deliver the designated relic",
+        "vp": 3
+      },
+      {
+        "objective": "Manifest at least one Arisen",
+        "vp": 5
+      },
+      {
+        "objective": "Finish with a surviving Arisen occupying the sacred site",
+        "vp": 3
+      }
+    ],
+    "notes": "A scenario may vary VP and required resources to match other factions. Each listed objective scores once. In this example a designated relic must be delivered before Grand Communion. Record recovery objectives before materials are consumed; do not also score generic extraction unless the scenario explicitly allows it."
+  },
+  "composition_requirements": {
+    "lodge_member_types": [
+      "doctor",
+      "singer",
+      "artist",
+      "architect",
+      "medium",
+      "undertaker"
+    ],
+    "duplicates_allowed": true,
+    "arisen_normal_purchase": false,
+    "arisen_count_limit": "Limited by successfully fulfilled recipes and available ingredients; no arbitrary one-per-game cap.",
+    "recommended_test_roster": "One of each of the six Lodge members provides all three possible recipes, but any two recipes share a profession. To test two Godlings in one match, roster a duplicate of the shared profession and the other required member types."
+  },
+  "communion": {
+    "name": "Grand Communion",
+    "status": "provisional_playtest",
+    "requirements": {
+      "member_count": 3,
+      "all_awakened": true,
+      "pairwise_distance_inches": 3,
+      "mort": 1,
+      "thyr_pearls": 1,
+      "resource_holders": "Participating members; carried Mort and Pearls may be pooled. A scenario may allow offerings delivered to its designated ritual site.",
+      "additional_scenario_requirements": "Only where specified by the scenario, such as a sacred object or ritual site."
+    },
+    "recipes": [
+      {
+        "arisen_id": "ringer",
+        "name": "The Ringer",
+        "members": [
+          "singer",
+          "medium",
+          "undertaker"
+        ]
+      },
+      {
+        "arisen_id": "pale_one",
+        "name": "The Pale One",
+        "members": [
+          "doctor",
+          "artist",
+          "medium"
+        ]
+      },
+      {
+        "arisen_id": "tall_king",
+        "name": "The Tall King",
+        "members": [
+          "architect",
+          "doctor",
+          "undertaker"
+        ]
+      }
+    ],
+    "resolution": [
+      "During the activation of one of three living compatible Awakened members, declare the recipe. Check that all three are within 3 inches of each other, measured between their bases, none is Engaged or Panicked or otherwise unable to participate, and the resources and any scenario-specific prerequisites are met.",
+      "Check that the chosen Arisen base can legally be placed at the active member's position (center it there, without overlapping other models or impassable features after removing the three participants). Communion cannot create base contact with an enemy. If no legal placement exists, do not begin or spend resources.",
+      "The active member spends one action. Expend the required Mort and Thyr. Remove all three constituent models and place the Arisen. The participants removed by Communion do not count as destroyed, and grant no death VP or death-triggered morale effects.",
+      "Set the Arisen's current Quality to the lesser of its printed starting Quality and the sum of the constituents' current Quality. Do not generate Quality beyond that sum. Applicable conditions carried by the participants persist on the Arisen until their normal expiry, using existing non-stacking rules; conditions to which the Arisen is immune are removed.",
+      "Drop unspent carried tokens at the ritual position, except for items the scenario specifically permits the Arisen to carry. Neither Communion nor normal placement grants a Charge, Impact, Attack, or extra Move.",
+      "The Arisen first becomes eligible to activate in the following round, regardless of whether any constituent had unused actions. It uses the normal two-action economy and the existing Titan rules. The three constituent models cannot return or act again that scenario."
+    ],
+    "playtest_note": "One Mort plus one Pearl is a starting test value to support an approximately Round 2–3 manifestation in a 4–6-round game. Tune the recipe and setup after playtesting; do not impose an extra die roll after all Workings and requirements have been satisfied."
+  },
+  "weapons_note": "Range 0 denotes melee. The Ringer uses standard 3-inch Blast, not Brutal or Savage Blast; roll separately for each model as defined by the weapon properties. The Pale One's Brain Bloom is an attack action, not a separate free attack. The Medium's Unleashed Power uses the Wild Magic table and Strain as written. Masked Lodge weapon_profiles are alternative attack profiles. Select one profile when making an attack and use its own range, weapon properties, and applicable attack abilities. The legacy weapon, range and weapon_properties fields describe the primary attack only. The Medium’s Unleashed Power remains its existing action. Ceremonial Gas Masks confer standard Gas Mask immunity; Ink Bombs use existing Blinding, including that immunity. The Singer’s Bull Horn changes only The Resonant Voice’s range. Equipment is discarded when the Lodge members are removed for Communion and does not transfer to the Arisen.",
+  "units": [
+    {
+      "id": "doctor",
+      "name": "The Doctor",
+      "faction": "Eaters of Thyr",
+      "type": "Specialist",
+      "cost": 115,
+      "quality": 3,
+      "defense": 2,
+      "move": 6,
+      "range": 12,
+      "weapon": "Lodge Revolver",
+      "weapon_properties": [
+        "ranged"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": true,
+        "allow_duplicates": true
+      },
+      "abilities": [
+        "heal",
+        "gas_mask"
+      ],
+      "lore": "A respectable practitioner whose spotless mask hides a radical belief: life is only the first condition of existence. The Doctor studies the living body so the Lodge may transcend it.",
+      "tactics": "Stay close to wounded Lodge members and restore their Quality. Once Awakened, Heal restores two lost Quality instead of one. You are a valuable support piece as well as a constituent of the Pale One and the Tall King. Use the Lodge Revolver for defense at range and the Ceremonial Knife up close.",
+      "unit_tags": [
+        "lodge_member",
+        "masked",
+        "healer",
+        "support",
+        "medical"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "restore_quality",
+        "protect",
+        "communion"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [
+        {
+          "id": "armored_waistcoat",
+          "name": "Armored Waistcoat",
+          "cost": 10,
+          "type": "equipment",
+          "effect": "+1 Defense. No Move penalty. One per model. Does not grant Armored or any additional ability.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "max_per_model": 1,
+          "desc_short": "A concealed protective waistcoat worn beneath the Lodge suit."
+        }
+      ],
+      "special_mechanics": {
+        "awakening_doctor": {
+          "name": "Working — The Restoration",
+          "trigger": "Successfully restore at least 1 lost Quality to another friendly model with Heal.",
+          "limit": "once_per_game",
+          "effect": "Heal now restores up to 2 lost Quality instead of 1. All other Heal restrictions remain.",
+          "grants_abilities": [],
+          "replaces_abilities": [],
+          "desc_long": "After resolving a Heal action that actually restores Quality to another friendly model, this unit Awakens. Subsequent Heal actions restore up to 2 lost Quality; the triggering action is not retroactively improved."
+        }
+      },
+      "weapon_profiles": [
+        {
+          "id": "lodge_revolver",
+          "name": "Lodge Revolver",
+          "range": 12,
+          "weapon_properties": [
+            "ranged"
+          ],
+          "desc_short": "The Lodge standard-issue sidearm; an ordinary ranged attack with no additional weapon property."
+        },
+        {
+          "id": "ceremonial_knife",
+          "name": "Ceremonial Knife",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A Lodge ritual blade, used as an ordinary melee weapon."
+        }
+      ],
+      "primary_weapon_profile_id": "lodge_revolver",
+      "standard_equipment": [
+        {
+          "id": "ceremonial_gas_mask",
+          "name": "Ceremonial Gas Mask",
+          "cost": 0,
+          "grants_abilities": [
+            "gas_mask"
+          ],
+          "desc_short": "An individually fashioned ceremonial mask with the standard Gas Mask ability. Included at no extra points cost for every Masked Lodge member."
+        }
+      ]
+    },
+    {
+      "id": "singer",
+      "name": "The Singer",
+      "faction": "Eaters of Thyr",
+      "type": "Mystic",
+      "cost": 110,
+      "quality": 3,
+      "defense": 2,
+      "move": 6,
+      "range": 12,
+      "weapon": "The Resonant Voice",
+      "weapon_properties": [
+        "ranged",
+        "sonic"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": true,
+        "allow_duplicates": true
+      },
+      "abilities": [
+        "gas_mask"
+      ],
+      "lore": "The Lodge teaches that certain harmonies reach beyond Erth. The Singer's mask is a ceremonial instrument, carved to give those harmonies form.",
+      "tactics": "Use Sonic attacks to force Morale tests and catch enemies outside good positions. Awaken into Audio Blast and support the Pale One's Soul Siphon or the Tall King's Relentless Sentence. Required for the Ringer. Consider a Bull Horn if you need to project The Resonant Voice farther.",
+      "unit_tags": [
+        "lodge_member",
+        "masked",
+        "sonic",
+        "morale",
+        "controller"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "disruption",
+        "morale",
+        "communion"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [
+        {
+          "id": "bull_horn",
+          "name": "Bull Horn",
+          "cost": 5,
+          "type": "equipment",
+          "effect": "Increase the range of The Resonant Voice from 12 to 18 inches. Does not alter other weapons, Sonic, or the effect radius of Audio Blast.",
+          "stat_modifiers": {
+            "range": 6
+          },
+          "weapon_profile_id": "resonant_voice",
+          "max_per_model": 1,
+          "desc_short": "A hand-held sound amplifier that projects the Singer’s unnatural harmonies."
+        },
+        {
+          "id": "armored_waistcoat",
+          "name": "Armored Waistcoat",
+          "cost": 10,
+          "type": "equipment",
+          "effect": "+1 Defense. No Move penalty. One per model. Does not grant Armored or any additional ability.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "max_per_model": 1,
+          "desc_short": "A concealed protective waistcoat worn beneath the Lodge suit."
+        }
+      ],
+      "special_mechanics": {
+        "awakening_singer": {
+          "name": "Working — The Invocation",
+          "trigger": "Deal at least 1 damage to an enemy with The Resonant Voice.",
+          "limit": "once_per_game",
+          "effect": "Gain Audio Blast.",
+          "grants_abilities": [
+            "audio_blast"
+          ],
+          "replaces_abilities": [],
+          "desc_long": "Deal at least 1 damage to an enemy with The Resonant Voice. On completion, place an Awakening marker and apply the listed Awakened effect for the rest of this game."
+        }
+      },
+      "weapon_profiles": [
+        {
+          "id": "resonant_voice",
+          "name": "The Resonant Voice",
+          "range": 12,
+          "weapon_properties": [
+            "ranged",
+            "sonic"
+          ],
+          "desc_short": "The Singer projects an otherworldly note as a Sonic attack."
+        },
+        {
+          "id": "ceremonial_knife",
+          "name": "Ceremonial Knife",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A Lodge ritual blade, used as an ordinary melee weapon."
+        }
+      ],
+      "primary_weapon_profile_id": "resonant_voice",
+      "standard_equipment": [
+        {
+          "id": "ceremonial_gas_mask",
+          "name": "Ceremonial Gas Mask",
+          "cost": 0,
+          "grants_abilities": [
+            "gas_mask"
+          ],
+          "desc_short": "An individually fashioned ceremonial mask with the standard Gas Mask ability. Included at no extra points cost for every Masked Lodge member."
+        }
+      ]
+    },
+    {
+      "id": "artist",
+      "name": "The Artist",
+      "faction": "Eaters of Thyr",
+      "type": "Mystic",
+      "cost": 115,
+      "quality": 3,
+      "defense": 1,
+      "move": 6,
+      "range": 12,
+      "weapon": "Projected Visions",
+      "weapon_properties": [
+        "ranged"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": true,
+        "allow_duplicates": true
+      },
+      "abilities": [
+        "hex",
+        "gas_mask"
+      ],
+      "lore": "A master of symbols and unsettling visions. The Artist gives invisible intentions shape, designing the countenance of a divinity not yet born.",
+      "tactics": "Use Hex to Rattle enemy models. Awaken into Rolling Fog to obscure approaches and protect ritual positions. The Artist is indispensable to the Pale One. Use Ink Bombs within 8 inches to blind foes; use Projected Visions for the Hex Working. Ink Bombs alone cannot complete that Working.",
+      "unit_tags": [
+        "lodge_member",
+        "masked",
+        "illusion",
+        "mystic",
+        "terrain"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "disruption",
+        "screen",
+        "communion"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [
+        {
+          "id": "armored_waistcoat",
+          "name": "Armored Waistcoat",
+          "cost": 10,
+          "type": "equipment",
+          "effect": "+1 Defense. No Move penalty. One per model. Does not grant Armored or any additional ability.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "max_per_model": 1,
+          "desc_short": "A concealed protective waistcoat worn beneath the Lodge suit."
+        }
+      ],
+      "special_mechanics": {
+        "awakening_artist": {
+          "name": "Working — The Revelation",
+          "trigger": "Successfully apply the Hex ability's Rattled condition to an enemy model that did not already have it.",
+          "limit": "once_per_game",
+          "effect": "Gain Rolling Fog (normal once-per-game limit).",
+          "grants_abilities": [
+            "rolling_fog"
+          ],
+          "replaces_abilities": [],
+          "desc_long": "Successfully apply the Hex ability's Rattled condition to an enemy model that did not already have it. On completion, place an Awakening marker and apply the listed Awakened effect for the rest of this game."
+        }
+      },
+      "weapon_profiles": [
+        {
+          "id": "projected_visions",
+          "name": "Projected Visions",
+          "range": 12,
+          "weapon_properties": [
+            "ranged"
+          ],
+          "desc_short": "The Artist projects a disquieting image; only this profile uses Hex.",
+          "ability_refs": [
+            "hex"
+          ]
+        },
+        {
+          "id": "ink_bombs",
+          "name": "Ink Bombs",
+          "range": 8,
+          "weapon_properties": [
+            "ranged",
+            "blinding"
+          ],
+          "desc_short": "Thrown bottles of black ink. Use the normal ranged attack and damage rules and standard Blinding on a hit.",
+          "attack_notes": "Apply the existing Blinded timing and Gas Mask immunity. Not Blast, Gas, or Hex."
+        },
+        {
+          "id": "ceremonial_knife",
+          "name": "Ceremonial Knife",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A Lodge ritual blade, used as an ordinary melee weapon."
+        }
+      ],
+      "primary_weapon_profile_id": "projected_visions",
+      "standard_equipment": [
+        {
+          "id": "ceremonial_gas_mask",
+          "name": "Ceremonial Gas Mask",
+          "cost": 0,
+          "grants_abilities": [
+            "gas_mask"
+          ],
+          "desc_short": "An individually fashioned ceremonial mask with the standard Gas Mask ability. Included at no extra points cost for every Masked Lodge member."
+        }
+      ]
+    },
+    {
+      "id": "architect",
+      "name": "The Architect",
+      "faction": "Eaters of Thyr",
+      "type": "Specialist",
+      "cost": 125,
+      "quality": 3,
+      "defense": 2,
+      "move": 6,
+      "range": 12,
+      "weapon": "Lodge Revolver",
+      "weapon_properties": [
+        "ranged"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": true,
+        "allow_duplicates": true
+      },
+      "abilities": [
+        "mobile_cover",
+        "gas_mask"
+      ],
+      "lore": "The Architect regards the Canyon as a foundation for the temples yet to come. Lines, angles and positions are spiritual necessities, not mere measurements.",
+      "tactics": "Screen adjacent allies from ranged attacks using Mobile Cover, and perform meaningful objective Interactions. Once Awakened, Shield Aura replaces Mobile Cover, broadening protection without stacking nearly identical buffs. Required for the Tall King. The Lodge Revolver allows ranged support; the concealed Sword Cane delivers Pierce in melee.",
+      "unit_tags": [
+        "lodge_member",
+        "masked",
+        "defense",
+        "objective",
+        "terrain"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "control",
+        "fortify",
+        "communion"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [
+        {
+          "id": "armored_waistcoat",
+          "name": "Armored Waistcoat",
+          "cost": 10,
+          "type": "equipment",
+          "effect": "+1 Defense. No Move penalty. One per model. Does not grant Armored or any additional ability.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "max_per_model": 1,
+          "desc_short": "A concealed protective waistcoat worn beneath the Lodge suit."
+        }
+      ],
+      "special_mechanics": {
+        "awakening_architect": {
+          "name": "Working — The Foundation",
+          "trigger": "Successfully complete an Interact action that claims, secures, fortifies, or advances an actual scenario objective. An ordinary pick-up that does not advance an objective, repeated interaction with an already completed objective, or a meaningless interaction does not qualify.",
+          "limit": "once_per_game",
+          "effect": "Replace Mobile Cover with Shield Aura.",
+          "grants_abilities": [
+            "shield_aura"
+          ],
+          "replaces_abilities": [
+            "mobile_cover"
+          ],
+          "desc_long": "Successfully complete an Interact action that claims, secures, fortifies, or advances an actual scenario objective. An ordinary pick-up that does not advance an objective, repeated interaction with an already completed objective, or a meaningless interaction does not qualify. On completion, place an Awakening marker and apply the listed Awakened effect for the rest of this game."
+        }
+      },
+      "weapon_profiles": [
+        {
+          "id": "lodge_revolver",
+          "name": "Lodge Revolver",
+          "range": 12,
+          "weapon_properties": [
+            "ranged"
+          ],
+          "desc_short": "The Lodge standard-issue sidearm; an ordinary ranged attack with no additional weapon property."
+        },
+        {
+          "id": "sword_cane",
+          "name": "Sword Cane",
+          "range": 0,
+          "weapon_properties": [
+            "melee",
+            "pierce"
+          ],
+          "desc_short": "A concealed ceremonial sword. Pierce applies only to attacks with this blade."
+        },
+        {
+          "id": "ceremonial_knife",
+          "name": "Ceremonial Knife",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A Lodge ritual blade, used as an ordinary melee weapon."
+        }
+      ],
+      "primary_weapon_profile_id": "lodge_revolver",
+      "standard_equipment": [
+        {
+          "id": "ceremonial_gas_mask",
+          "name": "Ceremonial Gas Mask",
+          "cost": 0,
+          "grants_abilities": [
+            "gas_mask"
+          ],
+          "desc_short": "An individually fashioned ceremonial mask with the standard Gas Mask ability. Included at no extra points cost for every Masked Lodge member."
+        }
+      ]
+    },
+    {
+      "id": "medium",
+      "name": "The Medium",
+      "faction": "Eaters of Thyr",
+      "type": "Mystic",
+      "cost": 110,
+      "quality": 3,
+      "defense": 1,
+      "move": 6,
+      "range": 12,
+      "weapon": "Unleashed Voice from Beyond",
+      "weapon_properties": [
+        "ranged"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": true,
+        "allow_duplicates": true
+      },
+      "abilities": [
+        "unleashed_power",
+        "strain",
+        "gas_mask"
+      ],
+      "lore": "The Medium hears the unseen voices. The Lodge believes a properly directed consciousness can give the impossible a place in Erth.",
+      "tactics": "Use Unleashed Power with its existing Wild Magic and Strain rules. Its range is 12 inches. Resolve the table normally; a delayed effect qualifies only when it actually damages an enemy. Awakening provides Third Eye Vision. The Medium participates in both the Ringer and the Pale One. The Spirit Staff and Ceremonial Knife offer ordinary melee alternatives to hazardous Unleashed Power.",
+      "unit_tags": [
+        "lodge_member",
+        "masked",
+        "wild_magic",
+        "mystic",
+        "perception"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "wild_magic",
+        "revelation",
+        "communion"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [
+        {
+          "id": "armored_waistcoat",
+          "name": "Armored Waistcoat",
+          "cost": 10,
+          "type": "equipment",
+          "effect": "+1 Defense. No Move penalty. One per model. Does not grant Armored or any additional ability.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "max_per_model": 1,
+          "desc_short": "A concealed protective waistcoat worn beneath the Lodge suit."
+        }
+      ],
+      "special_mechanics": {
+        "awakening_medium": {
+          "name": "Working — The Channeling",
+          "trigger": "Deal actual damage to an enemy through Unleashed Power.",
+          "limit": "once_per_game",
+          "effect": "Gain Third Eye Vision.",
+          "grants_abilities": [
+            "third_eye_vision"
+          ],
+          "replaces_abilities": [],
+          "desc_long": "Awaken when an Unleashed Power result actually damages an enemy. Delayed damage qualifies when resolved. Using Unleashed Power without dealing damage does not qualify."
+        }
+      },
+      "weapon_profiles": [
+        {
+          "id": "unleashed_voice",
+          "name": "Unleashed Voice from Beyond",
+          "range": 12,
+          "weapon_properties": [
+            "ranged"
+          ],
+          "desc_short": "Uses Unleashed Power and Strain as written; resolve the existing Wild Magic table.",
+          "ability_refs": [
+            "unleashed_power",
+            "strain"
+          ],
+          "attack_notes": "This is the existing Unleashed Power action, not a second attack or a free action."
+        },
+        {
+          "id": "spirit_staff",
+          "name": "Spirit Staff",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A ceremonial staff used as an ordinary melee weapon."
+        },
+        {
+          "id": "ceremonial_knife",
+          "name": "Ceremonial Knife",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A Lodge ritual blade, used as an ordinary melee weapon."
+        }
+      ],
+      "primary_weapon_profile_id": "unleashed_voice",
+      "standard_equipment": [
+        {
+          "id": "ceremonial_gas_mask",
+          "name": "Ceremonial Gas Mask",
+          "cost": 0,
+          "grants_abilities": [
+            "gas_mask"
+          ],
+          "desc_short": "An individually fashioned ceremonial mask with the standard Gas Mask ability. Included at no extra points cost for every Masked Lodge member."
+        }
+      ]
+    },
+    {
+      "id": "undertaker",
+      "name": "The Undertaker",
+      "faction": "Eaters of Thyr",
+      "type": "Specialist",
+      "cost": 100,
+      "quality": 3,
+      "defense": 2,
+      "move": 6,
+      "range": 0,
+      "weapon": "Mortuary Spade",
+      "weapon_properties": [
+        "melee"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": true,
+        "allow_duplicates": true
+      },
+      "abilities": [
+        "load_and_carry",
+        "gas_mask"
+      ],
+      "lore": "Where others see a dead Monster, the Undertaker sees the raw substance of a new divinity. Their masked solemnity is not grief but anticipation.",
+      "tactics": "Recover and transport Mort or Thyr without encumbrance from Load and Carry. Fearless after the first Mort recovery helps the Undertaker remain reliable as pressure rises. Required for the Ringer and the Tall King. The optional Lodge Revolver offers ranged defense while collecting Mort.",
+      "unit_tags": [
+        "lodge_member",
+        "masked",
+        "mort",
+        "logistics",
+        "support"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "recover_mort",
+        "carry",
+        "communion"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [
+        {
+          "id": "lodge_revolver",
+          "name": "Lodge Revolver",
+          "cost": 10,
+          "type": "weapon",
+          "effect": "Adds a 12-inch ranged Lodge Revolver attack profile. Retain the Mortuary Spade and Ceremonial Knife.",
+          "grants_weapon_profiles": [
+            {
+              "id": "lodge_revolver",
+              "name": "Lodge Revolver",
+              "range": 12,
+              "weapon_properties": [
+                "ranged"
+              ],
+              "desc_short": "The Lodge standard-issue sidearm; an ordinary ranged attack with no additional weapon property."
+            }
+          ],
+          "max_per_model": 1,
+          "desc_short": "An optional Lodge sidearm."
+        },
+        {
+          "id": "armored_waistcoat",
+          "name": "Armored Waistcoat",
+          "cost": 10,
+          "type": "equipment",
+          "effect": "+1 Defense. No Move penalty. One per model. Does not grant Armored or any additional ability.",
+          "stat_modifiers": {
+            "defense": 1
+          },
+          "max_per_model": 1,
+          "desc_short": "A concealed protective waistcoat worn beneath the Lodge suit."
+        }
+      ],
+      "special_mechanics": {
+        "awakening_undertaker": {
+          "name": "Working — The Last Rite",
+          "trigger": "Successfully retrieve an unclaimed Mort token from the battlefield by Interact. Being handed an already recovered token does not qualify.",
+          "limit": "once_per_game",
+          "effect": "Gain Fearless.",
+          "grants_abilities": [
+            "fearless"
+          ],
+          "replaces_abilities": [],
+          "desc_long": "Successfully retrieve an unclaimed Mort token from the battlefield by Interact. Being handed an already recovered token does not qualify. On completion, place an Awakening marker and apply the listed Awakened effect for the rest of this game."
+        }
+      },
+      "weapon_profiles": [
+        {
+          "id": "mortuary_spade",
+          "name": "Mortuary Spade",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A grave-digger’s tool used as an ordinary melee weapon."
+        },
+        {
+          "id": "ceremonial_knife",
+          "name": "Ceremonial Knife",
+          "range": 0,
+          "weapon_properties": [
+            "melee"
+          ],
+          "desc_short": "A Lodge ritual blade, used as an ordinary melee weapon."
+        }
+      ],
+      "primary_weapon_profile_id": "mortuary_spade",
+      "standard_equipment": [
+        {
+          "id": "ceremonial_gas_mask",
+          "name": "Ceremonial Gas Mask",
+          "cost": 0,
+          "grants_abilities": [
+            "gas_mask"
+          ],
+          "desc_short": "An individually fashioned ceremonial mask with the standard Gas Mask ability. Included at no extra points cost for every Masked Lodge member."
+        }
+      ]
+    },
+    {
+      "id": "ringer",
+      "name": "The Ringer",
+      "faction": "Eaters of Thyr",
+      "type": "Titan",
+      "cost": 250,
+      "quality": 6,
+      "defense": 3,
+      "move": 8,
+      "range": 18,
+      "weapon": "Death Knell",
+      "weapon_properties": [
+        "ranged",
+        "sonic",
+        "blast",
+        "shatter"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": false,
+        "purchasable": false,
+        "deployment": "communion_or_scenario_shrine_defense",
+        "cost_is_reference": true
+      },
+      "abilities": [
+        "bloodless",
+        "fearless",
+        "audio_blast"
+      ],
+      "lore": "A gigantic veiled divinity of resonance and unmaking. Its hollow, bell-like body tolls with the voices of its former congregation. The sound loosens the world's grip upon those who hear it.",
+      "tactics": "The mobile force multiplier of the Greater Arcana. Aim ordinary 3-inch Blast at enemy concentrations. Sonic may provoke Morale tests after damage, and Shatter temporarily reduces Defense. Audio Blast pressures enemies close to the Ringer. Resolve friendly fire and weapon properties normally; no larger Blast radius.",
+      "unit_tags": [
+        "arisen",
+        "godling",
+        "greater_arcana",
+        "bloodless",
+        "communion_only",
+        "offensive",
+        "sonic",
+        "area_damage",
+        "weaken"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "disruption",
+        "weaken",
+        "manifest",
+        "enshrine"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [],
+      "special_mechanics": {
+        "manifestation": {
+          "name": "Manifestation — The Ringer",
+          "recipe": [
+            "singer",
+            "medium",
+            "undertaker"
+          ],
+          "acquisition": "Grand Communion",
+          "normal_deployment": false,
+          "permitted_shrine_defense": "Only when a campaign record assigns this Godling to the defending territory and the scenario authorizes its presence.",
+          "price_note": "Combat reference cost only. Do not charge this cost again when the model manifests. The three constituents have already been purchased."
+        }
+      }
+    },
+    {
+      "id": "pale_one",
+      "name": "The Pale One",
+      "faction": "Eaters of Thyr",
+      "type": "Titan",
+      "cost": 260,
+      "quality": 6,
+      "defense": 3,
+      "move": 8,
+      "range": 18,
+      "weapon": "The Pale Touch",
+      "weapon_properties": [
+        "ranged"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": false,
+        "purchasable": false,
+        "deployment": "communion_or_scenario_shrine_defense",
+        "cost_is_reference": true
+      },
+      "abilities": [
+        "bloodless",
+        "fearless",
+        "brain_bloom",
+        "fear",
+        "regeneration",
+        "soul_siphon"
+      ],
+      "lore": "An elegant, pale skeletal apparition whose impossible countenance reflects the fears of those who look upon it. It is the Lodge's proof that compassion and terror may occupy the same immortal form.",
+      "tactics": "Use Brain Bloom as the attack action to deal damage and inflict Shaken, ignoring Cover as written. Fear pressures nearby Morale tests, while Soul Siphon rewards failed enemy tests within 6 inches by restoring another friendly model. Regeneration provides a separate, existing self-recovery effect. Move into positions that connect the Ringer's area attacks and the Tall King's pursuit.",
+      "unit_tags": [
+        "arisen",
+        "godling",
+        "greater_arcana",
+        "bloodless",
+        "communion_only",
+        "mystic",
+        "morale",
+        "support",
+        "regeneration"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "break_morale",
+        "restore_quality",
+        "manifest",
+        "enshrine"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [],
+      "special_mechanics": {
+        "manifestation": {
+          "name": "Manifestation — The Pale One",
+          "recipe": [
+            "doctor",
+            "artist",
+            "medium"
+          ],
+          "acquisition": "Grand Communion",
+          "normal_deployment": false,
+          "permitted_shrine_defense": "Only when a campaign record assigns this Godling to the defending territory and the scenario authorizes its presence.",
+          "price_note": "Combat reference cost only. Do not charge this cost again when the model manifests. The three constituents have already been purchased."
+        }
+      }
+    },
+    {
+      "id": "tall_king",
+      "name": "The Tall King",
+      "faction": "Eaters of Thyr",
+      "type": "Titan",
+      "cost": 280,
+      "quality": 6,
+      "defense": 4,
+      "move": 8,
+      "range": 0,
+      "weapon": "The Sovereign Blade",
+      "weapon_properties": [
+        "melee",
+        "brutal_pierce"
+      ],
+      "composition": {
+        "per_points": 0,
+        "normal_deployment": false,
+        "purchasable": false,
+        "deployment": "communion_or_scenario_shrine_defense",
+        "cost_is_reference": true
+      },
+      "abilities": [
+        "bloodless",
+        "fearless",
+        "brutal_impact",
+        "tougher",
+        "anchor",
+        "relentless_sentence"
+      ],
+      "lore": "The Long Crown stands above Erth like a moving funerary monument. Its blade delivers the final sentence of the Lodge, and its presence turns a claimed place into a shrine.",
+      "tactics": "Close quickly with enemies softened by the Ringer or Shaken by the Pale One. Brutal Impact and Brutal Pierce make its charges and melee attacks formidable. Relentless Sentence grants its existing bonus against Shaken or Panicked enemies. Anchor and Tougher make it a durable guardian after the battle.",
+      "unit_tags": [
+        "arisen",
+        "godling",
+        "greater_arcana",
+        "bloodless",
+        "communion_only",
+        "melee",
+        "execution",
+        "guardian",
+        "territory"
+      ],
+      "terrain_preferences": [
+        "ritual_sites",
+        "ruins",
+        "objectives"
+      ],
+      "objective_keywords": [
+        "slay",
+        "control",
+        "manifest",
+        "enshrine"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted"
+        ],
+        "bad_in": [
+          "Liberated",
+          "Extracted"
+        ]
+      },
+      "optional_upgrades": [],
+      "special_mechanics": {
+        "manifestation": {
+          "name": "Manifestation — The Tall King",
+          "recipe": [
+            "architect",
+            "doctor",
+            "undertaker"
+          ],
+          "acquisition": "Grand Communion",
+          "normal_deployment": false,
+          "permitted_shrine_defense": "Only when a campaign record assigns this Godling to the defending territory and the scenario authorizes its presence.",
+          "price_note": "Combat reference cost only. Do not charge this cost again when the model manifests. The three constituents have already been purchased."
+        }
+      }
+    }
+  ],
+  "_point_formula_version": "3.5",
+  "_recalculated": "2026-12-23"
+}

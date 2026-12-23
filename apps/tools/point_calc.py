@@ -57,7 +57,9 @@ def price_unit(unit):
     total = unit.get("quality", 0) * base["quality_multiplier"]
     total += unit.get("defense", 0) * base["defense_per_point"]
     total += (unit.get("move", base["move_baseline"]) - base["move_baseline"]) * base["move_per_inch"]
-    reach = unit.get("range") or 0
+    # A card with several weapon choices pays for the longest reach and each weapon word once.
+    profiles = unit.get("weapon_profiles", [])
+    reach = max([unit.get("range") or 0] + [w.get("range") or 0 for w in profiles])
     if reach:
         total += next(r["cost"] for r in F["range_costs"] if reach <= r["max"])
     kind = key(unit.get("type", "standard"))
@@ -67,6 +69,12 @@ def price_unit(unit):
         problems.append("unit type " + str(unit.get("type")))
     # A set, so the same skill listed twice is only paid for once.
     skills = {key(n) for n in names(unit.get("abilities")) + names(unit.get("weapon_properties")) if n}
+    for w in profiles:
+        skills |= {key(n) for n in names(w.get("weapon_properties"))}
+    # Gear that comes with the card (cost 0) does not charge for its skills.
+    for gear in unit.get("standard_equipment", []):
+        if gear.get("cost") == 0:
+            skills -= {key(n) for n in gear.get("grants_abilities", [])}
     # Some special card rules cost points too (listed in the price file).
     paid = {key(x) for x in F["priced_special_mechanics"]}
     skills |= {key(n) for n in unit.get("special_mechanics", {}) if key(n) in paid}

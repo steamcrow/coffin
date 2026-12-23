@@ -423,7 +423,8 @@ console.log("🎲 Scenario Builder app loaded");
       { id: 'monsterology',    name: 'Monsterology',    file: 'faction-monsterology-v2.json'   },
       { id: 'monsters',        name: 'Monsters',        file: 'faction-monsters-v2.json'       },
       { id: 'shine_riders',    name: 'Shine Riders',    file: 'faction-shine-riders-v2.json'   },
-      { id: 'crow_queen',      name: 'Crow Queen',      file: 'faction-crow-queen.json'        }
+      { id: 'crow_queen',      name: 'Crow Queen',      file: 'faction-crow-queen.json'        },
+      { id: 'eaters_of_thyr',  name: 'Eaters of Thyr',  file: 'faction-eaters-of-thyr-v1.json' }
     ];
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -521,7 +522,8 @@ console.log("🎲 Scenario Builder app loaded");
             { id: 'liberty_corps',   file: 'faction-liberty-corps-v2.json'  },
             { id: 'monsterology',    file: 'faction-monsterology-v2.json'   },
             { id: 'shine_riders',    file: 'faction-shine-riders-v2.json'   },
-            { id: 'crow_queen',      file: 'faction-crow-queen.json'        }
+            { id: 'crow_queen',      file: 'faction-crow-queen.json'        },
+            { id: 'eaters_of_thyr',  file: 'faction-eaters-of-thyr-v1.json' }
           ];
           await Promise.all(PLAYER_FACTIONS.map(async ({ id, file }) => {
             try {
@@ -844,6 +846,14 @@ console.log("🎲 Scenario Builder app loaded");
       "escape"
     ]
   },
+  eaters_of_thyr: {
+    verbs: ["Gather", "Awaken", "Commune", "Manifest", "Enshrine"],
+    vp_style: "per_round",
+    bonus: "Bonus VP for each Arisen manifested.",
+    tactic: "Do your Workings first, then merge. Protect the masks until then.",
+    quote: "Many shall become One.",
+    objective_preferences: ["ritual", "claim", "extract", "control"]
+  },
   crow_queen: {
     verbs: ["Claim", "Convert", "Subjugate", "Consecrate", "Crown"],
     vp_style: "per_round",
@@ -928,6 +938,13 @@ console.log("🎲 Scenario Builder app loaded");
         land_marker:           "Nobody owns this canyon. But if we plant the marker, we collect the fee.",
         command_structure:     "Hit the command post. Take what's valuable. Make it look like someone else.",
         cargo_vehicle:         "Whatever that truck is carrying is worth more than the truck. Get it and go."
+      },
+      eaters_of_thyr: {
+        monsters_befriendable: "Every creature here is Mort in waiting. Be courteous about it.",
+        monsters_hostile:      "Take the Mort. The Lodge has need of it.",
+        thyr_cache:            "Thyr is condensed Otherness. The rite cannot begin without it.",
+        ritual_site:           "The site is suitable. Prepare the masks.",
+        artifact:              "A sacred instrument. Recover it for the Lodge."
       },
       crow_queen: {
         monsters_befriendable: "These creatures are subjects who have not yet pledged. Convert them. Gently if possible.",
@@ -1511,6 +1528,7 @@ console.log("🎲 Scenario Builder app loaded");
         monsterology:    ['occult', 'riches', 'extraction', 'heist', 'study', 'capture'],
         shine_riders:    ['riches', 'supplies_tools', 'heist', 'extraction', 'ambush', 'sabotage'],
         crow_queen:      ['belief', 'occult', 'claim', 'ritual', 'mystical', 'siege'],
+        eaters_of_thyr:  ['occult', 'ritual', 'belief', 'study', 'extraction'],
         monsters:        ['survival', 'territory', 'siege', 'standoff', 'disaster']
       };
 
@@ -1598,7 +1616,7 @@ console.log("🎲 Scenario Builder app loaded");
       var CONSERVATION_FACTIONS = ['monster_rangers'];
       var EXPLOITATION_FACTIONS = ['monsterology', 'shine_riders'];
       var CONTROL_FACTIONS      = ['liberty_corps'];
-      var OCCULT_FACTIONS       = ['crow_queen', 'monsters'];
+      var OCCULT_FACTIONS       = ['crow_queen', 'eaters_of_thyr', 'monsters'];
 
       var hasConservation = selectedFactions.some(function(f) { return CONSERVATION_FACTIONS.indexOf(f.id) >= 0; });
       var hasExploitation = selectedFactions.some(function(f) { return EXPLOITATION_FACTIONS.indexOf(f.id) >= 0; });
@@ -1675,6 +1693,7 @@ console.log("🎲 Scenario Builder app loaded");
         'monsterology':    ['monsterologists',  'monsterology'],
         'shine_riders':    ['shine riders',     'shine_riders'],
         'crow_queen':      ['crow queen',       'crow_queen'],
+        'eaters_of_thyr':  ['eaters of thyr',   'eaters_of_thyr'],
         'monsters':        ['monsters']
       };
 
@@ -2714,7 +2733,8 @@ console.log("🎲 Scenario Builder app loaded");
         monsterology:    '+4 VP per monster harvested. +2 VP per live capture.',
         liberty_corps:   '+3 VP per monster captured. +2 VP per monster eliminated.',
         shine_riders:    '+3 VP if you redirect a monster into an enemy faction. +1 VP per round avoiding contact.',
-        crow_queen:      '+4 VP per monster converted to a Crown Subject.'
+        crow_queen:      '+4 VP per monster converted to a Crown Subject.',
+        eaters_of_thyr:  '+2 VP per monster eliminated, and take its Mort.'
       };
       pickedObjectives.push({
         name:   'Monsters on the Board',
@@ -2773,6 +2793,11 @@ console.log("🎲 Scenario Builder app loaded");
           desc: 'Patience is dominance. Hold. Hold. Hold.',
           vp:   `15 VP if Crown holds center objective for 3+ rounds`
         },
+        eaters_of_thyr: {
+          name: 'Birth of a God',
+          desc: 'Awaken three members and join them.',
+          vp:   `5 VP if an Arisen is manifested`
+        },
         monsters: {
           name: 'Herd Intact',
           desc: 'Survive. That is the win condition.',
@@ -2815,6 +2840,10 @@ console.log("🎲 Scenario Builder app loaded");
           'New subjects kneel. The canyon shifts in her favour.',
           'The Obelisk pulses once and goes dark. Something lingers.'
         ],
+        eaters_of_thyr: [
+          'The Lodge leaves quietly. Something new does not.',
+          'Masks are folded away until the next meeting.'
+        ],
         monsters: [
           'The canyon reclaims it.',
           'The predators scatter — and regroup elsewhere.',
@@ -2848,6 +2877,10 @@ console.log("🎲 Scenario Builder app loaded");
           'Old stone remembers old names.',
           'The subjects multiply.'
         ],
+        eaters_of_thyr: [
+          'A shrine now stands where the rite was held.',
+          'Respectable people begin asking about the Lodge.'
+        ],
         monsters: [
           'They were here before the people came.',
           'Monsters use this area as a feeding ground and nesting site.',
@@ -2861,6 +2894,7 @@ console.log("🎲 Scenario Builder app loaded");
         liberty_corps:   'Liberated',
         shine_riders:    'Lawless',
         crow_queen:      'Exalted',
+        eaters_of_thyr:  'Haunted',
         monsters:        'Strangewild'
       };
 
@@ -3367,7 +3401,7 @@ console.log("🎲 Scenario Builder app loaded");
 
       if (state.gameMode === 'solo') {
         const playerFaction = state.factions.find(f => !f.isNPC);
-        const CANNOT_SELF_OPPOSE = ['monster_rangers', 'monsterology', 'liberty_corps', 'crow_queen'];
+        const CANNOT_SELF_OPPOSE = ['monster_rangers', 'monsterology', 'liberty_corps', 'crow_queen', 'eaters_of_thyr'];
 
         return `
           <!-- 2a: Your Faction — always shown -->
@@ -3535,6 +3569,7 @@ console.log("🎲 Scenario Builder app loaded");
       monsters:        { color: '#ef4444', border: '#7f1d1d', logo: 'monsters_logo.svg',         tag: 'Canyon Cryptids' },
       shine_riders:    { color: '#fbbf24', border: '#78350f', logo: 'shine_riders_logo.svg',     tag: 'Fast Cash, Faster Exit' },
       crow_queen:      { color: '#c084fc', border: '#581c87', logo: 'crow_queen_logo.svg',       tag: 'The Crown Demands' },
+      eaters_of_thyr:  { color: '#f06292', border: '#6a1030', logo: 'eaters_of_thyr_logo.svg',   tag: 'Many Shall Become One' },
     };
 
     var OBJ_ROLE_LABELS = ['Primary Objective', 'Secondary Objective'];
@@ -3730,6 +3765,7 @@ console.log("🎲 Scenario Builder app loaded");
         monsters:        { color: '#ef4444', icon: 'fa-skull'  },
         shine_riders:    { color: '#fbbf24', icon: 'fa-bolt'   },
         crow_queen:      { color: '#c084fc', icon: 'fa-eye'    },
+        eaters_of_thyr:  { color: '#f06292', icon: 'fa-mask'   },
       };
 
       if (factionKeys.length === 0) {
@@ -3908,6 +3944,7 @@ console.log("🎲 Scenario Builder app loaded");
         monsters:        { color: '#ef4444', logo: 'monsters_logo.svg'        },
         shine_riders:    { color: '#fbbf24', logo: 'shine_riders_logo.svg'    },
         crow_queen:      { color: '#c084fc', logo: 'crow_queen_logo.svg'      },
+        eaters_of_thyr:  { color: '#f06292', logo: 'eaters_of_thyr_logo.svg'  },
       };
 
       const OBJ_FA = {
@@ -4383,7 +4420,7 @@ console.log("🎲 Scenario Builder app loaded");
     };
 
     window.setPlayerFaction = function(factionId) {
-      const CANNOT_SELF_OPPOSE = ['monster_rangers', 'monsterology', 'liberty_corps', 'crow_queen'];
+      const CANNOT_SELF_OPPOSE = ['monster_rangers', 'monsterology', 'liberty_corps', 'crow_queen', 'eaters_of_thyr'];
       state.factions = state.factions.filter(f => f.isNPC);
       if (factionId) {
         const faction = FACTIONS.find(f => f.id === factionId);
@@ -4873,7 +4910,8 @@ ${s.aftermath ? `<div class="print-section"><h4>Aftermath</h4><p>${s.aftermath}<
       const FACTION_NAMES = {
         monster_rangers: 'Monster Rangers', liberty_corps: 'Liberty Corps',
         monsterology: 'Monsterology',       monsters:      'Monsters',
-        shine_riders: 'Shine Riders',       crow_queen:    'Crow Queen'
+        shine_riders: 'Shine Riders',       crow_queen:    'Crow Queen',
+        eaters_of_thyr: 'Eaters of Thyr'
       };
 
       const panel = document.createElement('div');

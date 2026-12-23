@@ -1,7 +1,7 @@
 {
   "_description": "Coffin Canyon point formula \u2014 all values the one price list for Coffin Canyon. Edit this file, then run apps/tools/point_calc.py.",
-  "priced_special_mechanics": ["salted_claim", "trojan_tower", "monster_bait"],
-  "_version": "3.4",
+  "priced_special_mechanics": ["salted_claim", "trojan_tower", "monster_bait", "awakening_doctor", "awakening_singer", "awakening_artist", "awakening_architect", "awakening_medium", "awakening_undertaker"],
+  "_version": "3.5",
   "_last_updated": "2026-12-23",
   "base_stats": {
     "quality_multiplier": 18,
@@ -95,6 +95,14 @@
     "breach": 6
   },
   "abilities": {
+    "heal": 20,
+    "soul siphon": 20,
+    "awakening doctor": 10,
+    "awakening singer": 12,
+    "awakening artist": 8.8,
+    "awakening architect": 16,
+    "awakening medium": 14,
+    "awakening undertaker": 14,
     "_comment_K": "K - Added 2026-12-23 (not yet playtested)",
     "massive blast": 40,
     "savage fear": 25,
@@ -354,7 +362,7 @@
     "thyr mutation",
     "thyr sated"
   ],
-  "once_per_round": [
+  "once_per_round": ["soul siphon", 
     "the queen's mark",
     "dead generals will",
     "dust command",

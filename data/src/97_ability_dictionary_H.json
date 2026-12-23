@@ -2,6 +2,14 @@
   "_id": "R-ABIL-H",
   "title": "Ability Dictionary — H (Interaction & Support)",
   "abilities": {
+    "heal": {
+      "_id": "R-ABIL-H-HEAL",
+      "group": "shared",
+      "category": "Interaction and support",
+      "timing": "once_per_activation",
+      "desc_short": "Restore 1 lost Quality to an adjacent friendly model.",
+      "desc_long": "Main Action. Once per activation, choose another adjacent friendly model and restore 1 lost Quality, up to its starting Quality. No additional test or consumable is required. The Doctor's Awakening raises the amount to 2 for subsequent Heal actions. This is not VitaGood Brew."
+    },
     "befriend": {
       "group": "shared",
       "word": "Befriend (type)",
