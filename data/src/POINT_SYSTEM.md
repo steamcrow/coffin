@@ -380,6 +380,8 @@ Shopkeepers (type Vendor) are not bought with points.
 | Medusa | Monsters | 175 | 175 |
 | Bête Herdbeast | Monsters | 200 | 200 |
 | Klowna | Monsters | 270 | 270 |
+| Canyon Haunt | Monsters | 90 | 90 |
+| Wailing Haunt | Monsters | 140 | 140 |
 | Glowhands | Shine Riders | 105 | 105 |
 | Shard Runners | Shine Riders | 125 | 125 |
 | Bootboomers | Shine Riders | 120 | 120 |

@@ -1646,16 +1646,16 @@ console.log("🎮 Game Simulator loaded");
     // SIMULATION — MOVEMENT & COMBAT
     // ═════════════════════════════════════════════════════════════════════════
 
+    // Whose side a model fights on. A befriended monster joins the Rangers.
+    function sideOf(key) { return state.unitState[key]?.friend || key.split('::')[0]; }
+
     function findNearestEnemy(fid, pos) {
       // Find closest unit from a different faction
       let nearestKey  = null;
       let nearestDist = Infinity;
       Object.entries(sim.unitPositions).forEach(([key, ePos]) => {
         if (!ePos || ePos.status === 'routed' || ePos.staged) return; // staged = off-table
-        const [eFid] = key.split('::');
-        if (eFid === fid) return; // same faction
-        const friendOf = state.unitState[key]?.friend;
-        if (friendOf === fid) return; // befriended
+        if (sideOf(key) === fid) return; // same side
         const dx   = (ePos.targetX ?? ePos.x) - pos.x;
         const dy   = (ePos.targetY ?? ePos.y) - pos.y;
         const dist = Math.hypot(dx, dy);
@@ -1803,8 +1803,7 @@ console.log("🎮 Game Simulator loaded");
       return Object.keys(sim.unitPositions)
         .filter(k => k !== f.key)
         .map(fighter)
-        .filter(o => o && o.pos && !o.st.out && !o.pos.staged && (o.fid === f.fid) === wantFriends
-                     && (wantFriends || (o.st.friend !== f.fid && f.st.friend !== o.fid))
+        .filter(o => o && o.pos && !o.st.out && !o.pos.staged && (sideOf(o.key) === sideOf(f.key)) === wantFriends
                      && inchesBetween(f.pos, o.pos) <= inches);
     }
 
@@ -2055,7 +2054,7 @@ console.log("🎮 Game Simulator loaded");
       const f   = fighter(key);
       if (!f || !f.pos || f.st.out) return;
 
-      sim.actor = fid;
+      sim.actor = sideOf(key);
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
       const fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0);
@@ -2070,7 +2069,7 @@ console.log("🎮 Game Simulator loaded");
       let actions = spent ? 1 : 2, moved = spent || 0, attacked = false, loud = 0;
 
       const nearestFoe = () => {
-        const n = findNearestEnemy(fid, P(f.pos));
+        const n = findNearestEnemy(sideOf(key), P(f.pos));
         return n.key ? fighter(n.key) : null;
       };
 
@@ -2084,8 +2083,10 @@ console.log("🎮 Game Simulator loaded");
         }
       }
 
-      // A befriended monster only walks: to the nearest edge, with its Ranger nearby.
-      if (f.st.friend) {
+      // A befriended monster fights if an enemy is within 8". Otherwise its
+      // Ranger (within 6") can escort it toward the nearest edge.
+      const near = f.st.friend && nearestFoe();
+      if (f.st.friend && !(near && inchesBetween(f.pos, near.pos) <= 8)) {
         actions = 0;
         const escorted = onTable()
           .some(o => o.fid === f.st.friend && inchesBetween(f.pos, o.pos) <= 6);
@@ -2236,7 +2237,9 @@ console.log("🎮 Game Simulator loaded");
       if ((m = t.match(/(\d+) VP if .*holds center objective for (\d+)/i))) return { kind: 'centre', vp: +m[1], need: +m[2] };
       if ((m = t.match(/(\d+) VP if Boss exits with .*?before Round (\d+)/i))) return { kind: 'boss', vp: +m[1], before: +m[2] };
       if ((m = t.match(/(\d+) VP if all objectives extracted/i))) return { kind: 'allout', vp: +m[1] };
-      if ((m = t.match(/(\d+) VP per monster safely escorted off/i))) return { kind: 'escort', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP per monster safely escorted off/i))) {
+        return { kind: 'escort', vp: +m[1], ally: +(t.match(/(\d+) VP if befriended and fighting/i)?.[1] || 0) };
+      }
       if ((m = t.match(/(\d+) VP per (?:thyr|[\w-]+ crate|crate|parts)\b.*extracted/i))) return { kind: 'each', vp: +m[1] };
       m = t.match(/(\d+) VP/i);
       if (!m) return null;
@@ -2285,6 +2288,10 @@ console.log("🎮 Game Simulator loaded");
           const once = fa.id + ':' + g.name;
           if (r.kind === 'round' && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
           if (r.kind === 'end' && last && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
+          if (r.kind === 'escort' && r.ally && last) {
+            onTable().filter(o => o.st.friend === fa.id)
+              .forEach(o => award(fa.id, r.ally, o.unit.name + ' fights alongside'));
+          }
           if (r.kind === 'all' && !state.scored[once] && scoreOf(fa.id) === state.objectives.filter(o => !o.gone).length) {
             state.scored[once] = true;
             award(fa.id, r.vp, g.name);
@@ -2318,6 +2325,10 @@ console.log("🎮 Game Simulator loaded");
     // A Ranger with the matching Befriend skill can befriend a monster, then
     // escort it off the table (the Ranger must stay within 6").
     const CARRIABLE = /thyr|cache|supply|crate|artifact|salvage|engine|cargo|wagon|component|prize|resource/i;
+    // Big things need a big hauler: a unit with Carry, a Tank or a Titan.
+    const HEAVY = /engine|cargo|wagon|vehicle/i;
+    const canLift = (f, o) => !HEAVY.test(o.type + ' ' + o.label) ||
+      f.skills.has('load_and_carry') || ['tank', 'titan'].includes(skillKey(f.unit.type));
     const EXTRACT_KINDS = ['extract', 'boss', 'allout', 'each'];
 
     const wants = (fid, kinds) => (goalsFor(fid) || []).some(g => kinds.includes(readGoal(g.text)?.kind));
@@ -2402,7 +2413,7 @@ console.log("🎮 Game Simulator loaded");
     // Pick up a token or befriend a monster. Returns true if it used the action.
     function doGoalAction(f, used) {
       if (!carriedBy(f.key) && wants(f.fid, EXTRACT_KINDS)) {
-        const token = loose().find(o => inchesToObjective(f.pos, o) <= 1);
+        const token = loose().find(o => canLift(f, o) && inchesToObjective(f.pos, o) <= 1);
         if (token && !used.has('pickup')) {
           used.add('pickup');
           if (/thyr/i.test(token.type + ' ' + token.label) &&
@@ -2442,7 +2453,7 @@ console.log("🎮 Game Simulator loaded");
       const ward = f.st.ward && fighter(f.st.ward);
       if (ward && !ward.st.out) return at(ward);
       if (wants(f.fid, EXTRACT_KINDS)) {
-        const token = loose().sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
+        const token = loose().filter(o => canLift(f, o)).sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
         if (token) return { x: token.x, y: MAP_SIZE - token.y, errand: true };
       }
       if (wants(f.fid, ['escort'])) {
@@ -2500,6 +2511,7 @@ console.log("🎮 Game Simulator loaded");
     // Where should this unit walk? Returns canvas {x, y}, or null to hold position.
     function pickGoal(f, foe) {
       const toFoe = foe ? P(foe.pos) : { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
+      if (f.st.friend) return toFoe;
       if (!canWin(getFactionById(f.fid))) return toFoe;
       const objs = state.objectives || [];
       const mine = objs.find(o => o.controlled_by === f.fid && inchesToObjective(f.pos, o) <= CONTROL_INCHES);

@@ -8,7 +8,7 @@
       "_id": "R-ABIL-H-BEFRIEND",
       "timing": "main_action",
       "desc_short": "Attempt to befriend a creature.",
-      "desc_long": "Main Action. A Ranger may attempt to Befriend a neutral or uncontrolled creature they are trained to interact with (based on Monster Type). Target must be in base contact. Make an opposed Quality check: both Ranger and creature roll a number of dice equal to their current Quality; each 4+ is a success. If the Ranger scores more successes, the creature becomes Befriended. If the creature scores more successes, the attempt fails with no effect. On a tie, the creature becomes Wary. Befriended creatures will not attack Rangers and may be escorted within 6\". Befriended creatures never fight for Rangers unless explicitly stated."
+      "desc_long": "Main Action. A Ranger may attempt to Befriend a neutral or uncontrolled creature they are trained to interact with (based on Monster Type). Target must be in base contact. Make an opposed Quality check: both Ranger and creature roll a number of dice equal to their current Quality; each 4+ is a success. If the Ranger scores more successes, the creature becomes Befriended. If the creature scores more successes, the attempt fails with no effect. On a tie, the creature becomes Wary. Befriended creatures will not attack Rangers and may be escorted within 6\". A Befriended creature may fight for the Rangers and activates with them. Each turn it either fights or is escorted."
     },
     "befriend_any": {
       "group": "shared",

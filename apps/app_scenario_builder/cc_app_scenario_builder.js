@@ -2776,7 +2776,7 @@ console.log("🎲 Scenario Builder app loaded");
         monsters: {
           name: 'Herd Intact',
           desc: 'Survive. That is the win condition.',
-          vp:   `15 VP if 3+ monster units alive at game end`
+          vp:   `6 VP if 3+ monster units alive at game end`
         }
       };
 

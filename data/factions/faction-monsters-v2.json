@@ -1298,6 +1298,115 @@
       },
       "optional_upgrades": [],
       "supplemental_abilities": []
+    },
+    {
+      "name": "Canyon Haunt",
+      "faction": "Monsters",
+      "type": "grunt",
+      "cost": 90,
+      "quality": 2,
+      "defense": 2,
+      "move": 6,
+      "range": 0,
+      "weapon": "Cold Hands",
+      "weapon_properties": [],
+      "composition": {
+        "per_points": 150
+      },
+      "abilities": [
+        "flying",
+        "fear",
+        "bloodless"
+      ],
+      "lore": "A miner, a drover, a passenger who missed the last wagon. Canyon Haunts drift through walls and rock, still looking for the way home.",
+      "tactics": "Drifts over terrain to reach objectives and frighten weak units. A Psychic Ranger can befriend one.",
+      "temperament": "Restless",
+      "flags": [
+        "Bloodless",
+        "CanBeBefriended",
+        "EscortEligible"
+      ],
+      "unit_tags": [
+        "undead",
+        "bloodless",
+        "spirit",
+        "incorporeal"
+      ],
+      "terrain_preferences": [
+        "ruins",
+        "mines",
+        "tombs"
+      ],
+      "objective_keywords": [
+        "haunt",
+        "pressure"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted",
+          "Poisoned"
+        ],
+        "bad_in": [
+          "Liberated"
+        ]
+      },
+      "optional_upgrades": [],
+      "supplemental_abilities": []
+    },
+    {
+      "name": "Wailing Haunt",
+      "faction": "Monsters",
+      "type": "mystic",
+      "cost": 140,
+      "quality": 3,
+      "defense": 2,
+      "move": 6,
+      "range": 8,
+      "weapon": "Mournful Wail",
+      "weapon_properties": [],
+      "composition": {
+        "per_points": 200
+      },
+      "abilities": [
+        "flying",
+        "fear",
+        "sonic",
+        "bloodless"
+      ],
+      "lore": "The loud ones remember exactly how they died, and they want everyone to hear about it.",
+      "tactics": "Stays back and wails. Keep it away from units immune to sound.",
+      "temperament": "Restless",
+      "flags": [
+        "Bloodless",
+        "CanBeBefriended",
+        "EscortEligible"
+      ],
+      "unit_tags": [
+        "undead",
+        "bloodless",
+        "spirit",
+        "incorporeal"
+      ],
+      "terrain_preferences": [
+        "ruins",
+        "mines",
+        "tombs"
+      ],
+      "objective_keywords": [
+        "haunt",
+        "pressure"
+      ],
+      "state_advantages": {
+        "good_in": [
+          "Haunted",
+          "Poisoned"
+        ],
+        "bad_in": [
+          "Liberated"
+        ]
+      },
+      "optional_upgrades": [],
+      "supplemental_abilities": []
     }
   ],
   "notes": [
