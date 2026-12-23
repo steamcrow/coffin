@@ -1407,6 +1407,9 @@ console.log("🎮 Game Simulator loaded");
       return now < (pos.attackUntil || 0) ? 'attack' : 'idle';
     }
 
+    // How big a sprite-sheet model is on the map. Change 0.7 to resize them all.
+    const mapSpriteScale = 0.7;
+
     function drawSheetFrame(ctx, sheet, action, dir, now, x, y, size) {
       let row, col;
       if (action === 'fall') {
@@ -1430,7 +1433,7 @@ console.log("🎮 Game Simulator loaded");
         if (pos && pos.fellAt !== undefined && timestamp - pos.fellAt < FALL_TIME) {
           const [ffid, fuid] = key.split('::');
           const sheet = getSheet(fighter(key)?.unit);
-          if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, SPRITE_DRAW_SIZE);
+          if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, (SPRITE_DRAW_SIZE * mapSpriteScale));
           return;
         }
         if (!pos || pos.status === 'routed') return;
@@ -1462,7 +1465,7 @@ console.log("🎮 Game Simulator loaded");
           }
         }
 
-        const half = SPRITE_DRAW_SIZE / 2;
+        const half = (getSheet(fighter(key).unit) ? (SPRITE_DRAW_SIZE * mapSpriteScale) : SPRITE_DRAW_SIZE) / 2;
 
         // Draw selection ring
         if (isActive || isSelected || isHovered) {
@@ -1503,7 +1506,7 @@ console.log("🎮 Game Simulator loaded");
           ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
           ctx.fillStyle = color + '33';
           ctx.fill();
-          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, SPRITE_DRAW_SIZE);
+          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, (SPRITE_DRAW_SIZE * mapSpriteScale));
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
           ctx.strokeStyle = color;
@@ -2343,6 +2346,7 @@ console.log("🎮 Game Simulator loaded");
         return { kind: 'escort', vp: +m[1], ally: +(t.match(/(\d+) VP if befriended and fighting/i)?.[1] || 0) };
       }
       if ((m = t.match(/(\d+) VP per (?:thyr|[\w-]+ crate|crate|parts)\b.*extracted/i))) return { kind: 'each', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP if no permanent terrain is destroyed/i))) return { kind: 'intact', vp: +m[1] };
       m = t.match(/(\d+) VP/i);
       if (!m) return null;
       if (/extract|exit with it|off board/i.test(t) &&
@@ -2403,6 +2407,7 @@ console.log("🎮 Game Simulator loaded");
             state.streak[once] = mid?.controlled_by === fa.id ? (state.streak[once] || 0) + 1 : 0;
             if (state.streak[once] === r.need) award(fa.id, r.vp, g.name);
           }
+          if (r.kind === 'intact' && last && getActiveUnits(fa).length) award(fa.id, r.vp, g.name);
           if (r.kind === 'alive' && last && getActiveUnits(fa).filter(u => !getUnitState(fa.id, u.id).friend && !getUnitState(fa.id, u.id).turned).length >= r.need) award(fa.id, r.vp, g.name);
         });
       });
