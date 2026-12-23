@@ -1198,6 +1198,9 @@ console.log("🎮 Game Simulator loaded");
     function drawObjectives(ctx) {
       if (!state.objectives || !state.objectives.length) return;
       state.objectives.forEach(obj => {
+        if (obj.gone) return;
+        const holder = obj.carrier && sim.unitPositions[obj.carrier];
+        if (holder) { obj.x = holder.x; obj.y = MAP_SIZE - holder.y; }
         // Convert map coords to canvas (objectives use Leaflet map coords)
         const cx = obj.x;
         const cy = MAP_SIZE - obj.y;
@@ -1651,6 +1654,8 @@ console.log("🎮 Game Simulator loaded");
         if (!ePos || ePos.status === 'routed' || ePos.staged) return; // staged = off-table
         const [eFid] = key.split('::');
         if (eFid === fid) return; // same faction
+        const friendOf = state.unitState[key]?.friend;
+        if (friendOf === fid) return; // befriended
         const dx   = (ePos.targetX ?? ePos.x) - pos.x;
         const dy   = (ePos.targetY ?? ePos.y) - pos.y;
         const dist = Math.hypot(dx, dy);
@@ -1799,6 +1804,7 @@ console.log("🎮 Game Simulator loaded");
         .filter(k => k !== f.key)
         .map(fighter)
         .filter(o => o && o.pos && !o.st.out && !o.pos.staged && (o.fid === f.fid) === wantFriends
+                     && (wantFriends || (o.st.friend !== f.fid && f.st.friend !== o.fid))
                      && inchesBetween(f.pos, o.pos) <= inches);
     }
 
@@ -1858,6 +1864,11 @@ console.log("🎮 Game Simulator loaded");
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
       scoreKill(f.fid);
+      const dropped = carriedBy(key);
+      if (dropped) {
+        if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
+        dropped.carrier = null; simLog(dropped.label + ' is dropped!', 'event');
+      }
       if (f.pos) {
         const p = P(f.pos);
         f.pos.x = p.x; f.pos.y = p.y; f.pos.targetX = undefined; f.pos.targetY = undefined;
@@ -2047,7 +2058,14 @@ console.log("🎮 Game Simulator loaded");
       sim.actor = fid;
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
-      const speed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0);
+      const fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0);
+      let speed = fullSpeed;
+      const slowIfCarrying = () => {
+        const t = carriedBy(key);
+        const heavy = t && /artifact|relic|engine/i.test(t.type + ' ' + t.label) && !f.skills.has('load_and_carry');
+        speed = heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
+      };
+      slowIfCarrying();
       const canMove = () => speed > 0 && !f.skills.has('immobile') && !f.st.pinned;
       let actions = spent ? 1 : 2, moved = spent || 0, attacked = false, loud = 0;
 
@@ -2066,8 +2084,31 @@ console.log("🎮 Game Simulator loaded");
         }
       }
 
+      // A befriended monster only walks: to the nearest edge, with its Ranger nearby.
+      if (f.st.friend) {
+        actions = 0;
+        const escorted = onTable()
+          .some(o => o.fid === f.st.friend && inchesBetween(f.pos, o.pos) <= 6);
+        if (escorted && canMove()) {
+          const exit = nearestExit(f.pos);
+          moveUnitToward(key, exit.x, exit.y, speed);
+          tryExit(fighter(key));
+        }
+      }
+
       while (actions-- > 0 && !getUnitState(fid, uid).out) {
         const foe = nearestFoe();
+        if (doGoalAction(f, used)) { slowIfCarrying(); continue; }
+        const errand = hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null;
+        if (errand && canMove() && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
+          const step = moveUnitToward(key, errand.x, errand.y, speed);
+          if (step) {
+            moved += step;
+            updateControl();
+            if (errand.exit && tryExit(fighter(key))) break;
+            continue;
+          }
+        }
         if (useSpecialAction(f, foe, used)) continue;
         const dist = foe ? inchesBetween(f.pos, foe.pos) : Infinity;
         const meleeOk = foe && (!foe.skills.has('flying') || f.skills.has('flying'));
@@ -2162,7 +2203,8 @@ console.log("🎮 Game Simulator loaded");
       return list.slice(0, spots.length).map((item, i) => {
         const spot = freeSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
         // objectives are stored with y flipped, like the rest of the map data
-        return { id: 'obj_' + i, group: item.group, x: spot.x, y: MAP_SIZE - spot.y, type: 'capture',
+        return { id: 'obj_' + i, group: item.group, x: spot.x, y: MAP_SIZE - spot.y, type: item.type || 'capture',
+                 carriable: CARRIABLE.test((item.type || '') + ' ' + item.name),
                  label: item.name.slice(0, 24), controlled_by: null };
       });
     }
@@ -2173,7 +2215,7 @@ console.log("🎮 Game Simulator loaded");
       (scn.objectives || []).forEach((o, group) => {
         const marker = (scn.objective_markers || []).find(m => m.type === o.type);
         const count = Math.min(3, parseInt(marker?.count) || 1);
-        for (let i = 0; i < count; i++) list.push({ group, name: (o.name || 'Objective') + (count > 1 ? ' ' + (i + 1) : '') });
+        for (let i = 0; i < count; i++) list.push({ group, type: o.type, name: (o.name || 'Objective') + (count > 1 ? ' ' + (i + 1) : '') });
       });
       return list.length ? list : [1, 2, 3].map((n, group) => ({ group, name: 'Objective ' + n }));
     }
@@ -2192,8 +2234,16 @@ console.log("🎮 Game Simulator loaded");
       if ((m = t.match(/(\d+) VP if (\d+)\+ monster units alive/i))) return { kind: 'alive', vp: +m[1], need: +m[2] };
       if ((m = t.match(/(\d+) VP if you hold all objectives/i))) return { kind: 'all', vp: +m[1] };
       if ((m = t.match(/(\d+) VP if .*holds center objective for (\d+)/i))) return { kind: 'centre', vp: +m[1], need: +m[2] };
+      if ((m = t.match(/(\d+) VP if Boss exits with .*?before Round (\d+)/i))) return { kind: 'boss', vp: +m[1], before: +m[2] };
+      if ((m = t.match(/(\d+) VP if all objectives extracted/i))) return { kind: 'allout', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP per monster safely escorted off/i))) return { kind: 'escort', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP per (?:thyr|[\w-]+ crate|crate|parts)\b.*extracted/i))) return { kind: 'each', vp: +m[1] };
       m = t.match(/(\d+) VP/i);
       if (!m) return null;
+      if (/extract|exit with it|off board/i.test(t) &&
+          !/\bper\b|monster|vehicle|animal|specimen|captive|entit|deny|denied|prevent|first faction/i.test(t)) {
+        return { kind: 'extract', vp: +m[1], before: +(t.match(/before Round (\d+)/i)?.[1] || 99) };
+      }
       if (/per round (you )?(control|controlled|territory held)/i.test(t)) return { kind: 'round', vp: +m[1] };
       if (/\bper\b|escort|extract|exit|convert|befriend|avoid|redirect|destroy|captur|terrain|if /i.test(t)) return null;
       return { kind: 'end', vp: +m[1] };
@@ -2235,16 +2285,16 @@ console.log("🎮 Game Simulator loaded");
           const once = fa.id + ':' + g.name;
           if (r.kind === 'round' && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
           if (r.kind === 'end' && last && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
-          if (r.kind === 'all' && !state.scored[once] && scoreOf(fa.id) === state.objectives.length) {
+          if (r.kind === 'all' && !state.scored[once] && scoreOf(fa.id) === state.objectives.filter(o => !o.gone).length) {
             state.scored[once] = true;
             award(fa.id, r.vp, g.name);
           }
           if (r.kind === 'centre') {
-            const mid = [...state.objectives].sort((x, y) => Math.abs(x.x - MAP_SIZE / 2) - Math.abs(y.x - MAP_SIZE / 2))[0];
+            const mid = state.objectives.filter(o => !o.gone).sort((x, y) => Math.abs(x.x - MAP_SIZE / 2) - Math.abs(y.x - MAP_SIZE / 2))[0];
             state.streak[once] = mid?.controlled_by === fa.id ? (state.streak[once] || 0) + 1 : 0;
             if (state.streak[once] === r.need) award(fa.id, r.vp, g.name);
           }
-          if (r.kind === 'alive' && last && getActiveUnits(fa).length >= r.need) award(fa.id, r.vp, g.name);
+          if (r.kind === 'alive' && last && getActiveUnits(fa).filter(u => !getUnitState(fa.id, u.id).friend).length >= r.need) award(fa.id, r.vp, g.name);
         });
       });
       refreshScore();
@@ -2261,6 +2311,148 @@ console.log("🎮 Game Simulator loaded");
       refreshScore();
     }
 
+    // ── CARRYING AND ESCORTING ──────────────────────────────────────────────
+    // A faction with an "extract" goal can pick a token up (1 action) and walk
+    // it off any table edge. Relics and artifacts slow the carrier to half speed
+    // (not with Carry), as in the objective vault. Thyr and supplies do not.
+    // A Ranger with the matching Befriend skill can befriend a monster, then
+    // escort it off the table (the Ranger must stay within 6").
+    const CARRIABLE = /thyr|cache|supply|crate|artifact|salvage|engine|cargo|wagon|component|prize|resource/i;
+    const EXTRACT_KINDS = ['extract', 'boss', 'allout', 'each'];
+
+    const wants = (fid, kinds) => (goalsFor(fid) || []).some(g => kinds.includes(readGoal(g.text)?.kind));
+    const carriedBy = key => (state.objectives || []).find(o => o.carrier === key && !o.gone);
+    const loose = () => (state.objectives || []).filter(o => o.carriable && !o.gone && !o.carrier);
+
+    // The table is a diamond. 1 = on the very edge, 0 = the middle.
+    const edgeness = p => Math.abs(p.x - 2048) / 1966 + Math.abs(p.y - 2028) / 983;
+    function nearestExit(pos) {
+      const p = P(pos), dx = p.x - 2048, dy = p.y - 2028;
+      // Step straight toward the closest side of the diamond
+      const t = Math.max(0, 1 - edgeness(p)) / 2;
+      return { x: p.x + (dx < 0 ? -1 : 1) * t * 1966, y: p.y + (dy < 0 ? -1 : 1) * t * 983, exit: true };
+    }
+
+    function leaveTable(fid, uid) {
+      setUnitState(fid, uid, { out: true, exited: true });
+      const pos = sim.unitPositions[unitKey(fid, uid)];
+      if (pos) { const p = P(pos); Object.assign(pos, { x: p.x, y: p.y, targetX: undefined, targetY: undefined, status: 'routed' }); }
+    }
+
+    // Has this unit (carrier or befriended monster) reached the edge?
+    function tryExit(f) {
+      if (!f.pos || f.st.out || edgeness(P(f.pos)) < 0.9) return false;
+      const token = carriedBy(f.key);
+      if (token) {
+        simLog(f.unit.name + ' carries ' + token.label + ' off the table!', 'event');
+        token.gone = true;
+        leaveTable(f.fid, f.uid);
+        scoreExtract(f, token);
+        return true;
+      }
+      if (f.st.friend) {
+        simLog(f.unit.name + ' is escorted safely off the table.', 'event');
+        leaveTable(f.fid, f.uid);
+        (goalsFor(f.st.friend) || []).forEach(g => {
+          const r = readGoal(g.text);
+          if (r?.kind === 'escort') award(f.st.friend, r.vp, g.name);
+        });
+        refreshScore();
+        return true;
+      }
+      return false;
+    }
+
+    function scoreExtract(f, token) {
+      token.takenBy = f.fid;
+      const all = (state.objectives || []).filter(o => o.carriable);
+      (goalsFor(f.fid) || []).forEach(g => {
+        const r = readGoal(g.text), once = f.fid + ':' + g.name;
+        if (!r || !EXTRACT_KINDS.includes(r.kind)) return;
+        if (r.kind === 'each') return award(f.fid, r.vp, g.name);
+        if (state.scored[once]) return;
+        const ok = r.kind === 'extract' ? state.round < r.before
+          : r.kind === 'boss' ? skillKey(f.unit.type) === 'leader' && state.round < r.before
+          : all.every(o => o.takenBy === f.fid);
+        if (!ok) return;
+        state.scored[once] = true;
+        award(f.fid, r.vp, g.name);
+      });
+      refreshScore();
+    }
+
+    function canBefriend(f, m) {
+      if (!m || m.st.friend || !getFactionById(m.fid)?.isMonster || !getFactionById(m.fid).isNPC) return false;
+      const tags = new Set([].concat(m.unit.unit_tags || []).map(skillKey));
+      if (tags.has('vendor')) return false;
+      const bloodless = tags.has('bloodless') || tags.has('undead') || m.skills.has('bloodless');
+      const automat = tags.has('mechanical') || tags.has('construct');
+      const kaiju = tags.has('titan') || skillKey(m.unit.type) === 'titan';
+      return f.skills.has('befriend') || f.skills.has('befriend_any') ||
+        (f.skills.has('befriend_bloodless') && bloodless) ||
+        (f.skills.has('befriend_spirits') && tags.has('spirit')) ||
+        (f.skills.has('befriend_automat') && automat) ||
+        (f.skills.has('befriend_kaiju') && kaiju) ||
+        (f.skills.has('befriend_beast') && !bloodless && !automat && !kaiju);
+    }
+
+    const onTable = () => Object.keys(sim.unitPositions).map(fighter)
+      .filter(o => o && o.pos && !o.st.out && !o.pos.staged);
+
+    // Pick up a token or befriend a monster. Returns true if it used the action.
+    function doGoalAction(f, used) {
+      if (!carriedBy(f.key) && wants(f.fid, EXTRACT_KINDS)) {
+        const token = loose().find(o => inchesToObjective(f.pos, o) <= 1);
+        if (token && !used.has('pickup')) {
+          used.add('pickup');
+          if (/thyr/i.test(token.type + ' ' + token.label) &&
+              !rollQualityDice(Math.max(0, dicePool(f.st) - 1)).successes) {
+            simLog(f.unit.name + ' is burned by the Thyr!', 'combat');
+            sim.actor = null;
+            damageUnit(f.key, 2);
+            return true;
+          }
+          token.carrier = f.key;
+          token.controlled_by = null;
+          simLog(f.unit.name + ' picks up ' + token.label + '.', 'event');
+          return true;
+        }
+      }
+      if (wants(f.fid, ['escort']) && !used.has('befriend')) {
+        const m = onTable().find(o => canBefriend(f, o) && inchesBetween(f.pos, o.pos) <= 1.5);
+        if (m) {
+          used.add('befriend');
+          if (rollQualityDice(f.st.quality).successes > rollQualityDice(m.st.quality).successes) {
+            setUnitState(m.fid, m.uid, { friend: f.fid });
+            setUnitState(f.fid, f.uid, { ward: m.key });
+            simLog(f.unit.name + ' befriends ' + m.unit.name + '!', 'event');
+          } else {
+            simLog(f.unit.name + ' fails to befriend ' + m.unit.name + '.', 'event');
+          }
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Where a carrier, escort or befriender should walk (null = no such job).
+    function goalErrand(f) {
+      if (carriedBy(f.key)) return nearestExit(f.pos);
+      const at = o => ({ x: P(o.pos).x, y: P(o.pos).y, errand: true });
+      const ward = f.st.ward && fighter(f.st.ward);
+      if (ward && !ward.st.out) return at(ward);
+      if (wants(f.fid, EXTRACT_KINDS)) {
+        const token = loose().sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
+        if (token) return { x: token.x, y: MAP_SIZE - token.y, errand: true };
+      }
+      if (wants(f.fid, ['escort'])) {
+        const m = onTable().filter(o => canBefriend(f, o))
+          .sort((x, y) => inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))[0];
+        if (m) return at(m);
+      }
+      return null;
+    }
+
     function uncountedGoals() {
       return state.factions.filter(canWin).flatMap(fa =>
         (goalsFor(fa.id) || []).filter(g => !readGoal(g.text)).map(g => fa.name + ': ' + g.text));
@@ -2275,8 +2467,9 @@ console.log("🎮 Game Simulator loaded");
     // Enemy Grunts block control, but Grunts never control.
     function updateControl() {
       const near = Object.keys(sim.unitPositions).map(fighter)
-        .filter(o => o && o.pos && !o.st.out && !o.pos.staged);
+        .filter(o => o && o.pos && !o.st.out && !o.pos.staged && !o.st.friend);
       (state.objectives || []).forEach(obj => {
+        if (obj.gone || obj.carrier) { obj.controlled_by = null; return; }
         const count = {}, grunts = new Set();
         near.filter(o => inchesToObjective(o.pos, obj) <= CONTROL_INCHES).forEach(o => {
           if (skillKey(o.unit.type) === 'grunt') grunts.add(o.fid);
@@ -2312,7 +2505,7 @@ console.log("🎮 Game Simulator loaded");
       const mine = objs.find(o => o.controlled_by === f.fid && inchesToObjective(f.pos, o) <= CONTROL_INCHES);
       // Stay as guard if nobody else is holding it
       if (mine && !unitsNear(f, 12, true).some(x => inchesToObjective(x.pos, mine) <= CONTROL_INCHES)) return null;
-      const open = objs.filter(o => o.controlled_by !== f.fid)
+      const open = objs.filter(o => !o.gone && !o.carrier && o.controlled_by !== f.fid)
         .sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
       if (!open || (foe && inchesToObjective(f.pos, open) <= CONTROL_INCHES)) return toFoe;
       return { x: open.x, y: MAP_SIZE - open.y, objective: open };
