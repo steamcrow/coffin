@@ -26,6 +26,10 @@ To swap one, replace the unit's PNG.
 - **Liberty Corps:** Patriot Asset = Julz, Steam Constable = Daniel's Steam_Constable art, Field Technician = Nyro, Liberty Corps Detective = Janik, Warrant Officer = Hana, Marksman Contractor = Hark, Riot Harmonist = Vash, Liberty Corps Judge = Artun, Uncle Liberty = Daniel's Uncle_Liberty art
 - **Crow Queen:** The Regent Black = Khali, The High Executioner = Serek, The High Huntsman = Grym, The Court Jester = Julz, The Dark Skald = Nyro, Ladies in Waiting = Seza
 
+## Monsters with their own art
+
+`b_te_herdbeast.png` (Bête Herdbeast) is Daniel's Hul_Beast art.
+
 ## Eaters of Thyr (borrowed art)
 
 The `the_*.png` sheets are copies of other sheets, used until the Lodge has its own art.

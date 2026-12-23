@@ -1484,7 +1484,8 @@ console.log("🎮 Game Simulator loaded");
     // Each sheet is 16 frames of 48x48 pixels in one row. It plays once.
     const FX_BASE   = RAW_BASE + 'assets/vfx/';
     const FX_FRAMES = 16;
-    const FX_MS     = 60;    // time per frame
+    const FX_MS     = 100;   // time per frame. Bigger = slower.
+    const FX_SIZE   = 1.8;   // effect size. Bigger = bigger.
     const fxImages  = {};
     let fxList = [];
 
@@ -1515,7 +1516,7 @@ console.log("🎮 Game Simulator loaded");
         if (frame >= FX_FRAMES) return false;
         const img = fxImage(fx.name);
         if (img.complete && img.naturalWidth) {
-          const size = SPRITE_DRAW_SIZE * 1.1;
+          const size = SPRITE_DRAW_SIZE * FX_SIZE;
           ctx.save();
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(img, frame * 48, 0, 48, 48, pos.x - size / 2, pos.y - size / 2, size, size);
@@ -2101,7 +2102,7 @@ console.log("🎮 Game Simulator loaded");
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
 
       if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
-      showCombatSpotlight(attackerKey, defenderKey);
+      showCombatSpotlight(attackerKey, defenderKey, o.ranged ? 'hit_sparks' : 'sword_slash');
       if (!o.ranged) playFx('sword_slash', defenderKey, attackerKey);
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
       if (r.damage > 0) {
@@ -3319,7 +3320,7 @@ console.log("🎮 Game Simulator loaded");
     let _previewAnimId   = null;
     let _spotlightAnimId = null;
 
-    function showCombatSpotlight(attackerKey, defenderKey) {
+    function showCombatSpotlight(attackerKey, defenderKey, hitFx) {
       if (_spotlightAnimId) { cancelAnimationFrame(_spotlightAnimId); _spotlightAnimId = null; }
       if (!sim.spriteSheet || !sim.spriteData) return;
 
@@ -3418,6 +3419,16 @@ console.log("🎮 Game Simulator loaded");
           drawSheetFrame(ctx, dSheet, aTurn ? 'idle' : 'attack', 'left', ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
           ring(W * 3 / 4, dColor);
         } else drawFighter(ctx, dDraw, dFrame, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
+
+        // The hit effect plays over the defender, once per exchange
+        const fx = fxImage(hitFx || 'hit_sparks');
+        if (fx.complete && fx.naturalWidth) {
+          const frame = Math.floor(turn / (SWING * 2) * FX_FRAMES);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(fx, frame * 48, 0, 48, 48, W * 3 / 4 - r * 1.3, H / 2 - r * 1.3, r * 2.6, r * 2.6);
+          ctx.restore();
+        }
 
         // VS
         ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
