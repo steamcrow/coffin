@@ -945,6 +945,7 @@ console.log("🎮 Game Simulator loaded");
 
       // Insert into queue after current unit
       state.queue.splice(state.queueIndex + 1, 0, { factionId: monsterFaction.id, unitId: unit.id });
+      playFx('arcane_portal', unitKey(monsterFaction.id, unit.id));
       showMonsterAlert(monsterDef);
     }
 
@@ -1219,6 +1220,7 @@ console.log("🎮 Game Simulator loaded");
       drawMaterials(ctx);
       drawDeathMarkers(ctx);
       drawUnits(ctx, timestamp);
+      drawFx(ctx, performance.now());
 
       ctx.restore();
 
@@ -1476,6 +1478,51 @@ console.log("🎮 Game Simulator loaded");
       const c = sheet.naturalWidth / 4;   // cell size
       ctx.drawImage(sheet, col * c, row * c, c, c, x - size / 2, y - size / 2, size, size);
       ctx.restore();
+    }
+
+    // ── SPECIAL EFFECTS (assets/vfx/<name>.png) ────────────────────────────
+    // Each sheet is 16 frames of 48x48 pixels in one row. It plays once.
+    const FX_BASE   = RAW_BASE + 'assets/vfx/';
+    const FX_FRAMES = 16;
+    const FX_MS     = 60;    // time per frame
+    const fxImages  = {};
+    let fxList = [];
+
+    function fxImage(name) {
+      if (!fxImages[name]) {
+        fxImages[name] = new Image();
+        fxImages[name].src = FX_BASE + name + '.png';
+      }
+      return fxImages[name];
+    }
+
+    // Play an effect on a unit. `waitFor` = a unit that must finish walking first.
+    function playFx(name, key, waitFor) {
+      if (!sim.unitPositions[key]) return;
+      fxImage(name);
+      fxList.push({ name, key, waitFor: waitFor || key, start: null });
+    }
+
+    function drawFx(ctx, now) {
+      fxList = fxList.filter(fx => {
+        const pos = sim.unitPositions[fx.key], walker = sim.unitPositions[fx.waitFor];
+        if (!pos) return false;
+        if (fx.start === null) {
+          if (walker && walker.targetX !== undefined) return true;
+          fx.start = now;
+        }
+        const frame = Math.floor(Math.max(0, now - fx.start) / FX_MS);
+        if (frame >= FX_FRAMES) return false;
+        const img = fxImage(fx.name);
+        if (img.complete && img.naturalWidth) {
+          const size = SPRITE_DRAW_SIZE * 1.1;
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(img, frame * 48, 0, 48, 48, pos.x - size / 2, pos.y - size / 2, size, size);
+          ctx.restore();
+        }
+        return true;
+      });
     }
 
     function drawUnits(ctx, timestamp) {
@@ -1993,6 +2040,7 @@ console.log("🎮 Game Simulator loaded");
       if (!f || f.st.out || amount <= 0) return;
       const newQ = Math.max(0, f.st.quality - amount);
       setUnitState(f.fid, f.uid, { quality: newQ, hurt: true });
+      playFx(newQ > 0 ? 'hit_sparks' : 'dash_dust', key);
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
       scoreKill(f.st.ghoul ? f.st.turned : f.fid, f.st.ghoul);
@@ -2054,6 +2102,7 @@ console.log("🎮 Game Simulator loaded");
 
       if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
       showCombatSpotlight(attackerKey, defenderKey);
+      if (!o.ranged) playFx('sword_slash', defenderKey, attackerKey);
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
       if (r.damage > 0) {
         simLog(a.unit.name + ' deals ' + r.damage + ' damage to ' + d.unit.name + '!' + notes +
@@ -2106,6 +2155,7 @@ console.log("🎮 Game Simulator loaded");
         if (shaken && once('rally')) {
           setUnitState(shaken.fid, shaken.uid, { shaken: false });
           simLog(f.unit.name + ' rallies ' + shaken.unit.name + '.', 'event');
+          playFx('level_up_pillar', shaken.key);
           return true;
         }
       }
@@ -2132,6 +2182,7 @@ console.log("🎮 Game Simulator loaded");
         if (roll.successes - (foe.unit.defense || 0) >= 2) {
           const victim = unitsNear(foe, Math.max(1, foe.unit.range || 0), true)[0];
           simLog(f.unit.name + ' takes control of ' + foe.unit.name + '!', 'event');
+          playFx('plasma_nova', foe.key);
           if (victim) resolveEngagement(foe.key, victim.key, false);
         } else {
           simLog(f.unit.name + ' fails to control ' + foe.unit.name + '.', 'event');
@@ -2140,6 +2191,7 @@ console.log("🎮 Game Simulator loaded");
         return true;
       }
       if (f.skills.has('brain_bloom') && reach > 0 && dist <= reach && once('bloom')) {
+        playFx('plasma_nova', foe.key);
         const r = resolveEngagement(f.key, foe.key, false, { ranged: true, noCover: true });
         if (r && r.damage > 0) applyShaken(foe.fid, foe.uid);
         addNoise(NOISE_VALUES.ability, 'Brain Bloom');
@@ -2149,6 +2201,7 @@ console.log("🎮 Game Simulator loaded");
         const m = rollWildMagic();
         sim.actor = f.fid;
         simLog(f.unit.name + ' unleashes wild magic! (rolled ' + m.roll + ')', 'event');
+        playFx('arcane_portal', f.key);
         if (m.selfDamage) {
           const bystanders = unitsNear(f, 3, true);
           damageUnit(f.key, m.selfDamage);
@@ -2158,6 +2211,7 @@ console.log("🎮 Game Simulator loaded");
         if (m.damage) {
           const next = m.splash ? unitsNear(foe, 1, true)[0] : null;
           simLog(foe.unit.name + ' takes ' + m.damage + ' magic damage.', 'combat');
+          playFx('lightning_strike', foe.key);
           damageUnit(foe.key, m.damage);
           if (profession(f.unit) === 'medium') awaken(f.key);
           if (next) damageUnit(next.key, m.splash);
@@ -2385,6 +2439,7 @@ console.log("🎮 Game Simulator loaded");
       setUnitState(f.fid, f.uid, { awake: true });
       const work = Object.values(f.unit.mech).find(m => m.trigger);
       simLog('✦ ' + f.unit.name + ' AWAKENS! (' + work.name.replace('Working — ', '') + ')', 'event');
+      playFx('level_up_pillar', key);
     }
 
     const materialAt = (f, m) => gridDist(P(f.pos).x, P(f.pos).y, m.x, MAP_SIZE - m.y);
@@ -2422,6 +2477,7 @@ console.log("🎮 Game Simulator loaded");
           shaken: trio.some(o => o.st.shaken && !arisen.special.includes('fearless')) };
         sim.unitPositions[unitKey(LODGE, id)] = { x: spot.x, y: spot.y, mapX: spot.x, mapY: MAP_SIZE - spot.y,
           animName: 'idle', frameIdx: 0, frameTimer: 0, vx: 0, vy: 0, status: 'idle' };
+        playFx('arcane_portal', unitKey(LODGE, id));
         stuff.forEach(m => { m.spent = true; m.holder = null; });
         trio.forEach(o => {
           [carriedBy(o.key), held(o.key, 'mort'), held(o.key, 'pearl')].forEach(item => {
@@ -2480,6 +2536,7 @@ console.log("🎮 Game Simulator loaded");
           const gain = Math.min(f.st.awake ? 2 : 1, hurt.unit.quality - hurt.st.quality);
           setUnitState(hurt.fid, hurt.uid, { quality: hurt.st.quality + gain });
           simLog(f.unit.name + ' heals ' + hurt.unit.name + ' (+' + gain + ').', 'event');
+          playFx('healing_aura', hurt.key);
           awaken(f.key);
           return true;
         }
@@ -2844,6 +2901,7 @@ console.log("🎮 Game Simulator loaded");
           if (/thyr/i.test(token.type + ' ' + token.label) &&
               !rollQualityDice(Math.max(0, dicePool(f.st) - 1)).successes) {
             simLog(f.unit.name + ' is burned by the Thyr!', 'combat');
+            playFx('fire_explosion', f.key);
             sim.actor = null;
             damageUnit(f.key, 2);
             return true;
@@ -2851,6 +2909,7 @@ console.log("🎮 Game Simulator loaded");
           token.carrier = f.key;
           token.controlled_by = null;
           simLog(f.unit.name + ' picks up ' + token.label + '.', 'event');
+          playFx('coin_burst', f.key);
           return true;
         }
       }
@@ -2862,6 +2921,7 @@ console.log("🎮 Game Simulator loaded");
             setUnitState(m.fid, m.uid, { friend: f.fid });
             setUnitState(f.fid, f.uid, { ward: m.key });
             simLog(f.unit.name + ' befriends ' + m.unit.name + '!', 'event');
+            playFx('healing_aura', m.key);
           } else {
             simLog(f.unit.name + ' fails to befriend ' + m.unit.name + '.', 'event');
           }
@@ -4224,6 +4284,7 @@ console.log("🎮 Game Simulator loaded");
         }
         placeMaterials();
         simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
+        fxList = [];
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }
         try { buildQueue(); }        catch(e) { throw new Error('buildQueue failed: ' + e.message); }
 
