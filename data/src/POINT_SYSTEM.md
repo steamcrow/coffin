@@ -348,6 +348,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Doom Mime | Monster Rangers | 170 | 170 |
 | Brine Diver | Monster Rangers | 180 | 180 |
 | Signal Ranger | Monster Rangers | 185 | 185 |
+| Skull Ranger | Monster Rangers | 170 | 170 |
 | Squab | Monsterology | 15 | 15 |
 | Chemist Lackey | Monsterology | 85 | 85 |
 | Devourer Adept | Monsterology | 85 | 85 |

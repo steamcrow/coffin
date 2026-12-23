@@ -14,3 +14,5 @@ Sheet format: 64 x 224 pixels, see-through background, 16 x 16 boxes, 4 frames p
 
 Some art here is from the "Creature Extended" pack by Electric Lemon Games (see `license.txt`).
 It may only be shared as part of a game or app.
+
+A unit uses the sheet named after it (Dust King = dust_king.png). Sonderbar Ghoul = sonderbar_ghoul.png. Bigger cells also work if the sheet is 4 cells wide and 14 tall (owlbear.png uses 24px cells).

@@ -1387,7 +1387,7 @@ console.log("🎮 Game Simulator loaded");
       if (!sheets[name]) {
         const img = new Image();
         sheets[name] = { img, ready: false };
-        img.onload = () => { sheets[name].ready = img.naturalWidth === 64 && img.naturalHeight === 224; };
+        img.onload = () => { sheets[name].ready = img.naturalWidth % 4 === 0 && img.naturalHeight === img.naturalWidth / 4 * 14; };
         img.onerror = () => { sheets[name].missing = true; };
         img.src = SHEET_BASE + name + '.png';
       }
@@ -1418,7 +1418,8 @@ console.log("🎮 Game Simulator loaded");
       }
       ctx.save();
       ctx.imageSmoothingEnabled = false;                        // keep pixel art crisp
-      ctx.drawImage(sheet, col * 16, row * 16, 16, 16, x - size / 2, y - size / 2, size, size);
+      const c = sheet.naturalWidth / 4;   // cell size
+      ctx.drawImage(sheet, col * c, row * c, c, c, x - size / 2, y - size / 2, size, size);
       ctx.restore();
     }
 
@@ -1428,7 +1429,7 @@ console.log("🎮 Game Simulator loaded");
       Object.entries(sim.unitPositions).forEach(([key, pos]) => {
         if (pos && pos.fellAt !== undefined && timestamp - pos.fellAt < FALL_TIME) {
           const [ffid, fuid] = key.split('::');
-          const sheet = getSheet(getUnitById(getFactionById(ffid), fuid));
+          const sheet = getSheet(fighter(key)?.unit);
           if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, SPRITE_DRAW_SIZE);
           return;
         }
@@ -1496,7 +1497,7 @@ console.log("🎮 Game Simulator loaded");
 
         // Draw sprite OR colored circle fallback
         const frame = animName ? getSpriteFrame(animName, pos.frameIdx) : null;
-        const sheet = getSheet(unit);
+        const sheet = getSheet(fighter(key).unit);
         if (sheet) {
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
@@ -1718,7 +1719,7 @@ console.log("🎮 Game Simulator loaded");
     // ═════════════════════════════════════════════════════════════════════════
 
     // Whose side a model fights on. A befriended monster joins the Rangers.
-    function sideOf(key) { return state.unitState[key]?.friend || key.split('::')[0]; }
+    function sideOf(key) { const st = state.unitState[key]; return st?.friend || st?.turned || key.split('::')[0]; }
 
     function findNearestEnemy(fid, pos) {
       // Find closest unit from a different faction
@@ -1802,7 +1803,7 @@ console.log("🎮 Game Simulator loaded");
       if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
       const roll = rollQualityDice(dicePool(a.st, bonus));
 
-      let defense = d.unit.defense || 0;
+      let defense = (d.unit.defense || 0) + (d.st.defBonus || 0);
       if (o.ranged && o.cover && !o.noCover && !a.skills.has('sonic') && !a.skills.has('ignores_cover')) defense += 1;
       if (o.shieldAura) defense += 1;
       defense = Math.max(0, defense - levelOf(a.skills, 'pierce'));
@@ -1863,9 +1864,10 @@ console.log("🎮 Game Simulator loaded");
     // Everything the rules need to know about one unit on the table.
     function fighter(key) {
       const [fid, uid] = key.split('::');
-      const unit = getUnitById(getFactionById(fid), uid);
+      const base = getUnitById(getFactionById(fid), uid);
       const st   = getUnitState(fid, uid);
-      if (!unit || !st) return null;
+      if (!base || !st) return null;
+      const unit = st.ghoul ? Object.assign({}, base, { name: 'Sonderbar Ghoul' }) : base;
       return { key, fid, uid, unit, st, skills: skillsOf(unit), pos: sim.unitPositions[key] };
     }
 
@@ -2011,6 +2013,20 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // Skills that use one action instead of a normal attack. Returns true if used.
+    // 3-6: the Plugugly grows stronger. 1-2: it becomes an enemy Sonderbar Ghoul.
+    function sonderbarInject(f, plug, roll) {
+      const head = f.unit.name + ' injects ' + plug.unit.name + ' (rolled ' + roll + '): ';
+      if (roll >= 3) {
+        setUnitState(plug.fid, plug.uid, { boosted: true, quality: plug.st.quality + 2, defBonus: 1 });
+        simLog(head + '+2 Quality, +1 Defense!', 'event');
+        return;
+      }
+      // It joins whoever is closest among the Scientist's enemies.
+      const n = findNearestEnemy(sideOf(f.key), P(plug.pos));
+      setUnitState(plug.fid, plug.uid, { ghoul: true, turned: n.key ? sideOf(n.key) : 'ghoul' });
+      simLog(head + 'it turns into a Sonderbar Ghoul!', 'event');
+    }
+
     function useSpecialAction(f, foe, used) {
       const dist  = foe ? inchesBetween(f.pos, foe.pos) : Infinity;
       const reach = f.unit.range || 0;
@@ -2021,6 +2037,16 @@ console.log("🎮 Game Simulator loaded");
         if (shaken && once('rally')) {
           setUnitState(shaken.fid, shaken.uid, { shaken: false });
           simLog(f.unit.name + ' rallies ' + shaken.unit.name + '.', 'event');
+          return true;
+        }
+      }
+      // Sonderbar Injection: once a game, with a Chemist Lackey and a Plugugly adjacent.
+      if (f.skills.has('sonderbar_injection') && !f.st.injected && !f.st.turned) {
+        const close = unitsNear(f, 1.5, true);
+        const plug = close.find(o => skillKey(o.unit.name) === 'plugugly' && !o.st.boosted);
+        if (plug && close.some(o => skillKey(o.unit.name) === 'chemist_lackey') && once('inject')) {
+          setUnitState(f.fid, f.uid, { injected: true });
+          sonderbarInject(f, plug, Math.floor(Math.random() * 6) + 1);
           return true;
         }
       }
@@ -2175,8 +2201,8 @@ console.log("🎮 Game Simulator loaded");
 
       while (actions-- > 0 && !getUnitState(fid, uid).out) {
         const foe = nearestFoe();
-        if (doGoalAction(f, used)) { slowIfCarrying(); continue; }
-        const errand = hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null;
+        if (!f.st.turned && doGoalAction(f, used)) { slowIfCarrying(); continue; }
+        const errand = !f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null;
         if (errand && canMove() && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
           const step = moveUnitToward(key, errand.x, errand.y, speed);
           if (step) {
@@ -2377,7 +2403,7 @@ console.log("🎮 Game Simulator loaded");
             state.streak[once] = mid?.controlled_by === fa.id ? (state.streak[once] || 0) + 1 : 0;
             if (state.streak[once] === r.need) award(fa.id, r.vp, g.name);
           }
-          if (r.kind === 'alive' && last && getActiveUnits(fa).filter(u => !getUnitState(fa.id, u.id).friend).length >= r.need) award(fa.id, r.vp, g.name);
+          if (r.kind === 'alive' && last && getActiveUnits(fa).filter(u => !getUnitState(fa.id, u.id).friend && !getUnitState(fa.id, u.id).turned).length >= r.need) award(fa.id, r.vp, g.name);
         });
       });
       refreshScore();
@@ -2469,7 +2495,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     function canBefriend(f, m) {
-      if (!m || m.st.friend || !getFactionById(m.fid)?.isMonster || !getFactionById(m.fid).isNPC) return false;
+      if (!m || m.st.friend || m.st.turned || !getFactionById(m.fid)?.isMonster || !getFactionById(m.fid).isNPC) return false;
       const tags = new Set([].concat(m.unit.unit_tags || []).map(skillKey));
       if (tags.has('vendor')) return false;
       const flags = [].concat(m.unit.flags || []);
@@ -2557,7 +2583,7 @@ console.log("🎮 Game Simulator loaded");
     // Enemy Grunts block control, but Grunts never control.
     function updateControl() {
       const near = Object.keys(sim.unitPositions).map(fighter)
-        .filter(o => o && o.pos && !o.st.out && !o.pos.staged && !o.st.friend);
+        .filter(o => o && o.pos && !o.st.out && !o.pos.staged && !o.st.friend && !o.st.turned);
       (state.objectives || []).forEach(obj => {
         if (obj.gone || obj.carrier) { obj.controlled_by = null; return; }
         const count = {}, grunts = new Set();
@@ -2590,7 +2616,7 @@ console.log("🎮 Game Simulator loaded");
     // Where should this unit walk? Returns canvas {x, y}, or null to hold position.
     function pickGoal(f, foe) {
       const toFoe = foe ? P(foe.pos) : { x: MAP_SIZE / 2, y: MAP_SIZE / 2 };
-      if (f.st.friend) return toFoe;
+      if (f.st.friend || f.st.turned) return toFoe;
       if (!canWin(getFactionById(f.fid))) return toFoe;
       const objs = state.objectives || [];
       const mine = objs.find(o => o.controlled_by === f.fid && inchesToObjective(f.pos, o) <= CONTROL_INCHES);
@@ -2931,8 +2957,8 @@ console.log("🎮 Game Simulator loaded");
       const dAnim = dSet && sim.spriteData[dSet.attack] ? sim.spriteData[dSet.attack] : null;
       const aIdle = aSet && sim.spriteData[aSet.idle]   ? sim.spriteData[aSet.idle]   : null;
       const dIdle = dSet && sim.spriteData[dSet.idle]   ? sim.spriteData[dSet.idle]   : null;
-      const aSheet = getSheet(getUnitById(aFaction, aUid));
-      const dSheet = getSheet(getUnitById(dFaction, dUid));
+      const aSheet = getSheet(fighter(unitKey(aFaction.id, aUid))?.unit);
+      const dSheet = getSheet(fighter(unitKey(dFaction.id, dUid))?.unit);
 
       // Use attack anim if available, else fall back to idle
       const aDraw = aAnim || aIdle;
@@ -3024,7 +3050,7 @@ console.log("🎮 Game Simulator loaded");
       if (!previewCanvas) return;
       if (_previewAnimId) cancelAnimationFrame(_previewAnimId);
 
-      const unit = getUnitById(getFactionById(fid), uid);
+      const unit = fighter(unitKey(fid, uid))?.unit || getUnitById(getFactionById(fid), uid);
       getSheet(unit);   // start loading
       if (skillKey(unit?.name || '') && sheets[skillKey(unit.name)]) {
         const draw = ts => {
