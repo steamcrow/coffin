@@ -271,7 +271,7 @@
       "_id": "R-ABIL-H-MISMANAGED-ASSET",
       "timing": "passive",
       "desc_short": "High-value liability.",
-      "desc_long": "Passive. If this unit is destroyed before Round 4, your faction loses 5 Victory Points."
+      "desc_long": "Passive. If this unit is destroyed before Round 6, your faction loses 5 Victory Points."
     },
     "anchor": {
       "group": "shared",

@@ -2586,8 +2586,9 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // ── SCORING (data/src/05_quickstart.json) ──────────────────────────────
-    // 3 Objectives, 4 rounds. Most Objectives at the end of Round 4 wins.
-    const LAST_ROUND = 4;
+    // 3 Objectives, 6 rounds. Most Objectives at the end of Round 6 wins.
+    const LAST_ROUND = 6;
+    const MAX_ROUND_PAYS = 4;   // an "every round" goal pays at most this many times
     const CONTROL_INCHES = 3;
 
     // Every faction in the scenario can win, Monsters included. Wandering encounter
@@ -2647,7 +2648,7 @@ console.log("🎮 Game Simulator loaded");
       if ((m = t.match(/(\d+) VP if (\d+)\+ monster units alive/i))) return { kind: 'alive', vp: +m[1], need: +m[2] };
       if ((m = t.match(/(\d+) VP if you hold all objectives/i))) return { kind: 'all', vp: +m[1] };
       if ((m = t.match(/(\d+) VP if .*holds center objective for (\d+)/i))) return { kind: 'centre', vp: +m[1], need: +m[2] };
-      if ((m = t.match(/(\d+) VP if Boss exits with .*?before Round (\d+)/i))) return { kind: 'boss', vp: +m[1], before: +m[2] };
+      if ((m = t.match(/(\d+) VP if Boss exits with .*?before Round (\d+)/i))) return { kind: 'boss', vp: +m[1], before: LAST_ROUND };
       if ((m = t.match(/(\d+) VP if all objectives extracted/i))) return { kind: 'allout', vp: +m[1] };
       if ((m = t.match(/(\d+) VP per monster safely escorted off/i))) {
         return { kind: 'escort', vp: +m[1], ally: +(t.match(/(\d+) VP if befriended and fighting/i)?.[1] || 0) };
@@ -2658,7 +2659,7 @@ console.log("🎮 Game Simulator loaded");
       if (!m) return null;
       if (/extract|exit with it|off board/i.test(t) &&
           !/\bper\b|monster|vehicle|animal|specimen|captive|entit|deny|denied|prevent|first faction/i.test(t)) {
-        return { kind: 'extract', vp: +m[1], before: +(t.match(/before Round (\d+)/i)?.[1] || 99) };
+        return { kind: 'extract', vp: +m[1], before: /before Round \d+/i.test(t) ? LAST_ROUND : 99 };
       }
       if (/per round (you )?(control|controlled|territory held)/i.test(t)) return { kind: 'round', vp: +m[1] };
       if (/\bper\b|escort|extract|exit|convert|befriend|avoid|redirect|destroy|captur|terrain|if /i.test(t)) return null;
@@ -2699,7 +2700,10 @@ console.log("🎮 Game Simulator loaded");
           const r = readGoal(g.text);
           if (!r) return;
           const once = fa.id + ':' + g.name;
-          if (r.kind === 'round' && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
+          if (r.kind === 'round' && holds(fa.id, g.group) && (state.scored[once] || 0) < MAX_ROUND_PAYS) {
+            state.scored[once] = (state.scored[once] || 0) + 1;
+            award(fa.id, r.vp, g.name);
+          }
           if (r.kind === 'end' && last && holds(fa.id, g.group)) award(fa.id, r.vp, g.name);
           if (r.kind === 'escort' && r.ally && last) {
             onTable().filter(o => o.st.friend === fa.id)
@@ -2975,7 +2979,7 @@ console.log("🎮 Game Simulator loaded");
       root.appendChild(el);
     }
 
-    // Is the game over? It ends after Round 4, or if every model is gone.
+    // Is the game over? It ends after Round 6, or if every model is gone.
     function checkGameOver() {
       if (state.over) return true;
       updateControl();

@@ -199,7 +199,7 @@ console.log('[FIRE] cc_loader_core.js EXECUTING \u2014 LAYER 3');
       helpTitle: 'Game Simulator',
       helpBody: [
         'Watch the computer play your scenario, using the rosters you saved. Pick a scenario and a map, then press Auto.',
-        'A game lasts 4 rounds. Each faction scores its own goals from the scenario, and the most Victory Points wins.',
+        'A game lasts 6 rounds. Each faction scores its own goals from the scenario, and the most Victory Points wins.',
         '<strong>Still testing:</strong> Some skills are not simulated yet, and units can see through buildings.',
       ]
     }

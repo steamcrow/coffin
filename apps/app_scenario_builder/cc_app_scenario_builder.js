@@ -1163,7 +1163,7 @@ console.log("🎲 Scenario Builder app loaded");
         default:            { name: 'Gather Research Data',        vp: '+3 VP — objective studied and documented' },
       },
       shine_riders: {
-        wrecked_engine:     { name: 'Strip and Bolt',              vp: '+4 VP if Boss exits with parts before Round 4' },
+        wrecked_engine:     { name: 'Strip and Bolt',              vp: '+4 VP if Boss exits with parts before Round 6' },
         scattered_crates:   { name: 'Grab the Best, Leave the Rest',vp: '+3 VP per high-value crate extracted fast' },
         derailed_cars:      { name: 'Loot the Wreck First',        vp: '+2 VP per car looted before others arrive' },
         cargo_vehicle:      { name: 'Take the Wheel',              vp: '+5 VP if vehicle hijacked and off board' },
@@ -1174,7 +1174,7 @@ console.log("🎲 Scenario Builder app loaded");
         land_marker:        { name: 'Sell the Deed',               vp: '+3 VP — claim marker and exit with it' },
         command_structure:  { name: 'Strip the Post',              vp: '+3 VP — loot the structure and run' },
         stored_supplies:    { name: 'Empty the Cache',             vp: '+2 VP per supply cache looted' },
-        artifact:           { name: 'Fence the Artifact',          vp: '+5 VP if artifact off board before Round 4' },
+        artifact:           { name: 'Fence the Artifact',          vp: '+5 VP if artifact off board before Round 6' },
         captive_entity:     { name: 'Sell the Captive',            vp: '+4 VP if entity extracted alive' },
         fortified_position: { name: 'Use It Then Lose It',         vp: '+2 VP while held, +3 VP if abandoned intact' },
         tainted_ground:     { name: 'Exploit the Chaos',           vp: '+3 VP — use taint zone to flush enemies' },
@@ -1205,9 +1205,9 @@ console.log("🎲 Scenario Builder app loaded");
         scattered_crates:   { name: 'Investigate and Destroy',     vp: '+2 VP per unfamiliar object destroyed' },
         derailed_cars:      { name: 'Reclaim the Ground',          vp: '+3 VP — wreck zone clear of enemies at end' },
         cargo_vehicle:      { name: 'Disable the Threat',          vp: '+4 VP if vehicle destroyed or immobilised' },
-        pack_animals:       { name: 'Defend the Territory',        vp: '+2 VP per round zone held uncontested' },
-        ritual_site:        { name: 'Sacred Ground — Drive Them Out',vp: '+4 VP — site cleared by Round 4' },
-        ritual_circle:      { name: 'Nesting Ground — Hold It',    vp: '+3 VP per round circle uncontested' },
+        pack_animals:       { name: 'Defend the Territory',        vp: '+2 VP per round zone held uncontested (pays 4 times at most)' },
+        ritual_site:        { name: 'Sacred Ground — Drive Them Out',vp: '+4 VP — site cleared by Round 6' },
+        ritual_circle:      { name: 'Nesting Ground — Hold It',    vp: '+3 VP per round circle uncontested (pays 4 times at most)' },
         thyr_cache:         { name: 'Guard the Canyon Body',       vp: '+3 VP — Thyr undisturbed at game end' },
         land_marker:        { name: 'Feeding Ground — No Trespass',vp: '+2 VP per enemy driven off marker zone' },
         command_structure:  { name: 'Tear It Down',                vp: '+4 VP if structure destroyed' },
@@ -1217,7 +1217,7 @@ console.log("🎲 Scenario Builder app loaded");
         fortified_position: { name: 'Deny the High Ground',        vp: '+3 VP — position held by monsters for 2 rounds' },
         tainted_ground:     { name: 'The Water Is Wrong — Attack', vp: '+3 VP per enemy model downed near taint zone' },
         evacuation_point:   { name: 'Block the Exit',              vp: '+3 VP — exit denied to enemies for 3 rounds' },
-        default:            { name: 'The Canyon Was Here First',   vp: '+2 VP per round territory held' },
+        default:            { name: 'The Canyon Was Here First',   vp: '+2 VP per round territory held (pays 4 times at most)' },
       },
     };
 
@@ -2786,7 +2786,7 @@ console.log("🎲 Scenario Builder app loaded");
         shine_riders: {
           name: 'The Getaway',
           desc: 'Extract the highest-value objective and get your Boss off the board.',
-          vp:   `${danger * 3} VP if Boss exits with extracted resource before Round 4`
+          vp:   `${danger * 3} VP if Boss exits with extracted resource before Round 6`
         },
         crow_queen: {
           name: 'Canyon Remembers',
