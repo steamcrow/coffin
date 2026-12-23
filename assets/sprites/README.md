@@ -25,3 +25,9 @@ To swap one, replace the unit's PNG.
 - **Monsterology:** Squab = Grym, Chemist Lackey = Nyro, Devourer Adept = Khali, Plugugly = Hark, Scientist = Artun, Hexan = Hana, Jäger = Janik, House Elder = Reza, Feast Bishop = Serek
 - **Liberty Corps:** Patriot Asset = Julz, Steam Constable = Grym, Field Technician = Nyro, Liberty Corps Detective = Janik, Warrant Officer = Hana, Marksman Contractor = Hark, Riot Harmonist = Vash, Liberty Corps Judge = Artun, Uncle Liberty = Reza
 - **Crow Queen:** The Regent Black = Khali, The High Executioner = Serek, The High Huntsman = Grym, The Court Jester = Julz, The Dark Skald = Nyro, Ladies in Waiting = Seza
+
+## Eaters of Thyr (borrowed art)
+
+The `the_*.png` sheets are copies of other sheets, used until the Lodge has its own art.
+Doctor = Field Technician, Singer = Riot Harmonist, Artist = Sixgun Bruja, Architect = Liberty Corps Detective,
+Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Owlbear, Pale One = Wailing Haunt, Tall King = Dust King.

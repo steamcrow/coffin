@@ -489,6 +489,7 @@ console.log("🎮 Game Simulator loaded");
           weapon_properties: item.weapon_properties ||
             (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.weapon_properties || [],
           special: _skills,
+          mech:    (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.special_mechanics || null,
           isTitan: item.isTitan   || false,
         };
       }).filter(Boolean);
@@ -500,9 +501,18 @@ console.log("🎮 Game Simulator loaded");
         color: meta.color || '#888',
         isMonster: meta.isMonster || false,
         isNPC, logoUrl: LOGO_BASE + factionId + '_logo.svg',
-        allUnits, deployIndex: 0,
+        allUnits, summons: summonsOf(factionData), deployIndex: 0,
       };
     }
+
+    const toUnit = (u, i) => ({
+      id: u.id || `unit_${i}`, name: u.name, lore: u.lore || null, type: u.type || null,
+      quality: u.quality, move: u.move, defense: u.defense || null, range: u.range || null,
+      cost: u.cost || null, weapon: u.weapon || null, weapon_properties: u.weapon_properties || [],
+      special: u.abilities || [], mech: u.special_mechanics || null,
+    });
+    // Summoned units (the Arisen) are kept aside until they are made.
+    const summonsOf = data => (data?.units || []).filter(u => u.composition?.purchasable === false).map(toUnit);
 
     function buildFactionEntry(factionId, factionData, isNPC, isMonster) {
       const meta = FACTION_META[factionId] || {};
@@ -520,6 +530,7 @@ console.log("🎮 Game Simulator loaded");
         weapon:  u.weapon   || null,
         weapon_properties: u.weapon_properties || [],
         special: u.special  || u.abilities || [],
+        mech:    u.special_mechanics || null,
         isTitan: u.titan    || false,
       }));
       return {
@@ -527,7 +538,7 @@ console.log("🎮 Game Simulator loaded");
         color: meta.color || '#888',
         isMonster: isMonster ?? meta.isMonster ?? false,
         isNPC, logoUrl: LOGO_BASE + factionId + '_logo.svg',
-        allUnits, deployIndex: 0,
+        allUnits, summons: summonsOf(factionData), deployIndex: 0,
       };
     }
 
@@ -1168,6 +1179,7 @@ console.log("🎮 Game Simulator loaded");
       drawTerrain(ctx);
       drawRuler(ctx);
       drawObjectives(ctx);
+      drawMaterials(ctx);
       drawDeathMarkers(ctx);
       drawUnits(ctx, timestamp);
 
@@ -1874,7 +1886,12 @@ console.log("🎮 Game Simulator loaded");
       const st   = getUnitState(fid, uid);
       if (!base || !st) return null;
       const unit = st.ghoul ? Object.assign({}, base, { name: 'Sonderbar Ghoul' }) : base;
-      return { key, fid, uid, unit, st, skills: skillsOf(unit), pos: sim.unitPositions[key] };
+      const skills = skillsOf(unit);
+      if (st.awake) Object.values(unit.mech || {}).forEach(m => {
+        (m.replaces_abilities || []).forEach(a => skills.delete(skillKey(a)));
+        (m.grants_abilities || []).forEach(a => skills.add(skillKey(a)));
+      });
+      return { key, fid, uid, unit, st, skills, pos: sim.unitPositions[key] };
     }
 
     // Living units on the table within `inches` of a unit (friends or enemies).
@@ -1929,7 +1946,7 @@ console.log("🎮 Game Simulator loaded");
         setUnitState(fid, uid, { commandRound: state.round });
         held = test();
       }
-      if (!held) applyShaken(fid, uid);
+      if (!held) { applyShaken(fid, uid); soulSiphon(f); }
       return held;
     }
 
@@ -1942,6 +1959,12 @@ console.log("🎮 Game Simulator loaded");
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
       scoreKill(f.st.ghoul ? f.st.turned : f.fid, f.st.ghoul);
+      const fallen = f.pos && P(f.pos);
+      (state.materials || []).filter(m => m.holder === key).forEach(m => {
+        m.holder = null;
+        if (fallen) { m.x = fallen.x; m.y = MAP_SIZE - fallen.y; }
+      });
+      if (fallen && lodgeOn() && getFactionById(f.fid)?.isMonster) addMaterial('mort', fallen.x, fallen.y);
       const dropped = carriedBy(key);
       if (dropped) {
         if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
@@ -1998,6 +2021,7 @@ console.log("🎮 Game Simulator loaded");
         simLog(a.unit.name + ' deals ' + r.damage + ' damage to ' + d.unit.name + '!' + notes +
                ' (Q' + Math.max(0, d.st.quality - r.damage) + ' left)', 'combat');
         damageUnit(defenderKey, r.damage);
+        if (profession(a.unit) === 'singer') awaken(a.key);
         const after = getUnitState(d.fid, d.uid);
         if (!after.out) testMorale(d.fid, d.uid);
         if (!after.out && !o.ranged && a.skills.has('venom') && !d.skills.has('bloodless')) {
@@ -2012,6 +2036,7 @@ console.log("🎮 Game Simulator loaded");
         const authority = unitsNear(d, 6, true).some(x => x.skills.has('authority'));
         if ((a.skills.has('hex') || a.skills.has('suppression')) && !authority) {
           setUnitState(d.fid, d.uid, { rattled: true });
+          if (profession(a.unit) === 'artist') awaken(a.key);
         }
         if (a.skills.has('pinning_shot') && skillKey(d.unit.type) !== 'titan') setUnitState(d.fid, d.uid, { pinned: true });
       }
@@ -2096,6 +2121,7 @@ console.log("🎮 Game Simulator loaded");
           const next = m.splash ? unitsNear(foe, 1, true)[0] : null;
           simLog(foe.unit.name + ' takes ' + m.damage + ' magic damage.', 'combat');
           damageUnit(foe.key, m.damage);
+          if (profession(f.unit) === 'medium') awaken(f.key);
           if (next) damageUnit(next.key, m.splash);
           if (!getUnitState(foe.fid, foe.uid).out) testMorale(foe.fid, foe.uid);
         }
@@ -2207,8 +2233,10 @@ console.log("🎮 Game Simulator loaded");
 
       while (actions-- > 0 && !getUnitState(fid, uid).out) {
         const foe = nearestFoe();
+        if (lodgeAction(f, used)) { Object.assign(f, fighter(key)); continue; }
         if (!f.st.turned && doGoalAction(f, used)) { slowIfCarrying(); continue; }
-        const errand = !f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null;
+        const errand = lodgeErrand(f) ||
+          (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null);
         if (errand && canMove() && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
           const step = moveUnitToward(key, errand.x, errand.y, speed);
           if (step) {
@@ -2282,6 +2310,241 @@ console.log("🎮 Game Simulator loaded");
       }, attacked ? 1200 : 500);
     }
 
+    // ── THE LODGE (Eaters of Thyr) ──────────────────────────────────────────
+    // Members "Awaken" by doing their Working. Three Awakened members of one
+    // recipe, within 3", holding 1 Mort and 1 Thyr Pearl, merge into an Arisen.
+    const LODGE = 'eaters_of_thyr';
+    const profession = u => skillKey(u?.name || '').replace(/^the_/, '');
+    const isMember = f => f && f.fid === LODGE && Object.values(f.unit.mech || {}).some(m => m.trigger);
+    const lodgeOn = () => state.factions.some(fa => fa.id === LODGE);
+    const members = () => onTable().filter(isMember);
+    const held = (key, kind) => (state.materials || []).find(m => m.holder === key && !m.spent && (!kind || m.kind === kind));
+    const looseStuff = kind => (state.materials || []).filter(m => !m.holder && !m.spent && m.kind === kind);
+    const stuffName = kind => kind === 'mort' ? 'Mort' : 'a Thyr Pearl';
+    const recipes = () => (getFactionById(LODGE)?.summons || []).map(a => ({
+      arisen: a, needs: Object.values(a.mech || {}).find(m => m.recipe)?.recipe || [] })).filter(r => r.needs.length);
+
+    function addMaterial(kind, x, y) {
+      (state.materials = state.materials || []).push({ kind, x, y: MAP_SIZE - y, holder: null, spent: false });
+    }
+
+    // Scenario caches: 2 Mort and 2 Pearls near the middle of the table.
+    function placeMaterials() {
+      state.materials = [];
+      if (!lodgeOn()) return;
+      const mid = MAP_SIZE / 2;
+      [['mort', -6, 3], ['mort', 6, -3], ['pearl', -3, -4], ['pearl', 3, 4]].forEach(([kind, dx, dy]) => {
+        const s = freeSpot(mid + dx * GRID_PX, mid + dy * GRID_PX);
+        addMaterial(kind, s.x, s.y);
+      });
+    }
+
+    function awaken(key) {
+      const f = fighter(key);
+      if (!isMember(f) || f.st.awake || f.st.out) return;
+      setUnitState(f.fid, f.uid, { awake: true });
+      const work = Object.values(f.unit.mech).find(m => m.trigger);
+      simLog('✦ ' + f.unit.name + ' AWAKENS! (' + work.name.replace('Working — ', '') + ')', 'event');
+    }
+
+    const materialAt = (f, m) => gridDist(P(f.pos).x, P(f.pos).y, m.x, MAP_SIZE - m.y);
+
+    // Three living, Awakened members of this recipe, one of them `f` (null if none).
+    function trioFor(f, needs) {
+      if (!needs.includes(profession(f.unit))) return null;
+      const trio = [f];
+      for (const job of needs.filter(n => n !== profession(f.unit))) {
+        const pick = members().filter(o => o.st.awake && profession(o.unit) === job && !o.st.panicked)
+          .sort((a, b) => inchesBetween(f.pos, a.pos) - inchesBetween(f.pos, b.pos))[0];
+        if (!pick) return null;
+        trio.push(pick);
+      }
+      return trio;
+    }
+
+    function communion(f) {
+      if (!f.st.awake || f.st.panicked) return false;
+      for (const { arisen, needs } of recipes()) {
+        const trio = trioFor(f, needs);
+        if (!trio) continue;
+        const close = trio.every(a => trio.every(b => a === b || inchesBetween(a.pos, b.pos) <= 3));
+        const engaged = trio.some(a => unitsNear(a, 1, false).length);
+        const stuff = ['mort', 'pearl'].map(kind => trio.map(o => held(o.key, kind)).find(Boolean));
+        if (!close || engaged || !stuff.every(Boolean)) continue;
+
+        const faction = getFactionById(LODGE);
+        const id = arisen.id + '_' + faction.allUnits.length;
+        const quality = Math.min(arisen.quality, trio.reduce((sum, o) => sum + o.st.quality, 0));
+        const spot = P(f.pos);
+        faction.allUnits.push(Object.assign({}, arisen, { id }));
+        // activated: it first acts next round
+        state.unitState[unitKey(LODGE, id)] = { quality, out: false, activated: true, lastRoll: null,
+          shaken: trio.some(o => o.st.shaken && !arisen.special.includes('fearless')) };
+        sim.unitPositions[unitKey(LODGE, id)] = { x: spot.x, y: spot.y, mapX: spot.x, mapY: MAP_SIZE - spot.y,
+          animName: 'idle', frameIdx: 0, frameTimer: 0, vx: 0, vy: 0, status: 'idle' };
+        stuff.forEach(m => { m.spent = true; m.holder = null; });
+        trio.forEach(o => {
+          [carriedBy(o.key), held(o.key, 'mort'), held(o.key, 'pearl')].forEach(item => {
+            if (!item) return;
+            item.x = spot.x; item.y = MAP_SIZE - spot.y;
+            item.carrier = null; item.holder = null;
+          });
+          // Merged, not killed: no death score and no morale tests
+          setUnitState(o.fid, o.uid, { out: true, merged: true });
+          o.pos.status = 'routed';
+        });
+        simLog('👁 GRAND COMMUNION! ' + trio.map(o => o.unit.name).join(' + ') + ' become ' + arisen.name +
+               ' (Q' + quality + ')', 'round');
+        const goals = goalsFor(LODGE) || [];
+        goals.forEach(g => {
+          const r = readGoal(g.text), once = LODGE + ':' + g.name;
+          if (r?.kind !== 'manifest' || state.scored[once]) return;
+          state.scored[once] = true;
+          award(LODGE, r.vp, g.name);
+        });
+        refreshScore();
+        return true;
+      }
+      return false;
+    }
+
+    // Lodge jobs that take one action. Returns true if it used the action.
+    function lodgeAction(f, used) {
+      if (!isMember(f) || f.st.turned) return false;
+      if (communion(f)) return true;
+      const job = profession(f.unit);
+
+      const find = (state.materials || []).find(m => !m.spent && !m.holder && !held(f.key, m.kind) && materialAt(f, m) <= 1);
+      if (find && !used.has('gather')) {
+        used.add('gather');
+        find.holder = f.key;
+        simLog(f.unit.name + ' gathers ' + stuffName(find.kind) + '.', 'event');
+        if (job === 'undertaker' && find.kind === 'mort') awaken(f.key);
+        return true;
+      }
+      // Take an item from a member standing next to you, so the trio has both
+      if (f.st.awake && !used.has('take')) {
+        const give = unitsNear(f, 1.5, true).filter(isMember).map(o => held(o.key)).find(m => m && !held(f.key, m.kind));
+        const inTrio = recipes().some(r => trioFor(f, r.needs));
+        if (give && inTrio && !recipes().some(r => trioFor(f, r.needs)?.some(o => o.key === give.holder))) {
+          used.add('take');
+          give.holder = f.key;
+          simLog(f.unit.name + ' is handed ' + stuffName(give.kind) + '.', 'event');
+          return true;
+        }
+      }
+      if (f.skills.has('heal') && !used.has('heal')) {
+        const hurt = unitsNear(f, 1.5, true).find(o => o.st.quality < o.unit.quality);
+        if (hurt) {
+          used.add('heal');
+          const gain = Math.min(f.st.awake ? 2 : 1, hurt.unit.quality - hurt.st.quality);
+          setUnitState(hurt.fid, hurt.uid, { quality: hurt.st.quality + gain });
+          simLog(f.unit.name + ' heals ' + hurt.unit.name + ' (+' + gain + ').', 'event');
+          awaken(f.key);
+          return true;
+        }
+      }
+      if (job === 'architect' && !f.st.awake &&
+          (state.objectives || []).some(o => !o.gone && inchesToObjective(f.pos, o) <= 1)) {
+        simLog(f.unit.name + ' studies the site.', 'event');
+        awaken(f.key);
+        return true;
+      }
+      return false;
+    }
+
+    // Where a Lodge member should walk (null = no Lodge job right now).
+    function lodgeErrand(f) {
+      if (!isMember(f) || f.st.turned) return null;
+      const job = profession(f.unit);
+      const toStuff = m => ({ x: m.x, y: MAP_SIZE - m.y, errand: true });
+      const nearest = list => list.sort((a, b) => materialAt(f, a) - materialAt(f, b))[0];
+      const toModel = o => ({ x: P(o.pos).x, y: P(o.pos).y, errand: true });
+
+      if (job === 'undertaker' && !f.st.awake) {
+        const m = nearest(looseStuff('mort'));
+        if (m) return toStuff(m);
+      }
+      // Fetch whatever the Lodge is missing, if you are the closest free member
+      for (const kind of ['pearl', 'mort']) {
+        if (members().some(o => held(o.key, kind))) continue;
+        const m = nearest(looseStuff(kind));
+        if (m && !members().some(o => o.key !== f.key && !held(o.key) && materialAt(o, m) < materialAt(f, m))) return toStuff(m);
+      }
+      if (job === 'doctor') {
+        const hurt = unitsNear(f, 10, true).find(o => o.st.quality < o.unit.quality);
+        if (hurt) return toModel(hurt);
+      }
+      if (job === 'architect' && !f.st.awake) {
+        const o = (state.objectives || []).filter(x => !x.gone)
+          .sort((a, b) => inchesToObjective(f.pos, a) - inchesToObjective(f.pos, b))[0];
+        if (o) return { x: o.x, y: MAP_SIZE - o.y, errand: true };
+      }
+      const carrying = held(f.key);
+      for (const { needs } of recipes()) {
+        // A carrier outside the recipe brings the item over to it
+        if (carrying) {
+          const other = members().find(o => o.st.awake && needs.includes(profession(o.unit)));
+          const ready = other && trioFor(other, needs);
+          if (ready && !ready.some(o => o.key === f.key) && !ready.some(o => held(o.key, carrying.kind))) return toModel(other);
+        }
+        if (!f.st.awake) continue;
+        const trio = trioFor(f, needs);
+        if (!trio) continue;
+        const spots = trio.map(o => P(o.pos));
+        return { x: spots.reduce((s, q) => s + q.x, 0) / 3, y: spots.reduce((s, q) => s + q.y, 0) / 3, errand: true };
+      }
+      // No job right now: stay near the others in the recipe closest to ready.
+      const plan = recipes().map(r => r.needs.map(job2 => members().filter(o => profession(o.unit) === job2)
+          .sort((a, b) => (!!b.st.awake - !!a.st.awake) || inchesBetween(f.pos, a.pos) - inchesBetween(f.pos, b.pos))[0]))
+        .filter(trio => trio.every(Boolean) && trio.some(o => o.key === f.key))
+        .sort((a, b) => b.filter(o => o.st.awake).length - a.filter(o => o.st.awake).length)[0];
+      const foeInReach = unitsNear(f, Math.max(1, f.unit.range || 0), false).length;
+      if (plan && !foeInReach) {
+        const others = plan.filter(o => o.key !== f.key);
+        if (others.some(o => inchesBetween(f.pos, o.pos) > 3)) {
+          const spots = others.map(o => P(o.pos));
+          return { x: spots.reduce((s, q) => s + q.x, 0) / 2, y: spots.reduce((s, q) => s + q.y, 0) / 2, errand: true };
+        }
+      }
+      return null;
+    }
+
+    // Soul Siphon: an enemy nearby fails Morale, a wounded friend gets 1 back.
+    function soulSiphon(failed) {
+      const eater = onTable().find(o => o.skills.has('soul_siphon') && sideOf(o.key) !== sideOf(failed.key) &&
+        inchesBetween(o.pos, failed.pos) <= 6 && o.st.siphonRound !== state.round);
+      if (!eater) return;
+      const hurt = [eater, ...unitsNear(eater, 6, true)].filter(o => o.fid === LODGE && o.st.quality < o.unit.quality)
+        .sort((a, b) => a.st.quality - b.st.quality)[0];
+      if (!hurt) return;
+      setUnitState(eater.fid, eater.uid, { siphonRound: state.round });
+      setUnitState(hurt.fid, hurt.uid, { quality: hurt.st.quality + 1 });
+      simLog(eater.unit.name + ' siphons a soul: ' + hurt.unit.name + ' +1.', 'event');
+    }
+
+    // Mort and Pearls on the map, and a star over each Awakened member.
+    function drawMaterials(ctx) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + Math.round(GRID_PX * 0.8) + 'px sans-serif';
+      (state.materials || []).filter(m => !m.spent).forEach(m => {
+        const carrier = m.holder && sim.unitPositions[m.holder];
+        if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; }
+        const x = m.x + (carrier ? (m.kind === 'mort' ? -1 : 1) * GRID_PX * 0.8 : 0);
+        const y = MAP_SIZE - m.y + (carrier ? GRID_PX * 0.8 : 0);
+        ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : '#4de3d0';
+        ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#222';
+        ctx.fillText(m.kind === 'mort' ? 'M' : 'P', x, y);
+      });
+      ctx.fillStyle = '#ff4f9a';
+      ctx.font = 'bold ' + Math.round(GRID_PX * 1.3) + 'px sans-serif';
+      members().filter(f => f.st.awake).forEach(f => ctx.fillText('✦', f.pos.x, f.pos.y - GRID_PX * 1.6));
+      ctx.restore();
+    }
+
     // ── SCORING (data/src/05_quickstart.json) ──────────────────────────────
     // 3 Objectives, 4 rounds. Most Objectives at the end of Round 4 wins.
     const LAST_ROUND = 4;
@@ -2340,6 +2603,7 @@ console.log("🎮 Game Simulator loaded");
       const t = String(text || '');
       let m;
       if ((m = t.match(/(\d+) VP per monster eliminated/i))) return { kind: 'kill', vp: +m[1] };
+      if ((m = t.match(/(\d+) VP if an Arisen is manifested/i))) return { kind: 'manifest', vp: +m[1] };
       if ((m = t.match(/(\d+) VP if (\d+)\+ monster units alive/i))) return { kind: 'alive', vp: +m[1], need: +m[2] };
       if ((m = t.match(/(\d+) VP if you hold all objectives/i))) return { kind: 'all', vp: +m[1] };
       if ((m = t.match(/(\d+) VP if .*holds center objective for (\d+)/i))) return { kind: 'centre', vp: +m[1], need: +m[2] };
@@ -3778,6 +4042,7 @@ console.log("🎮 Game Simulator loaded");
         state.vp             = {};
         state.scored         = {};
         state.streak         = {};
+        state.materials      = [];
         state.lastEncounterRound = 0;
         state.unitState      = {};
         sim.unitPositions    = {};
@@ -3902,6 +4167,7 @@ console.log("🎮 Game Simulator loaded");
         if (!state.objectives.length) {
           state.objectives = placeObjectives(tokensFor(_scn));
         }
+        placeMaterials();
         simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }
         try { buildQueue(); }        catch(e) { throw new Error('buildQueue failed: ' + e.message); }
