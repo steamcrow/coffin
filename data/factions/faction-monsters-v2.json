@@ -565,9 +565,8 @@
         },
         {
           "name": "Feratu Bride",
-          "cost": 0,
+          "cost": 5,
           "desc_short": "A charming predator that draws victims close before feeding. Gains brutal_fear.",
-          "stat_modifiers": { "defense": -1 },
           "abilities": ["brutal_fear"]
         },
         {
