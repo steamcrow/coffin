@@ -13703,6 +13703,79 @@
         "rotation_snap_deg": 0,
         "layer": "terrain_scatter"
       }
+    },
+    {
+      "terrain_type_id": "feature_dust_king_pyramid",
+      "asset_file": "dustking_pyramid_01.png",
+      "name": "Dust King Pyramid",
+      "family": "feature",
+      "kind": "feature",
+      "variant_group": "dust_king",
+      "tags": [
+        "pyramid",
+        "stone",
+        "ritual",
+        "tall",
+        "dust_king"
+      ],
+      "location_tags": [
+        "ritual",
+        "canyon",
+        "tribal",
+        "wild",
+        "graveyard"
+      ],
+      "footprint": {
+        "shape": "circle",
+        "size_in": {
+          "w": 4.8,
+          "d": 4.8
+        },
+        "base_height_in": 6
+      },
+      "visibility": {
+        "los_profile": "full",
+        "blocks_los_when": "The stepped stone blocks line of sight",
+        "window_los": "none"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "none"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": false
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 0,
+        "layer": "terrain_features"
+      }
     }
   ],
   "type": "rules_section",

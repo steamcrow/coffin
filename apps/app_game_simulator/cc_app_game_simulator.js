@@ -996,7 +996,7 @@ console.log("🎮 Game Simulator loaded");
                       prickly: 2, prickly_big: 1, yucca: 2, agave: 1, barrel_cactus: 2, tumbleweed_small: 2,
                       pebbles: 3, stones: 3, loose_stones: 2, sandstone: 3, flatstone: 1, rock: 2, boulders: 1,
                       skull_cow_l: 1, skull_cow_r: 1, skull_l: 1, skull_r: 1,
-                      bones_crossed: 1, bones_long: 1, bones_ribs: 1, bones_bits: 1, bones_pile: 1, wheel: 1, signpost: 1 };
+                      bones_crossed: 1, bones_long: 1, bones_ribs: 1, bones_bits: 1, bones_pile: 1, wheel: 1, signpost: 1, crate: 2 };
     const SCATTER_PX = 6.4;   // same pixel size as the ground
     const scatterImages = {};
 
