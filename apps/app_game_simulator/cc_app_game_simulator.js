@@ -481,6 +481,7 @@ console.log("🎮 Game Simulator loaded");
         return {
           id:       item.id       || `saved_${i}`,
           name:     _ver ? _ver.name : (item.name || item.unitName || `Unit ${i + 1}`),
+          base:     item.unitName || item.name || null,   // picture to use if this version has none
           type:     _ver?.type || item.type || null,
           lore:     item.lore     || null,
           quality: _q, move: _m, defense: _d, range: _r,
@@ -1295,7 +1296,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.textBaseline = 'middle';
       ctx.globalAlpha  = 0.75;
       sim.deathMarkers.forEach(m => {
-        if (m.pos && getSheet(m.unit) && performance.now() - m.pos.fellAt < FALL_TIME) return;
+        if (m.pos && getSheet(m.unit)) return;   // sheet models lie where they fell instead
         // Draw skull unicode as fallback (FA may not be on canvas)
         ctx.fillStyle = 'rgba(239,83,80,0.9)';
         ctx.font = Math.round(SPRITE_DRAW_SIZE * 0.8) + 'px serif';
@@ -1430,7 +1431,7 @@ console.log("🎮 Game Simulator loaded");
     const SHEET_BASE = RAW_BASE + 'assets/sprites/';
     const SHEET_ROW  = { idle: 0, walk: 4, attack: 8 };
     const SHEET_DIR  = { right: 0, left: 1, front: 2, back: 3 };
-    const SHEET_MS   = { idle: 220, walk: 120, attack: 110, fall: 180 };
+    const SHEET_MS   = { idle: 220, walk: 120, attack: 110, fall: 320 };
     const FALL_TIME  = 1300;   // how long a falling model stays on screen (ms)
     const sheets = {};
 
@@ -1438,6 +1439,9 @@ console.log("🎮 Game Simulator loaded");
     function getSheet(unit) {
       const name = skillKey(unit?.look || unit?.name || '');
       if (!name) return null;
+      // A renamed version (Doomshine Thrallo) borrows the basic unit's picture.
+      const base = skillKey(unit?.base || '');
+      if (base && base !== name && sheets[name]?.missing) return getSheet({ name: unit.base });
       if (!sheets[name]) {
         const img = new Image();
         sheets[name] = { img, ready: false };
@@ -1531,13 +1535,15 @@ console.log("🎮 Game Simulator loaded");
     function drawUnits(ctx, timestamp) {
       const curItem = currentQueueItem();
 
+      // Fallen fighters: play the fall once, then stay down. Drawn first so others walk over them.
       Object.entries(sim.unitPositions).forEach(([key, pos]) => {
-        if (pos && pos.fellAt !== undefined && timestamp - pos.fellAt < FALL_TIME) {
-          const [ffid, fuid] = key.split('::');
-          const sheet = getSheet(fighter(key)?.unit);
-          if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, (SPRITE_DRAW_SIZE * mapSpriteScale));
-          return;
-        }
+        if (!pos || pos.fellAt === undefined) return;
+        const f = fighter(key);
+        const sheet = f && f.st.out && getSheet(f.unit);
+        if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, (SPRITE_DRAW_SIZE * mapSpriteScale));
+      });
+
+      Object.entries(sim.unitPositions).forEach(([key, pos]) => {
         if (!pos || pos.status === 'routed') return;
 
         const [fid, uid] = key.split('::');
@@ -2103,8 +2109,8 @@ console.log("🎮 Game Simulator loaded");
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
 
+      if (showDialog !== false) showCombatSpotlight(attackerKey, defenderKey, o.ranged ? 'hit_sparks' : 'sword_slash');
       if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
-      showCombatSpotlight(attackerKey, defenderKey, o.ranged ? 'hit_sparks' : 'sword_slash');
       if (!o.ranged) playFx('sword_slash', defenderKey, attackerKey);
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
       if (r.damage > 0) {
@@ -3061,29 +3067,13 @@ console.log("🎮 Game Simulator loaded");
         : finishGame('Draw: ' + top.map(fa => fa.name).join(' and ') + ' with ' + best + unit + ' each.');
     }
 
-    // Put a pop-up over the left side panel so the map stays in view.
-    // On a narrow screen (no side panel) it goes at the very top.
-    function dockPopup(el, offset) {
-      const side = root.querySelector('.cc-sim-sidebar');
-      const r = side && side.getBoundingClientRect();
-      const wide = r && r.width > 0;
-      const s = el.style;
-      s.position = 'fixed';
-      s.zIndex = '10001';
-      s.width = (wide ? r.width : 220) + 'px';
-      s.left = wide ? r.left + 'px' : '4px';
-      s.top = Math.max(4, (wide ? r.top : 0) + (offset || 0)) + 'px';
-      s.background = '#0d0d0d';
-      s.border = '1px solid #ff7518';
-      s.borderRadius = '10px';
-      s.boxSizing = 'border-box';
-      s.textAlign = 'center';
-      s.overflow = 'hidden';
-    }
+    // Fight news lives in its own strip under the NEXT row, so it never covers the map.
+    const NEWS_IDLE = '<div style="margin:auto;color:#555;font-size:.8rem;">Fights show up here.</div>';
+    function newsBar() { return document.getElementById('cc-sim-news'); }
 
     function showRollDialog(attacker, defender, dice, successes, defense, damage, critFail, luckyBreak) {
-      const existing = document.getElementById('cc-sim-roll-overlay');
-      if (existing) existing.remove();
+      const bar = newsBar();
+      if (!bar) return;
 
       let resultColor = damage > 0 ? '#4caf50' : '#ef5350';
       if (critFail)   resultColor = '#ef5350';
@@ -3092,7 +3082,7 @@ console.log("🎮 Game Simulator loaded");
       const diceHtml = dice.map(d => {
         let cls = d >= 4 ? 'success' : 'fail';
         if (d === 6) cls = 'success'; // highlight sixes
-        return '<div class="cc-sim-die ' + cls + '" style="' + (d === 6 ? 'border-color:#ffd600;color:#ffd600;' : '') + '">' + d + '</div>';
+        return '<div class="cc-sim-die ' + cls + '" style="width:28px;height:28px;font-size:.95rem;' + (d === 6 ? 'border-color:#ffd600;color:#ffd600;' : '') + '">' + d + '</div>';
       }).join('');
 
       let resultText = '';
@@ -3101,28 +3091,14 @@ console.log("🎮 Game Simulator loaded");
       else if (damage > 0) resultText = damage + ' damage dealt! (' + successes + ' hits vs D' + defense + ')';
       else                 resultText = 'Blocked! (' + successes + ' hits vs D' + defense + ')';
 
-      const overlay = document.createElement('div');
-      overlay.id        = 'cc-sim-roll-overlay';
-      overlay.style.cssText = 'transition:opacity 0.6s ease;opacity:1;';
-      dockPopup(overlay, 0);
-      overlay.innerHTML =
-        '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="display:block;width:100%;background:#111;"></canvas>' +
-        '<div class="cc-sim-roll-title" style="padding:6px 8px 0;margin-bottom:6px;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
-        '<div class="cc-sim-dice-row" style="padding:0 8px;flex-wrap:wrap;">' + diceHtml + '</div>' +
-        '<div class="cc-sim-roll-result" style="color:' + resultColor + ';padding:0 8px;font-size:.85rem;">' + resultText + '</div>' +
-        '<div style="padding:0 8px 8px;">' +
-          '<button class="cc-btn cc-btn-sm" style="width:100%;" onclick="window.CC_SIM.closeRollDialog();">Close</button>' +
+      bar.innerHTML =
+        '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="width:208px;max-width:40%;height:104px;object-fit:contain;flex-shrink:0;"></canvas>' +
+        '<div style="flex:1;min-width:0;text-align:center;">' +
+          '<div class="cc-sim-roll-title" style="margin:0 0 4px;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
+          '<div class="cc-sim-dice-row" style="margin:0;gap:5px;">' + diceHtml + '</div>' +
+          '<div class="cc-sim-roll-result" style="color:' + resultColor + ';margin:4px 0 0;font-size:.85rem;">' + resultText + '</div>' +
+          '<div id="cc-sim-news-deaths" style="font-size:.8rem;font-weight:800;"></div>' +
         '</div>';
-      document.body.appendChild(overlay);
-
-      // Auto-dismiss: fade out then remove
-      function dismissRollOverlay() {
-        if (_spotlightAnimId) { cancelAnimationFrame(_spotlightAnimId); _spotlightAnimId = null; }
-        overlay.style.opacity = '0';
-        setTimeout(() => { if (overlay.parentNode) overlay.remove(); }, 650);
-      }
-      overlay._dismiss = dismissRollOverlay;
-      setTimeout(dismissRollOverlay, 4500);
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -3130,28 +3106,14 @@ console.log("🎮 Game Simulator loaded");
     // ═════════════════════════════════════════════════════════════════════════
 
     function showMonsterAlert(monsterDef) {
-      const overlay = document.createElement('div');
-      overlay.className = 'cc-sim-monster-card';
-      dockPopup(overlay, 0);
-      overlay.style.zIndex = '10003';
-      overlay.style.padding = '10px';
-      overlay.innerHTML = `
-        <div>
-          <div style="font-size:1.6rem;">💀</div>
-          <div style="font-size:1.2rem;font-weight:800;color:#ef5350;margin-bottom:.5rem;">ENCOUNTER!</div>
-          <div style="font-size:1rem;color:#fff;margin-bottom:.25rem;">${monsterDef.name}</div>
-          <div style="font-size:.8rem;color:#aaa;margin-bottom:1.2rem;">
-            Q${monsterDef.quality} · M${monsterDef.move}"
-            ${monsterDef.defense ? ' · D' + monsterDef.defense : ''}
-            ${monsterDef.isTitan ? ' · TITAN' : ''}
-          </div>
-          ${monsterDef.special?.length ? `<div style="font-size:.75rem;color:#ff7518;margin-bottom:1rem;">${monsterDef.special.join(', ')}</div>` : ''}
-          <button class="cc-btn" onclick="this.closest('.cc-sim-monster-card').remove()" style="width:100%;">
-            Understood
-          </button>
-        </div>`;
-      document.body.appendChild(overlay);
-      setTimeout(() => overlay.remove(), 6000);
+      const bar = newsBar();
+      if (!bar) return;
+      bar.innerHTML = '<div style="margin:auto;text-align:center;">' +
+        '<div style="font-size:1.1rem;font-weight:800;color:#ef5350;">💀 ENCOUNTER! ' + monsterDef.name + '</div>' +
+        '<div style="font-size:.8rem;color:#aaa;margin-top:4px;">Q' + monsterDef.quality + ' · M' + monsterDef.move + '"' +
+          (monsterDef.defense ? ' · D' + monsterDef.defense : '') + (monsterDef.isTitan ? ' · TITAN' : '') + '</div>' +
+        (monsterDef.special?.length ? '<div style="font-size:.75rem;color:#ff7518;margin-top:4px;">' + monsterDef.special.join(', ') + '</div>' : '') +
+      '</div>';
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -3283,6 +3245,10 @@ console.log("🎮 Game Simulator loaded");
                     '<div class="cc-sim-round-badge" id="cc-sim-score-badge" style="font-size:.75rem;"></div>' +
                   '</div>' +
                 '</div>' +
+                '<!-- Fight news: always here, fixed height so the map never jumps -->' +
+                '<div id="cc-sim-news" style="height:116px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
+                  NEWS_IDLE +
+                '</div>' +
                 '<!-- Map canvas area -->' +
                 '<div class="cc-sim-map-wrap" id="cc-sim-map-wrap" style="flex:1;min-height:0;">' +
                   '<div class="cc-sim-ruler-hud" id="cc-sim-ruler-hud"></div>' +
@@ -3367,6 +3333,7 @@ console.log("🎮 Game Simulator loaded");
       const dDraw = dAnim || dIdle;
 
       let aFrame = 0, dFrame = 0, aTimer = 0, dTimer = 0, lastTs = 0;
+      let downAt = null;   // when the defender fell, in the close-up
 
       function drawFighter(ctx, anim, frame, cx, cy, r, color, flipX) {
         if (!anim || !anim.frames || !anim.frames[frame]) return;
@@ -3414,9 +3381,8 @@ console.log("🎮 Game Simulator loaded");
         const rd = advanceAnim(dDraw, dFrame, dTimer, dt);
         dFrame = rd.frame; dTimer = rd.timer;
 
-        // Very dark translucent background so sprites stand out
+        // No backdrop: the strip's own colour shows through
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = 'rgba(8,5,3,0.92)'; ctx.fillRect(0, 0, W, H);
 
         // Divider
         ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
@@ -3427,7 +3393,11 @@ console.log("🎮 Game Simulator loaded");
         const SWING = SHEET_MS.attack * 4;
         const turn  = ts % (SWING * 2);
         const lunge = Math.sin(Math.PI * (turn % SWING) / SWING) * r * 0.35;
-        const aTurn = turn < SWING;
+        // A defender who was killed swings no more: one hit, then they fall and stay down.
+        const dead = !!getUnitState(dFid, dUid)?.out;
+        if (dead && downAt === null) downAt = ts + SWING / 2;
+        const down = dead && ts >= downAt;
+        const aTurn = dead ? !down : turn < SWING;
         const ring = (cx, color) => {
           ctx.beginPath(); ctx.arc(cx, H / 2, r + 2, 0, Math.PI * 2);
           ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
@@ -3437,13 +3407,14 @@ console.log("🎮 Game Simulator loaded");
           ring(W / 4, aColor);
         } else drawFighter(ctx, aDraw, aFrame, W / 4 + (aTurn ? lunge : 0), H / 2, r, aColor, false);
         if (dSheet) {
-          drawSheetFrame(ctx, dSheet, aTurn ? 'idle' : 'attack', 'left', ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
+          if (down) drawSheetFrame(ctx, dSheet, 'fall', 'left', ts - downAt, W * 3 / 4, H / 2, r * 2);
+          else drawSheetFrame(ctx, dSheet, aTurn ? 'idle' : 'attack', 'left', ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
           ring(W * 3 / 4, dColor);
         } else drawFighter(ctx, dDraw, dFrame, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
 
         // The hit effect plays over the defender, once per exchange
         const fx = fxImage(hitFx || 'hit_sparks');
-        if (fx.complete && fx.naturalWidth) {
+        if (!down && fx.complete && fx.naturalWidth) {
           const frame = Math.floor(turn / (SWING * 2) * FX_FRAMES);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
@@ -3460,8 +3431,6 @@ console.log("🎮 Game Simulator loaded");
       }
 
       _spotlightAnimId = requestAnimationFrame(step);
-      // Stop when roll dialog dismisses (auto at 4.5s + fade 0.65s)
-      setTimeout(() => { if (_spotlightAnimId) { cancelAnimationFrame(_spotlightAnimId); _spotlightAnimId = null; } }, 5200);
     }
 
     function startUnitPreview(fid, uid, status) {
@@ -3490,7 +3459,7 @@ console.log("🎮 Game Simulator loaded");
           }
           _previewAnimId = requestAnimationFrame(draw);
         };
-        if (!sheets[skillKey(unit.name)].missing) { _previewAnimId = requestAnimationFrame(draw); return; }
+        if (getSheet(unit) || !sheets[skillKey(unit.name)].missing) { _previewAnimId = requestAnimationFrame(draw); return; }
       }
       if (!sim.spriteSheet || !sim.spriteData) return;
 
@@ -3822,25 +3791,18 @@ console.log("🎮 Game Simulator loaded");
     };
 
     function showDeathCallout(unitName, faction) {
-      const color = (faction && faction.color) || '#ef5350';
-      const el = document.createElement('div');
-      el.style.cssText = 'animation:cc-fade-in .15s ease;pointer-events:none;';
-      dockPopup(el, 320);
-      el.style.zIndex = '10002';
-      el.style.borderColor = color;
-      el.style.padding = '8px';
-      el.innerHTML = '<div style="font-size:1.4rem;">☠</div>' +
-        '<div style="font-size:1.1rem;font-weight:800;color:' + color + ';">' + unitName + '</div>' +
-        '<div style="font-size:.8rem;color:#aaa;margin-top:.2rem;">is KILLED</div>';
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2200);
+      const bar = newsBar();
+      if (!bar) return;
+      let list = document.getElementById('cc-sim-news-deaths');
+      if (!list) {
+        bar.innerHTML = '<div id="cc-sim-news-deaths" style="margin:auto;text-align:center;font-weight:800;"></div>';
+        list = bar.firstChild;
+      }
+      const line = document.createElement('div');
+      line.style.color = (faction && faction.color) || '#ef5350';
+      line.textContent = '☠ ' + unitName + ' is KILLED';
+      list.appendChild(line);
     }
-
-    window.CC_SIM.closeRollDialog = function() {
-      const o = document.getElementById('cc-sim-roll-overlay');
-      if (o && o._dismiss) o._dismiss();
-      else if (o) o.remove();
-    };
 
     window.CC_SIM.soloActivateInPlace = function(key) {
       // Player clicked Activate without dragging — show action menu at current position

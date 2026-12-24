@@ -44,3 +44,4 @@ Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Owlbear, Pale One = 
 except the Monster Medic, Conjure Guard, Skull Ranger and Cargo Tiger. The female attack rows reuse her walk frames
 until her combat art colors are fixed.
 `crag_thrallo.png` is Daniel's thrallo art (one sheet with stand, walk, attack and fall).
+`feratu.png` is Daniel's Feratu_Core sheet.
