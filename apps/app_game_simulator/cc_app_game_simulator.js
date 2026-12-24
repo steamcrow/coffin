@@ -3091,6 +3091,7 @@ console.log("🎮 Game Simulator loaded");
       else if (damage > 0) resultText = damage + ' damage dealt! (' + successes + ' hits vs D' + defense + ')';
       else                 resultText = 'Blocked! (' + successes + ' hits vs D' + defense + ')';
 
+      sim.newsAt = performance.now();   // Auto waits a bit so you can read this
       bar.innerHTML =
         '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="grid-column:2;width:208px;max-width:40vw;height:104px;object-fit:contain;"></canvas>' +
         '<div style="grid-column:3;min-width:0;text-align:center;">' +
@@ -4011,6 +4012,10 @@ console.log("🎮 Game Simulator loaded");
       if (_cur) setTimeout(() => startUnitPreview(_cur.factionId, _cur.unitId, 'idle'), 50);
     };
 
+    // How long a fight result stays up before Auto moves on. Bigger = longer pause.
+    const RESULT_HOLD_MS = 2500;
+    const holdFor = moveMs => Math.max(moveMs, (sim.newsAt || -RESULT_HOLD_MS) + RESULT_HOLD_MS - performance.now());
+
     window.CC_SIM.activateAndAdvance = function(callback) {
       const cur = currentQueueItem();
       if (!cur || state.over) { if (callback) callback(); return; }
@@ -4053,13 +4058,13 @@ console.log("🎮 Game Simulator loaded");
             pos.targetX = undefined; pos.targetY = undefined;
             simulateActivation(cur.factionId, cur.unitId, _moveIn);
             const moveDuration = unit ? Math.max(600, (unit.move || 6) * 80) : 800;
-            setTimeout(() => { window.CC_SIM.nextActivation(); if (callback) callback(); }, moveDuration);
+            setTimeout(() => { window.CC_SIM.nextActivation(); if (callback) callback(); }, holdFor(moveDuration));
           }, 700);
         } else {
           if (pos) pos.status = 'moving';
           simulateActivation(cur.factionId, cur.unitId);
           const moveDuration = unit ? Math.max(600, (unit.move || 6) * 80) : 800;
-          setTimeout(() => { window.CC_SIM.nextActivation(); if (callback) callback(); }, moveDuration);
+          setTimeout(() => { window.CC_SIM.nextActivation(); if (callback) callback(); }, holdFor(moveDuration));
         }
       }, 350);
     };
