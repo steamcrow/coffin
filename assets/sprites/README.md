@@ -43,10 +43,11 @@ Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Owlbear, Pale One = 
 `ranger_brownhat.png` (male) and `ranger_brownhat_f.png` (female Meza) are picked at random for Monster Rangers,
 except the Monster Medic, Conjure Guard, Skull Ranger and Cargo Tiger. The female attack rows reuse her walk frames
 until her combat art colors are fixed.
-`crag_thrallo.png` is Daniel's thrallo art (one sheet with stand, walk, attack and fall).
 `feratu.png` is Daniel's Feratu_Core sheet.
 `golem.png` is Daniel's Stone_Golem_Core sheet (the Golem before a type is picked).
 `flesh_golem.png` is Daniel's Flesh_Golem_Core sheet.
 `clay_golem.png` is Daniel's Clay_Golem_Core sheet.
 `iron_golem.png` is Daniel's Iron_Golem_Core sheet.
 `lamia.png` is the Snake art (borrowed for now).
+`crag_thrallo.png` is Daniel's Monster_Hammer art (fall rows from the _Regular sheet).
+`ridge_satyr.png` is Daniel's Satyr_Core sheet.

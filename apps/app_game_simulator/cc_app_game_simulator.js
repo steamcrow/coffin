@@ -988,7 +988,7 @@ console.log("🎮 Game Simulator loaded");
         sim.viewScale  = Math.min(scaleW, scaleH);
         // Center on the board (2048, 2000)
         sim.viewX = canvas.width  / 2 - 2048 * sim.viewScale;
-        sim.viewY = canvas.height / 2 - 2000 * sim.viewScale;
+        sim.viewY = Math.min(canvas.height / 2 - 2000 * sim.viewScale, 24 - 850 * sim.viewScale);
       }
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
@@ -3151,8 +3151,8 @@ console.log("🎮 Game Simulator loaded");
 
       sim.newsAt = performance.now();   // Auto waits a bit so you can read this
       bar.innerHTML =
-        '<canvas id="cc-sim-spotlight-canvas" width="440" height="220" style="grid-column:2;width:416px;max-width:46vw;height:calc(clamp(140px,30vh,220px) - 12px);object-fit:contain;"></canvas>' +
-        '<div style="grid-column:3;min-width:0;text-align:center;">' +
+        '<canvas id="cc-sim-spotlight-canvas" width="480" height="220" style="grid-column:1;width:454px;max-width:46vw;height:calc(clamp(140px,30vh,220px) - 12px);object-fit:contain;"></canvas>' +
+        '<div style="grid-column:2;min-width:0;text-align:center;justify-self:start;padding-left:12px;">' +
           '<div class="cc-sim-roll-title" style="margin:0 0 4px;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
           '<div class="cc-sim-dice-row" style="margin:0;gap:5px;">' + diceHtml + '</div>' +
           '<div class="cc-sim-roll-result" style="color:' + resultColor + ';margin:4px 0 0;font-size:.85rem;">' + resultText + '</div>' +
@@ -3337,7 +3337,7 @@ console.log("🎮 Game Simulator loaded");
                   '</div>' +
                 '</div>' +
                 '<!-- Fight news: always here, fixed height so the map never jumps -->' +
-                '<div id="cc-sim-news" style="height:clamp(140px,30vh,220px);flex-shrink:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
+                '<div id="cc-sim-news" style="height:clamp(140px,30vh,220px);flex-shrink:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
                   NEWS_IDLE +
                 '</div>' +
                 '<!-- Map canvas area -->' +
@@ -3476,11 +3476,8 @@ console.log("🎮 Game Simulator loaded");
         // No backdrop: the strip's own colour shows through
         ctx.clearRect(0, 0, W, H);
 
-        // Divider
-        ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
-
         const r = Math.min(W / 4 - 8, H / 2 - 8);
+        const leftX = r + 4, rightX = W - r - 4;   // fighters at both ends, room for the shield between
         // Unit sheets face each other and take turns: lunge in, swing, step back.
         const SWING = SHEET_MS.attack * 4;
         if (startAt === null) startAt = ts;
@@ -3498,14 +3495,14 @@ console.log("🎮 Game Simulator loaded");
           ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
         };
         if (aSheet) {
-          drawSheetFrame(ctx, aSheet, !over && aTurn ? 'attack' : 'idle', 'right', over ? 0 : ts, W / 4 + (aTurn ? lunge : 0), H / 2, r * 2);
-          ring(W / 4, aColor);
-        } else drawFighter(ctx, aDraw, aFrame, W / 4 + (aTurn ? lunge : 0), H / 2, r, aColor, false);
+          drawSheetFrame(ctx, aSheet, !over && aTurn ? 'attack' : 'idle', 'right', over ? 0 : ts, leftX + (aTurn ? lunge : 0), H / 2, r * 2);
+          ring(leftX, aColor);
+        } else drawFighter(ctx, aDraw, aFrame, leftX + (aTurn ? lunge : 0), H / 2, r, aColor, false);
         if (dSheet) {
-          if (down) drawSheetFrame(ctx, dSheet, 'fall', 'left', ts - downAt, W * 3 / 4, H / 2, r * 2);
-          else drawSheetFrame(ctx, dSheet, over || aTurn ? 'idle' : 'attack', 'left', over ? 0 : ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
-          ring(W * 3 / 4, dColor);
-        } else drawFighter(ctx, dDraw, dFrame, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
+          if (down) drawSheetFrame(ctx, dSheet, 'fall', 'left', ts - downAt, rightX, H / 2, r * 2);
+          else drawSheetFrame(ctx, dSheet, over || aTurn ? 'idle' : 'attack', 'left', over ? 0 : ts, rightX - (aTurn ? 0 : lunge), H / 2, r * 2);
+          ring(rightX, dColor);
+        } else drawFighter(ctx, dDraw, dFrame, rightX - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
 
         // The hit effect plays over the defender once, and only if the hit did damage
         const fx = hitFx && fxImage(hitFx);
@@ -3513,20 +3510,36 @@ console.log("🎮 Game Simulator loaded");
           const frame = Math.floor(elapsed / (SWING * 2) * FX_FRAMES);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(fx, frame * 48, 0, 48, 48, W * 3 / 4 - r * 1.3, H / 2 - r * 1.3, r * 2.6, r * 2.6);
+          ctx.drawImage(fx, frame * 48, 0, 48, 48, rightX - r * 1.3, H / 2 - r * 1.3, r * 2.6, r * 2.6);
           ctx.restore();
         }
 
-        // VS
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('VS', W / 2, H / 2);
+        drawVsShield(ctx, W / 2, H / 2);
 
         // Freeze on the last picture once the swings (and any fall) are done
         _spotlightAnimId = elapsed < 2500 ? requestAnimationFrame(step) : null;
       }
 
       _spotlightAnimId = requestAnimationFrame(step);
+    }
+
+    // The shield behind "VS"
+    function drawVsShield(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, -36);
+      ctx.quadraticCurveTo(16, -27, 29, -28);
+      ctx.quadraticCurveTo(32, 16, 0, 38);
+      ctx.quadraticCurveTo(-32, 16, -29, -28);
+      ctx.quadraticCurveTo(-16, -27, 0, -36);
+      ctx.closePath();
+      ctx.fillStyle = '#2a2a2a'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#ff7518'; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('VS', 0, -1);
+      ctx.restore();
     }
 
     function startUnitPreview(fid, uid, status) {
@@ -4449,7 +4462,7 @@ console.log("🎮 Game Simulator loaded");
       const scaleH   = sim.canvas.height * 0.92 / diamondH;
       sim.viewScale  = Math.min(scaleW, scaleH);
       sim.viewX      = sim.canvas.width  / 2 - 2048 * sim.viewScale;
-      sim.viewY      = sim.canvas.height / 2 - 2000 * sim.viewScale;
+      sim.viewY      = Math.min(sim.canvas.height / 2 - 2000 * sim.viewScale, 24 - 850 * sim.viewScale);
       sim.camTargetX = null;
       sim.camTargetY = null;
     };
