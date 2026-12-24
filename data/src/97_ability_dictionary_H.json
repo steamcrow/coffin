@@ -343,7 +343,7 @@
       "_id": "R-ABIL-H-GREAT-WORKING",
       "timing": "main_action",
       "desc_short": "Once per game ritual: 4 VP and a boon.",
-      "desc_long": "Full Action, once per game. A Monster must have been destroyed this round, and its Mort must be within 3\" of the Feast Bishop (6\" if a friendly Devourer Adept is within 3\" of him). The Bishop must not be engaged. Use up that Mort and 1 THYR. Score 4 VP, then pick ONE: SUPREMACY: friendly Monsterology units within 8\" gain +1 Quality and Fearless until the end of the round. EXCESS: heal 2 damage in total among friendly units within 8\", or remove Pinned and Fear from them; then roll 1d6, and on a 1 one of those units takes 1 damage."
+      "desc_long": "Full Action, once per game. A destroyed Monster leaves Mort, which stays on the table for the rest of the game. A model must fetch Mort and THYR. The Mort and THYR must be within 3\" of the Feast Bishop (6\" if a friendly Devourer Adept is within 3\" of him). The Bishop must not be engaged. Use up that Mort and 1 THYR. Score 4 VP, then pick ONE: SUPREMACY: friendly Monsterology units within 8\" gain +1 Quality and Fearless until the end of the round. EXCESS: heal 2 damage in total among friendly units within 8\", or remove Pinned and Fear from them; then roll 1d6, and on a 1 one of those units takes 1 damage."
     },
     "rattling_horde": {
       "group": "storage",
