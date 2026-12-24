@@ -254,13 +254,15 @@
       "name": "Bootboomers",
       "faction": "Shine Riders",
       "type": "Grunt",
-      "cost": 120,
+      "cost": 135,
       "quality": 5,
       "defense": 0,
       "move": 6,
       "range": 6,
       "weapon": "Hidden Charges & Boot Pistol",
-      "weapon_properties": [],
+      "weapon_properties": [
+        "blast"
+      ],
       "composition": {
         "per_points": 200
       },

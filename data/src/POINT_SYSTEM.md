@@ -402,7 +402,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Wailing Haunt | Monsters | 140 | 140 |
 | Glowhands | Shine Riders | 105 | 105 |
 | Shard Runners | Shine Riders | 125 | 125 |
-| Bootboomers | Shine Riders | 120 | 120 |
+| Bootboomers | Shine Riders | 135 | 135 |
 | Scrapjack Looters | Shine Riders | 120 | 120 |
 | Ash Slingers | Shine Riders | 135 | 135 |
 | Blast Jack | Shine Riders | 145 | 145 |

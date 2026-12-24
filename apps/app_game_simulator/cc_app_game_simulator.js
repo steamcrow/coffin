@@ -489,8 +489,9 @@ console.log("🎮 Game Simulator loaded");
           cost:    item.totalCost || item.cost || null,
           weapon:  item.weapon    || null,
           // Saved rosters don't store weapon Pierce etc., so read it from the faction file
-          weapon_properties: item.weapon_properties ||
-            (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.weapon_properties || [],
+          // saved armies can be older than the card, so take the words from both
+          weapon_properties: [...new Set([].concat(item.weapon_properties || [],
+            (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.weapon_properties || []))],
           special: _skills,
           mech:    (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.special_mechanics || null,
           isTitan: item.isTitan   || false,
