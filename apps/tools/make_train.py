@@ -5,7 +5,7 @@ import json, math, random
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
 
 K = (64,32,26,255)
-SHADE, CORE = (44,20,14,70), (44,20,14,125)        # see-through drop shadow
+SHADE = CORE = (44,20,14,100)        # see-through drop shadow
 RED   = [(226,148,100,255), (184,96,62,255), (150,72,50,255), (112,52,40,255), (84,38,32,255)]
 TIN   = [(240,220,180,255), (206,184,148,255), (168,146,120,255), (128,108,92,255), (98,80,70,255)]
 IRON  = [(136,104,80,255), (80,56,44,255), (48,34,30,255), (30,22,22,255), (20,14,16,255)]
@@ -101,7 +101,6 @@ def wheel(t, a, r, b=-.5):
 def shadow(t, a0, a1):
     flat = lambda x0, x1, near, far, col: t.part([([(x0,far,0),(x1,far,0),(x1,near,0),(x0,near,0)], col)], outline=False)
     flat(a0, a1+1, -8, CAR_W-2, SHADE)
-    flat(a0+2, a1-1, -4, CAR_W-4, CORE)
     t.line([(a0-3,3,0),(a1+4,3,0)], K); t.line([(a0-3,13,0),(a1+4,13,0)], K)      # rails
 
 def bogies(t, a0, length, r=4):

@@ -8,7 +8,7 @@ from make_town import *
 SHEET = {'westtrains_normal_02': (10,20,1.5718), 'westtower_normal_01': (10,20,1.6914), 'westtower_normal_02': (610,20,1.3044),
          'westmill_normal_01': (10,620,1.9388), 'westmill_normal_02': (610,620,1.2179)}
 
-SHADE, CORE = (44,20,14,70), (44,20,14,125)          # see-through drop shadow, same as the trains
+SHADE = CORE = (44,20,14,100)        # see-through drop shadow, same as the trains
 IRON = [(188,166,142,255), (148,126,108,255), (116,96,84,255), (88,66,58,255), K]
 TIN  = [(230,208,170,255), (198,174,138,255), (160,136,108,255), (124,100,80,255), (96,74,60,255)]
 WD, WL = K, (178,142,104,255)        # beams: dark, with a sunny edge
