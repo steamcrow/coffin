@@ -2160,6 +2160,9 @@ console.log("🎮 Game Simulator loaded");
       }
     }
 
+    // Who attacks with explosives. Add a unit's name here to give it the fire blast.
+    const DYNAMITE_UNITS = new Set(['blast_jack', 'bootboomers']);
+
     // Resolve a full attack on the map.
     function resolveEngagement(attackerKey, defenderKey, showDialog, opts) {
       const a = fighter(attackerKey), d = fighter(defenderKey);
@@ -2188,7 +2191,11 @@ console.log("🎮 Game Simulator loaded");
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
 
-      if (showDialog !== false) showCombatSpotlight(attackerKey, defenderKey, r.damage > 0 && !r.critFail ? (o.ranged ? 'hit_sparks' : 'sword_slash') : null);
+      // Dynamite goes off whether or not it does damage
+      const boom = o.ranged && !r.critFail && DYNAMITE_UNITS.has(skillKey(a.unit.unitName || a.unit.base || a.unit.name));
+      const hitFx = boom ? 'fire_explosion' : r.damage > 0 && !r.critFail ? (o.ranged ? 'hit_sparks' : 'sword_slash') : null;
+      if (showDialog !== false) showCombatSpotlight(attackerKey, defenderKey, hitFx);
+      if (boom) playFx('fire_explosion', defenderKey, attackerKey);
       if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
       if (!o.ranged && r.damage > 0) playFx('sword_slash', defenderKey, attackerKey);
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
@@ -3529,7 +3536,7 @@ console.log("🎮 Game Simulator loaded");
 
         // The hit effect plays over the defender once, and only if the hit did damage
         const fx = hitFx && fxImage(hitFx);
-        if (!down && fx && fx.complete && fx.naturalWidth && elapsed < SWING * 2) {
+        if ((!down || hitFx === 'fire_explosion') && fx && fx.complete && fx.naturalWidth && elapsed < SWING * 2) {
           const frame = Math.floor(elapsed / (SWING * 2) * FX_FRAMES);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
