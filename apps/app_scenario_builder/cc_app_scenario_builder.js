@@ -739,6 +739,22 @@ console.log("🎲 Scenario Builder app loaded");
       gildren:          ['land_marker', 'command_structure']
     };
 
+    // A region's strongest resources are always on the table, even in ready-made
+    // scenarios. haul = VP for carrying one off the table.
+    const REGION_LOOT = {
+      doomshine:        { type: 'doomshine_barrels', name: 'Doomshine Barrels', haul: 3 },
+      thyr:             { type: 'thyr_cache',        name: 'Thyr Pearls',       haul: 2 },
+      food_good:        { type: 'scattered_crates',  name: 'Food Crates',       haul: 2 },
+      food_foul:        { type: 'scattered_crates',  name: 'Foul Food Crates',  haul: 2 },
+      supplies:         { type: 'scattered_crates',  name: 'Supply Crates',     haul: 2 },
+      medicine:         { type: 'scattered_crates',  name: 'Medicine Crates',   haul: 2 },
+      spare_parts:      { type: 'scattered_crates',  name: 'Salvage Crates',    haul: 2 },
+      mechanical_parts: { type: 'scattered_crates',  name: 'Salvage Crates',    haul: 2 },
+      lead:             { type: 'scattered_crates',  name: 'Ammo Crates',       haul: 2 },
+      weapons:          { type: 'scattered_crates',  name: 'Ammo Crates',       haul: 2 }
+    };
+    const THYR_CHANCE = 0.9;   // Thyr turns up in nearly every game
+
     const ALL_OBJECTIVE_TYPES = [
       'wrecked_engine', 'scattered_crates', 'derailed_cars',
       'cargo_vehicle', 'pack_animals', 'ritual_components',
@@ -753,6 +769,7 @@ console.log("🎲 Scenario Builder app loaded");
     // ── Objective marker table — token counts, placement, and allowed interactions ───
     const OBJECTIVE_MARKER_TABLE = {
       royal_oil:          { count: '3',    placement: 'Spread across board',       token: 'Red fuel can tokens',           interactions: ['COLLECT', 'EXTRACT'] },
+      doomshine_barrels:  { count: '2',    placement: 'Scattered across board',    token: 'Doomshine barrel tokens',       interactions: ['COLLECT', 'EXTRACT'] },
       wrecked_engine:     { count: '1',    placement: 'Center board',              token: 'Wreck token or large model',    interactions: ['SALVAGE', 'CONTROL', 'SABOTAGE'] },
       scattered_crates:   { count: 'd6', placement: 'Scattered across board',    token: 'Supply crate tokens',            interactions: ['COLLECT', 'EXTRACT'] },
       stored_supplies:    { count: 'd6', placement: 'Within 6″ of center',       token: 'Supply crate tokens',           interactions: ['CLAIM', 'EXTRACT'] },
@@ -765,7 +782,7 @@ console.log("🎲 Scenario Builder app loaded");
       ritual_circle:      { count: '1',    placement: 'Center board',              token: 'Circle marker (3″ radius)',     interactions: ['ACTIVATE', 'DISRUPT', 'CONTROL'] },
       land_marker:        { count: '3',    placement: 'Spread across board',       token: 'Claim stake / survey post / deed notice (3 per set)', interactions: ['CLAIM', 'CONTROL'] },
       command_structure:  { count: '1',    placement: 'Strategic position',        token: 'Command post marker',           interactions: ['CONTROL', 'HOLD', 'DESTROY'] },
-      thyr_cache:         { count: '1',    placement: 'Center board',              token: 'Glowing Thyr token',         interactions: ['EXTRACT', 'CORRUPT', 'DESTROY'] },
+      thyr_cache:         { count: '2',    placement: 'Center board',              token: 'Glowing Thyr token',         interactions: ['EXTRACT', 'CORRUPT', 'DESTROY'] },
       artifact:           { count: '1',    placement: 'Center board',              token: 'Artifact token',                interactions: ['RECOVER', 'EXAMINE', 'DESTROY'] },
       captive_entity:     { count: '1',    placement: 'Random mid-board',          token: 'Entity marker or model',        interactions: ['FREE', 'CAPTURE', 'CONTROL'] },
       fortified_position: { count: '1',    placement: 'Defensible terrain',        token: 'Fortification marker',          interactions: ['HOLD', 'ASSAULT', 'REINFORCE'] },
@@ -2158,6 +2175,7 @@ console.log("🎲 Scenario Builder app loaded");
 
       const names = {
         royal_oil:          'Royal Oil',
+        doomshine_barrels:  'Doomshine Barrels',
         wrecked_engine:     'Wrecked Engine',
         scattered_crates:   'Scattered Supply Crates',
         derailed_cars:      'Derailed Cars',
@@ -2517,6 +2535,32 @@ console.log("🎲 Scenario Builder app loaded");
         });
       }
 
+      return objectives;
+    }
+
+
+    addRegionLoot(objectives, locProfile) {
+      const r = locProfile?.effectiveResources || {};
+      const add = loot => {
+        const has = objectives.find(o => o.type === loot.type);
+        if (has) { has.haul = has.haul || loot.haul; return false; }
+        objectives.push({
+          name:        loot.name,
+          description: `Plentiful here. Grab one and carry it off the table for +${loot.haul} VP.`,
+          type:        loot.type,
+          haul:        loot.haul,
+          vp_base:     loot.haul,
+          special:     null
+        });
+        return true;
+      };
+      let added = 0;
+      Object.keys(REGION_LOOT)
+        .filter(k => (r[k] || 0) >= 2)
+        .sort((a, b) => r[b] - r[a])          // strongest first; ties keep the list order
+        .forEach(k => { if (added < 2 && add(REGION_LOOT[k])) added++; });
+      const hasThyr = objectives.some(o => /thyr/i.test(o.type + ' ' + o.name));
+      if (!hasThyr && ((r.thyr || 0) >= 1 || Math.random() < THYR_CHANCE)) add(REGION_LOOT.thyr);
       return objectives;
     }
 
@@ -2946,6 +2990,7 @@ console.log("🎲 Scenario Builder app loaded");
         const objectives = vaultScenario
           ? this.generateObjectivesFromVault(vaultScenario, locProfile)
           : this.generateObjectives(plotFamily, locProfile, factions);
+        this.addRegionLoot(objectives, locProfile);
         this.generateObjectiveChain(objectives, locProfile);
 
         const monsterPressure = this.generateMonsterPressure(plotFamily, dangerRating, locProfile, pointValue);

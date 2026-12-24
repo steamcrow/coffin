@@ -12,4 +12,4 @@ Square frames side by side (1 or 4), see-through background.
 | thyr_carried.png | Thyr on a character |
 | fuel_can.png | Royal Oil objective |
 | crate_pile.png / crate.png | Supply objective / carried crate |
-| doomshine_barrel.png | Saved for a future Doomshine objective (not used yet) |
+| doomshine_barrel.png | Doomshine Barrels objective |

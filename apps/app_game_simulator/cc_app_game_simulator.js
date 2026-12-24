@@ -3213,6 +3213,7 @@ console.log("🎮 Game Simulator loaded");
       const t = obj.type + ' ' + obj.label;
       if (/\b(oil|fuel)\b/i.test(t)) return ['fuel_can', 'fuel_can'];
       if (!obj.carriable) return null;
+      if (/doomshine/i.test(t)) return ['doomshine_barrel', 'doomshine_barrel'];
       if (/thyr/i.test(t)) return ['thyr_large', 'thyr_carried'];
       if (/crate|suppl/i.test(t)) return ['crate_pile', 'crate'];
       return null;
@@ -3295,11 +3296,12 @@ console.log("🎮 Game Simulator loaded");
     // Board tokens. A scenario objective can be several tokens (a "group").
     function placeObjectives(list) {
       const mid = MAP_SIZE / 2;
-      const spots = [[-12, 0], [0, 0], [12, 0], [-6, -6], [6, 6]];
+      const spots = [[-22, 0], [0, 0], [22, 0], [-11, -9], [11, 9], [11, -9], [-11, 9], [0, -16], [0, 16],
+                     [-33, 1], [33, -1], [-2, 6]];
       return list.slice(0, spots.length).map((item, i) => {
         const spot = freeSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
         // objectives are stored with y flipped, like the rest of the map data
-        return { id: 'obj_' + i, group: item.group, x: spot.x, y: MAP_SIZE - spot.y, type: item.type || 'capture',
+        return { id: 'obj_' + i, group: item.group, haul: item.haul, x: spot.x, y: MAP_SIZE - spot.y, type: item.type || 'capture',
                  carriable: CARRIABLE.test((item.type || '') + ' ' + item.name),
                  label: item.name.slice(0, 24), controlled_by: null };
       });
@@ -3311,8 +3313,9 @@ console.log("🎮 Game Simulator loaded");
       (scn.objectives || []).forEach((o, group) => {
         const marker = (scn.objective_markers || []).find(m => m.type === o.type);
         const count = Math.min(3, parseInt(marker?.count) || 1);
-        for (let i = 0; i < count; i++) list.push({ group, type: o.type, name: (o.name || 'Objective') + (count > 1 ? ' ' + (i + 1) : '') });
+        for (let i = 0; i < count; i++) list.push({ group, i, type: o.type, haul: o.haul, name: (o.name || 'Objective') + (count > 1 ? ' ' + (i + 1) : '') });
       });
+      list.sort((a, b) => a.i - b.i || a.group - b.group);
       return list.length ? list : [1, 2, 3].map((n, group) => ({ group, name: 'Objective ' + n }));
     }
 
@@ -3434,7 +3437,7 @@ console.log("🎮 Game Simulator loaded");
     // (not with Carry), as in the objective vault. Thyr and supplies do not.
     // A Ranger with the matching Befriend skill can befriend a monster, then
     // escort it off the table (the Ranger must stay within 6").
-    const CARRIABLE = /thyr|cache|supply|crate|artifact|salvage|engine|cargo|wagon|component|prize|resource|\b(oil|fuel)\b/i;
+    const CARRIABLE = /doomshine|barrel|thyr|cache|supply|crate|artifact|salvage|engine|cargo|wagon|component|prize|resource|\b(oil|fuel)\b/i;
     // Big things need a big hauler: a unit with Carry, a Tank or a Titan.
     const HEAVY = /engine|cargo|wagon|vehicle/i;
     const canLift = (f, o) => !HEAVY.test(o.type + ' ' + o.label) ||
@@ -3446,7 +3449,7 @@ console.log("🎮 Game Simulator loaded");
     const loose = () => (state.objectives || []).filter(o => o.carriable && !o.gone && !o.carrier);
     const isOil = o => /\b(oil|fuel)\b/i.test(o.type + ' ' + o.label);
     const OIL_VP = 4, OIL_HELD_VP = 1;   // carried off the table / still held at the end
-    const mayTake = (fid, o) => wants(fid, EXTRACT_KINDS) || (isOil(o) && !getFactionById(fid)?.isMonster);
+    const mayTake = (fid, o) => wants(fid, EXTRACT_KINDS) || ((isOil(o) || o.haul) && !getFactionById(fid)?.isMonster);
 
     // The table is a diamond. 1 = on the very edge, 0 = the middle.
     const edgeness = p => Math.abs(p.x - 2048) / 1966 + Math.abs(p.y - 2028) / 983;
@@ -3491,6 +3494,7 @@ console.log("🎮 Game Simulator loaded");
     function scoreExtract(f, token) {
       token.takenBy = f.fid;
       if (isOil(token)) award(f.fid, OIL_VP, 'Royal Oil');
+      else if (token.haul && !getFactionById(f.fid)?.isMonster) award(f.fid, token.haul, token.label);
       const all = (state.objectives || []).filter(o => o.carriable);
       (goalsFor(f.fid) || []).forEach(g => {
         const r = readGoal(g.text), once = f.fid + ':' + g.name;
