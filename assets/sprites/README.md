@@ -45,5 +45,6 @@ except the Monster Medic, Conjure Guard, Skull Ranger and Cargo Tiger. The femal
 until her combat art colors are fixed.
 `crag_thrallo.png` is Daniel's thrallo art (one sheet with stand, walk, attack and fall).
 `feratu.png` is Daniel's Feratu_Core sheet.
-`golem.png` is Daniel's Stone_Golem_Core sheet (Golem and its Clay and Iron versions).
+`golem.png` is Daniel's Stone_Golem_Core sheet (Golem and its Iron version).
 `flesh_golem.png` is Daniel's Flesh_Golem_Core sheet.
+`clay_golem.png` is Daniel's Clay_Golem_Core sheet.
