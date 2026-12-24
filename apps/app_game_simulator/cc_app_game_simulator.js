@@ -555,9 +555,13 @@ console.log("🎮 Game Simulator loaded");
 
     // No saved roster: pick a random army that fits the scenario points,
     // instead of putting every unit in the faction file on the table.
-    function trimToPoints(faction, points) {
+    const ARMY_SIZES = [750, 1000, 1500, 2000, 3000];   // choices for a bigger test army
+
+    function trimToPoints(faction, points, data, bigger) {
       if (faction.isMonster && faction.isNPC) {
-        faction.allUnits = [...faction.allUnits].sort(() => Math.random() - 0.5).slice(0, 3);
+        // 3 monsters normally; a bigger test army brings more of them
+        const many = bigger ? Math.max(3, Math.round(3 * points / 500)) : 3;
+        faction.allUnits = [...faction.allUnits].sort(() => Math.random() - 0.5).slice(0, many);
         return faction;
       }
       let spent = 0;
@@ -567,7 +571,31 @@ console.log("🎮 Game Simulator loaded");
         spent += cost;
         return true;
       });
+      if (bigger) spent = addCopies(faction, points, spent, data);
       return faction;
+    }
+
+    // One of each unit runs out at about 1200-2000 points, so a bigger test army
+    // also takes second copies, within each unit's "1 per so many points" limit.
+    function addCopies(faction, points, spent, data) {
+      const rules = new Map((data?.units || []).map(u => [u.name, u.composition || {}]));
+      const have = {};
+      faction.allUnits.forEach(u => { have[u.name] = (have[u.name] || 0) + 1; });
+      const limit = u => {
+        const c = rules.get(u.name) || {};
+        if (c.purchasable === false || c.max_count === 1) return 1;
+        if (c.allow_duplicates) return Infinity;
+        return c.per_points >= 100 ? Math.max(1, Math.floor(points / c.per_points)) : 1;
+      };
+      const originals = [...faction.allUnits];
+      for (let n = 2; ; n++) {
+        const fits = originals.filter(u => u.cost > 0 && spent + u.cost <= points && have[u.name] < limit(u));
+        if (!fits.length) return spent;
+        const u = fits[Math.floor(Math.random() * fits.length)];
+        faction.allUnits.push({ ...u, id: u.id + '_copy' + n });
+        have[u.name]++;
+        spent += u.cost;
+      }
     }
 
     // Monster Rangers can turn up in a brown hat (his or hers), except these.
@@ -4126,6 +4154,13 @@ console.log("🎮 Game Simulator loaded");
                   ${Object.entries(FACTION_META).map(([id, m]) => '<option value="' + id + '">' + m.name + '</option>').join('')}
                 </select>
               </div>
+              <div class="cc-sim-solo-faction-select">
+                <label>Random army size (optional)</label>
+                <select id="cc-sim-army-size">
+                  <option value="">Default (the scenario's points)</option>
+                  ${ARMY_SIZES.map(n => '<option value="' + n + '"' + (state.armySize === n ? ' selected' : '') + '>' + n + ' points</option>').join('')}
+                </select>
+              </div>
               <button class="cc-btn" style="width:100%;" onclick="window.CC_SIM.launchSimulator()">
                 <i class="fa fa-play"></i> Launch Simulator
               </button>
@@ -5086,6 +5121,8 @@ console.log("🎮 Game Simulator loaded");
       const mapIdValue  = (mapIdInput  ? mapIdInput.value  : '').trim();
       const soloInput   = document.getElementById('cc-sim-solo-select');
       sim.soloFactionId = (soloInput   ? soloInput.value   : '') || null;
+      // 0 = default size (the scenario's points)
+      state.armySize = Number(document.getElementById('cc-sim-army-size')?.value) || 0;
       // Read faction checkboxes — unchecked = exclude from sim
       const factionChecks = document.querySelectorAll('.cc-sim-faction-check');
       const enabledFactions = new Set();
@@ -5203,7 +5240,7 @@ console.log("🎮 Game Simulator loaded");
           // Fallback: load default faction data from CDN
           if (!faction) {
             const data = await loadFactionData(fid);
-            if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), pts || 500);
+            if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), state.armySize || pts || 500, data, !!state.armySize);
             if (faction) simLog(faction.name + (pick === 'random' ? ': a random army was picked.' : ': no saved roster, so a random army was picked.'), 'deploy');
           }
 
