@@ -994,7 +994,7 @@ console.log("🎮 Game Simulator loaded");
     // Art: assets/sprites/scatter/<name>.png. Tall cacti are real terrain, placed on maps.
     const SCATTER = { grass_tufts: 9, grass_row: 6, pebbles: 7, rock: 4, boulders: 2, dead_bush: 3,
                       agave: 2, cactus_barrel: 2, tumbleweed: 2, bones: 1, wheel: 1, sign: 1 };
-    const SCATTER_PX = 4096 / 500;   // same pixel size as the ground
+    const SCATTER_PX = 6.4;   // same pixel size as the ground
     const scatterImages = {};
 
     function placeScatter() {
@@ -1317,8 +1317,14 @@ console.log("🎮 Game Simulator loaded");
       ctx.scale(sim.viewScale, sim.viewScale);
 
       drawBackground(ctx);
+      drawSurround(ctx);
+      ctx.save();
+      playAreaPath(ctx);
+      ctx.clip();
+      drawTable(ctx);
       drawScatter(ctx);
       drawTerrain(ctx);
+      ctx.restore();
       drawRuler(ctx);
       drawObjectives(ctx);
       drawMaterials(ctx);
@@ -1421,10 +1427,112 @@ console.log("🎮 Game Simulator loaded");
       ctx.restore();
     }
 
+    // ── THE WIDER TABLETOP ────────────────────────────────────────────────
+    // Ground carries on past the play area and drifts out of focus, like a
+    // miniature photo: a little soft near the table, very soft far away. Built once.
+    const WIDE = { x: -1600, y: 0, w: 7296, h: 4096 };
+    const wideImg = new Image();
+    wideImg.crossOrigin = 'anonymous';
+    wideImg.src = RAW_BASE + 'assets/textures/ground_canyon_wide.png';
+    let surround = null, surroundKey = '';
+
+    const newCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });
+
+    // Shrink a picture and average each pixel with its neighbours
+    function softCopy(src, shrink, passes) {
+      let cur = src;
+      for (let f = 1; f < shrink; f *= 2) {
+        const half = newCanvas(cur.width / 2, cur.height / 2);
+        half.getContext('2d').drawImage(cur, 0, 0, half.width, half.height);
+        cur = half;
+      }
+      for (let p = 0; p < passes; p++) {
+        const out = newCanvas(cur.width, cur.height), c = out.getContext('2d');
+        let n = 0;
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          c.globalAlpha = 1 / ++n;
+          c.drawImage(cur, dx, dy);
+        }
+        cur = out;
+      }
+      return cur;
+    }
+
+    function buildSurround() {
+      const full = newCanvas(WIDE.w / 3.2, WIDE.h / 3.2), c = full.getContext('2d');
+      c.imageSmoothingEnabled = false;
+      c.scale(1 / 3.2, 1 / 3.2);
+      c.translate(-WIDE.x, -WIDE.y);
+      c.drawImage(wideImg, WIDE.x, WIDE.y, WIDE.w, WIDE.h);
+      const away = (x, y) => Math.abs(x - 2048) / 1966 + Math.abs(y - 2028) / 983;   // 1 = table edge
+      // Scenery out beyond the table, only for looks
+      let seed = 7;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const names = Object.keys(scatterImages);
+      for (let i = 0; i < 520; i++) {
+        const x = WIDE.x + rand() * WIDE.w, y = rand() * WIDE.h;
+        const img = scatterImages[names[Math.floor(rand() * names.length)]];
+        const size = 32 * SCATTER_PX;
+        if (away(x, y) > 1.12 && img?.complete && img.naturalWidth) c.drawImage(img, x - size / 2, y - size, size, size);
+      }
+      const rocks = (sim.mapData?.instances || []).map(i => sim.terrainImages[i.terrain_type_id]).filter(i => i && i.naturalWidth >= 100 && i.naturalWidth < 240);
+      [[-500, 500], [300, 120], [3650, 150], [4550, 800], [-700, 2900], [350, 3350], [3600, 3300], [4600, 2750], [2050, 3550]].forEach(([x, y], i) => {
+        const img = rocks[i % rocks.length];
+        if (img) c.drawImage(img, x - img.naturalWidth * 3.2, y - img.naturalHeight * 3.2, img.naturalWidth * 6.4, img.naturalHeight * 6.4);
+      });
+      drawTerrain(c);                       // anything hanging off the table shows here too
+
+      // Four strengths of blur, each fading in farther from the table than the last
+      const out = newCanvas(full.width, full.height), o = out.getContext('2d');
+      o.imageSmoothingQuality = 'high';
+      o.drawImage(full, 0, 0);
+      [[2, 1, 1.00, 1.35], [4, 1, 1.20, 1.70], [8, 1, 1.50, 2.10], [8, 3, 1.85, 2.60]].forEach(([shrink, passes, from, to]) => {
+        const mask = newCanvas(456, 256), m = mask.getContext('2d'), px = m.createImageData(456, 256);
+        for (let y = 0; y < 256; y++) for (let x = 0; x < 456; x++) {
+          const t = Math.max(0, Math.min(1, (away(WIDE.x + x * 16, y * 16) - from) / (to - from)));
+          px.data[(y * 456 + x) * 4 + 3] = 255 * t * t * (3 - 2 * t);
+        }
+        m.putImageData(px, 0, 0);
+        const layer = newCanvas(out.width, out.height), l = layer.getContext('2d');
+        l.imageSmoothingQuality = 'high';
+        l.drawImage(softCopy(full, shrink, passes), 0, 0, layer.width, layer.height);
+        l.globalCompositeOperation = 'destination-in';
+        l.drawImage(mask, 0, 0, layer.width, layer.height);
+        o.drawImage(layer, 0, 0);
+      });
+
+      o.fillStyle = 'rgba(40,20,12,0.08)';
+      o.fillRect(0, 0, out.width, out.height);
+      return out;
+    }
+
+    function drawSurround(ctx) {
+      if (!wideImg.complete || !wideImg.naturalWidth) return;
+      const loaded = Object.values(sim.terrainImages || {}).concat(Object.values(scatterImages)).filter(i => i.complete).length;
+      const key = (sim.mapData?.map_id || '') + ':' + loaded;
+      if (key !== surroundKey) { surroundKey = key; surround = buildSurround(); }
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(surround, WIDE.x, WIDE.y, WIDE.w, WIDE.h);
+      ctx.restore();
+    }
+
+    // The table, plus the air above it so tall rocks at the back stay sharp
+    function playAreaPath(ctx) {
+      const L = 2048 - 1966, R = 2048 + 1966, cy = 2028, bottom = 2028 + 983;
+      ctx.beginPath();
+      ctx.moveTo(L, cy); ctx.lineTo(2048, bottom); ctx.lineTo(R, cy);
+      ctx.lineTo(R, 0); ctx.lineTo(L, 0);
+      ctx.closePath();
+    }
+
     function drawBackground(ctx) {
       // Transparent fill so canvas background CSS shows through (no dark boxes)
       ctx.clearRect(0, 0, MAP_SIZE, MAP_SIZE);
+    }
 
+    function drawTable(ctx) {
       if (!sim.tabletopImg) return;
 
       const img = sim.tabletopImg;
@@ -1489,7 +1597,7 @@ console.log("🎮 Game Simulator loaded");
         off.translate(t.x + t.w / 2, t.y);
         if (t.inst.rotation_deg) off.rotate(t.inst.rotation_deg * Math.PI / 180);
         if (t.inst.mirror_x || t.inst.mirror_y) off.scale(t.inst.mirror_x ? -1 : 1, t.inst.mirror_y ? -1 : 1);
-        off.drawImage(t.img, -t.w / 2, 0, t.w, t.h);
+        off.imageSmoothingEnabled = false; off.drawImage(t.img, -t.w / 2, 0, t.w, t.h);
         off.restore();
       });
       ctx.drawImage(hideCanvas, box.x, box.y, box.w, box.h);
@@ -1527,6 +1635,7 @@ console.log("🎮 Game Simulator loaded");
         }
         const { cx, cy } = mapToCanvas(inst.x, inst.y);
         ctx.save();
+        ctx.imageSmoothingEnabled = false;
         ctx.translate(cx, cy);
         if (inst.rotation_deg) ctx.rotate(inst.rotation_deg * Math.PI / 180);
         if (inst.mirror_x || inst.mirror_y) ctx.scale(inst.mirror_x ? -1 : 1, inst.mirror_y ? -1 : 1);
@@ -1586,7 +1695,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // How big a sprite-sheet model is on the map. Change 0.7 to resize them all.
-    const mapSpriteScale = 0.7;
+    const mapSpriteScale = 2 / 3;
 
     // 16 px boxes are normal size. 32 px boxes (Titans, Kaiju, big vehicles) draw twice as big.
     const sheetScale = sheet => sheet ? sheet.naturalWidth / 64 : 1;
