@@ -251,7 +251,6 @@ console.log("🎮 Game Simulator loaded");
       { id: 'dust_devil',   icon: 'fa-wind',       text: 'Dust devil! Ranged attacks −1 die until next round.' },
       { id: 'thyr_flare',   icon: 'fa-gem',        text: 'Thyr crystals flare. Units within 3" of a cache test Quality or Shaken.' },
       { id: 'canyon_echo',  icon: 'fa-volume-up',  text: 'Sounds carry far. +2 to current noise.' },
-      { id: 'sickness',     icon: 'fa-skull',      text: 'A caustic storm rolls in with Coffin Cough. Each faction: 1-2 = one unit tests Quality.' },
       { id: 'silence',      icon: 'fa-moon',       text: 'Unnatural silence. Monsters stir — +3 noise.' },
       { id: 'scavengers',   icon: 'fa-crow',       text: 'Scavengers at nearest objective. It becomes Contested.' },
       { id: 'nightfall',    icon: 'fa-moon',       text: 'Early dark. Ranged reduced 3" until end of next round.' },
@@ -961,9 +960,28 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // ── SKY: a caustic storm or nightfall changes how the table looks ──────
-    // A scenario with Storm or Night in its name has it all game; the Coffin Cough
-    // and early-dark Canyon Events bring it until the end of the next round.
-    const SKY_EVENTS = { sickness: 'storm', nightfall: 'night' };
+    // A scenario with Storm or Night in its name has it all game. Early dark (a
+    // Canyon Event) brings night for a while. Caustic storms depend on the region:
+    // see planStorm().
+    const SKY_EVENTS = { nightfall: 'night' };
+
+    // Each named location has its own Coffin Cough chance (170_named_locations).
+    // Danger above 3 adds 5% a step. Roll once per game; a hit picks the round.
+    async function planStorm() {
+      state.stormRound = null;
+      const scn = state.scenarioSave || {};
+      const here = scn.location || scn.loc_profile || {};
+      let chance = 0.10;
+      try {
+        const res = await fetch(RAW_BASE + 'data/src/170_named_locations.json?t=' + Date.now());
+        const list = (await res.json()).locations || [];
+        const found = list.find(l => l.id === here.id || l.name === here.name);
+        if (found && found.coffinCoughChance != null) chance = found.coffinCoughChance;
+      } catch (e) { console.warn('No location list for the storm chance:', safeErr(e)); }
+      chance = Math.min(0.95, chance + Math.max(0, (scn.danger_rating || 3) - 3) * 0.05);
+      if (Math.random() < chance) state.stormRound = 2 + Math.floor(Math.random() * 4);
+      simLog('Caustic storm chance here: ' + Math.round(chance * 100) + '%.', 'event');
+    }
     function currentSky() {
       if (state.sky && state.round <= state.sky.until) return state.sky.kind;
       if (/storm/i.test(state.scenarioName || '')) return 'storm';
@@ -1941,6 +1959,10 @@ console.log("🎮 Game Simulator loaded");
       }));
 
       rollCanyonEvent();
+      if (state.round === state.stormRound) {
+        state.sky = { kind: 'storm', until: state.round + 1 };
+        simLog('[Storm] A caustic storm rolls in with Coffin Cough!', 'event');
+      }
       buildQueue();
       refreshActiveUnitPanel();
     }
@@ -5012,6 +5034,7 @@ console.log("🎮 Game Simulator loaded");
           state.objectives = placeObjectives(tokensFor(_scn));
         }
         placeMaterials();
+        await planStorm();
         simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
         fxList = [];
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }
