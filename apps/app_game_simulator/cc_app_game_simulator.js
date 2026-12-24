@@ -2109,9 +2109,9 @@ console.log("🎮 Game Simulator loaded");
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
 
-      if (showDialog !== false) showCombatSpotlight(attackerKey, defenderKey, o.ranged ? 'hit_sparks' : 'sword_slash');
+      if (showDialog !== false) showCombatSpotlight(attackerKey, defenderKey, r.damage > 0 && !r.critFail ? (o.ranged ? 'hit_sparks' : 'sword_slash') : null);
       if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
-      if (!o.ranged) playFx('sword_slash', defenderKey, attackerKey);
+      if (!o.ranged && r.damage > 0) playFx('sword_slash', defenderKey, attackerKey);
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
       if (r.damage > 0) {
         simLog(a.unit.name + ' deals ' + r.damage + ' damage to ' + d.unit.name + '!' + notes +
@@ -3068,7 +3068,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // Fight news lives in its own strip under the NEXT row, so it never covers the map.
-    const NEWS_IDLE = '<div style="margin:auto;color:#555;font-size:.8rem;">Fights show up here.</div>';
+    const NEWS_IDLE = '<div style="grid-column:1/-1;text-align:center;color:#555;font-size:.8rem;">Fights show up here.</div>';
     function newsBar() { return document.getElementById('cc-sim-news'); }
 
     function showRollDialog(attacker, defender, dice, successes, defense, damage, critFail, luckyBreak) {
@@ -3092,8 +3092,8 @@ console.log("🎮 Game Simulator loaded");
       else                 resultText = 'Blocked! (' + successes + ' hits vs D' + defense + ')';
 
       bar.innerHTML =
-        '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="width:208px;max-width:40%;height:104px;object-fit:contain;flex-shrink:0;"></canvas>' +
-        '<div style="flex:1;min-width:0;text-align:center;">' +
+        '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="grid-column:2;width:208px;max-width:40vw;height:104px;object-fit:contain;"></canvas>' +
+        '<div style="grid-column:3;min-width:0;text-align:center;">' +
           '<div class="cc-sim-roll-title" style="margin:0 0 4px;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
           '<div class="cc-sim-dice-row" style="margin:0;gap:5px;">' + diceHtml + '</div>' +
           '<div class="cc-sim-roll-result" style="color:' + resultColor + ';margin:4px 0 0;font-size:.85rem;">' + resultText + '</div>' +
@@ -3108,7 +3108,7 @@ console.log("🎮 Game Simulator loaded");
     function showMonsterAlert(monsterDef) {
       const bar = newsBar();
       if (!bar) return;
-      bar.innerHTML = '<div style="margin:auto;text-align:center;">' +
+      bar.innerHTML = '<div style="grid-column:1/-1;text-align:center;">' +
         '<div style="font-size:1.1rem;font-weight:800;color:#ef5350;">💀 ENCOUNTER! ' + monsterDef.name + '</div>' +
         '<div style="font-size:.8rem;color:#aaa;margin-top:4px;">Q' + monsterDef.quality + ' · M' + monsterDef.move + '"' +
           (monsterDef.defense ? ' · D' + monsterDef.defense : '') + (monsterDef.isTitan ? ' · TITAN' : '') + '</div>' +
@@ -3246,7 +3246,7 @@ console.log("🎮 Game Simulator loaded");
                   '</div>' +
                 '</div>' +
                 '<!-- Fight news: always here, fixed height so the map never jumps -->' +
-                '<div id="cc-sim-news" style="height:116px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
+                '<div id="cc-sim-news" style="height:116px;flex-shrink:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
                   NEWS_IDLE +
                 '</div>' +
                 '<!-- Map canvas area -->' +
@@ -3334,6 +3334,7 @@ console.log("🎮 Game Simulator loaded");
 
       let aFrame = 0, dFrame = 0, aTimer = 0, dTimer = 0, lastTs = 0;
       let downAt = null;   // when the defender fell, in the close-up
+      let startAt = null;
 
       function drawFighter(ctx, anim, frame, cx, cy, r, color, flipX) {
         if (!anim || !anim.frames || !anim.frames[frame]) return;
@@ -3391,31 +3392,34 @@ console.log("🎮 Game Simulator loaded");
         const r = Math.min(W / 4 - 8, H / 2 - 8);
         // Unit sheets face each other and take turns: lunge in, swing, step back.
         const SWING = SHEET_MS.attack * 4;
-        const turn  = ts % (SWING * 2);
-        const lunge = Math.sin(Math.PI * (turn % SWING) / SWING) * r * 0.35;
+        if (startAt === null) startAt = ts;
+        const elapsed = ts - startAt;
+        const over  = elapsed >= SWING * 2;    // each side has had its one swing
+        const turn  = Math.min(elapsed, SWING * 2 - 1);
+        const lunge = over ? 0 : Math.sin(Math.PI * (turn % SWING) / SWING) * r * 0.35;
         // A defender who was killed swings no more: one hit, then they fall and stay down.
         const dead = !!getUnitState(dFid, dUid)?.out;
         if (dead && downAt === null) downAt = ts + SWING / 2;
         const down = dead && ts >= downAt;
-        const aTurn = dead ? !down : turn < SWING;
+        const aTurn = dead ? !down && !over : turn < SWING;
         const ring = (cx, color) => {
           ctx.beginPath(); ctx.arc(cx, H / 2, r + 2, 0, Math.PI * 2);
           ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
         };
         if (aSheet) {
-          drawSheetFrame(ctx, aSheet, aTurn ? 'attack' : 'idle', 'right', ts, W / 4 + (aTurn ? lunge : 0), H / 2, r * 2);
+          drawSheetFrame(ctx, aSheet, !over && aTurn ? 'attack' : 'idle', 'right', over ? 0 : ts, W / 4 + (aTurn ? lunge : 0), H / 2, r * 2);
           ring(W / 4, aColor);
         } else drawFighter(ctx, aDraw, aFrame, W / 4 + (aTurn ? lunge : 0), H / 2, r, aColor, false);
         if (dSheet) {
           if (down) drawSheetFrame(ctx, dSheet, 'fall', 'left', ts - downAt, W * 3 / 4, H / 2, r * 2);
-          else drawSheetFrame(ctx, dSheet, aTurn ? 'idle' : 'attack', 'left', ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
+          else drawSheetFrame(ctx, dSheet, over || aTurn ? 'idle' : 'attack', 'left', over ? 0 : ts, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r * 2);
           ring(W * 3 / 4, dColor);
         } else drawFighter(ctx, dDraw, dFrame, W * 3 / 4 - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
 
-        // The hit effect plays over the defender, once per exchange
-        const fx = fxImage(hitFx || 'hit_sparks');
-        if (!down && fx.complete && fx.naturalWidth) {
-          const frame = Math.floor(turn / (SWING * 2) * FX_FRAMES);
+        // The hit effect plays over the defender once, and only if the hit did damage
+        const fx = hitFx && fxImage(hitFx);
+        if (!down && fx && fx.complete && fx.naturalWidth && elapsed < SWING * 2) {
+          const frame = Math.floor(elapsed / (SWING * 2) * FX_FRAMES);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(fx, frame * 48, 0, 48, 48, W * 3 / 4 - r * 1.3, H / 2 - r * 1.3, r * 2.6, r * 2.6);
@@ -3427,7 +3431,8 @@ console.log("🎮 Game Simulator loaded");
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('VS', W / 2, H / 2);
 
-        _spotlightAnimId = requestAnimationFrame(step);
+        // Freeze on the last picture once the swings (and any fall) are done
+        _spotlightAnimId = elapsed < 2500 ? requestAnimationFrame(step) : null;
       }
 
       _spotlightAnimId = requestAnimationFrame(step);
@@ -3795,7 +3800,7 @@ console.log("🎮 Game Simulator loaded");
       if (!bar) return;
       let list = document.getElementById('cc-sim-news-deaths');
       if (!list) {
-        bar.innerHTML = '<div id="cc-sim-news-deaths" style="margin:auto;text-align:center;font-weight:800;"></div>';
+        bar.innerHTML = '<div id="cc-sim-news-deaths" style="grid-column:1/-1;text-align:center;font-weight:800;"></div>';
         list = bar.firstChild;
       }
       const line = document.createElement('div');
@@ -3949,6 +3954,7 @@ console.log("🎮 Game Simulator loaded");
 
     window.CC_SIM.nextActivation = function() {
       if (state.over) return;
+      if (newsBar()) newsBar().innerHTML = NEWS_IDLE;   // the last fight is old news
       if (isRoundComplete()) {
         startNewRound();
         render();
