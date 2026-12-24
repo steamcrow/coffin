@@ -3167,12 +3167,12 @@ console.log("🎮 Game Simulator loaded");
           ${state.selectedScenarioId ? `
             <div style="margin-top:20px;">
               <div style="margin-bottom:8px;font-size:.78rem;color:var(--cc-text-dim);text-transform:uppercase;letter-spacing:.07em;">
-                Factions Playing
+                Factions Playing (tick any two or more)
               </div>
               <div id="cc-sim-faction-toggles" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
                 ${Object.entries(FACTION_META).map(([id, m]) =>
                   '<label style="display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid ' + m.color + '33;cursor:pointer;font-size:.78rem;">' +
-                  '<input type="checkbox" class="cc-sim-faction-check" value="' + id + '" checked style="accent-color:' + m.color + ';"> ' +
+                  '<input type="checkbox" class="cc-sim-faction-check" value="' + id + '"' + ((state.scenarioFactions || []).includes(id) ? ' checked' : '') + ' style="accent-color:' + m.color + ';"> ' +
                   '<span style="color:' + m.color + ';font-weight:700;">' + m.name + '</span>' +
                   '</label>'
                 ).join('')}
@@ -4090,9 +4090,18 @@ console.log("🎮 Game Simulator loaded");
       if (!ev) simLog('[Event] Nothing happens this round.', 'event');
     };
 
-    window.CC_SIM.selectScenario = function(id) {
+    window.CC_SIM.selectScenario = async function(id) {
       state.selectedScenarioId = id;
+      state.scenarioFactions = [];
       render();
+      // Look inside the scenario so the right boxes start ticked
+      try {
+        const data = docToJson(await safeLoadDocument(id));
+        const list = data?.factions || data?.scenario?.factions || [];
+        if (state.selectedScenarioId !== id || state.phase !== 'setup') return;
+        state.scenarioFactions = list.map(f => f.id);
+        document.querySelectorAll('.cc-sim-faction-check').forEach(cb => { cb.checked = state.scenarioFactions.includes(cb.value); });
+      } catch (e) { console.warn('Could not read scenario factions:', safeErr(e)); }
     };
 
     window.CC_SIM.fetchScenarios = async function() {
@@ -4127,6 +4136,8 @@ console.log("🎮 Game Simulator loaded");
       const factionChecks = document.querySelectorAll('.cc-sim-faction-check');
       const enabledFactions = new Set();
       factionChecks.forEach(cb => { if (cb.checked) enabledFactions.add(cb.value); });
+      if (enabledFactions.size === 1) { alert('Tick at least two factions so there is someone to fight.'); return; }
+      state.scenarioFactions = [...enabledFactions];
       sim.enabledFactions = enabledFactions.size > 0 ? enabledFactions : null; // null = all
       if (sim.soloFactionId) simLog('Solo mode: you control ' + (FACTION_META[sim.soloFactionId] && FACTION_META[sim.soloFactionId].name || sim.soloFactionId), 'deploy');
       state.phase      = 'loading';
@@ -4178,7 +4189,11 @@ console.log("🎮 Game Simulator loaded");
         render();
 
         const rawFactions = payload.factions || (payload.scenario && payload.scenario.factions) || [];
-        const pendingFactions = rawFactions
+        // Your ticked boxes decide who plays. Nothing ticked = the scenario's own list.
+        const wanted = sim.enabledFactions
+          ? [...sim.enabledFactions].map(id => rawFactions.find(f => f.id === id) || { id, npc: id === 'monsters' })
+          : rawFactions;
+        const pendingFactions = wanted
           .map(f => ({ id: f.id, npc: f.npc !== undefined ? f.npc : (f.isNPC !== undefined ? f.isNPC : true) }))
           .filter(f => !!FACTION_META[f.id]);
 
