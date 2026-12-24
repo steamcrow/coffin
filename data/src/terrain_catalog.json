@@ -1238,8 +1238,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 10,
+          "d": 8.0
         },
         "base_height_in": 2.5
       },
@@ -1454,8 +1454,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 9,
+          "d": 7.2
         },
         "base_height_in": 2.5
       },
@@ -1590,8 +1590,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 7,
+          "d": 5.6
         },
         "base_height_in": 2.5
       },
@@ -2180,8 +2180,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 7,
+          "d": 5.6
         },
         "base_height_in": 1.8
       },
@@ -2367,8 +2367,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 7,
-          "d": 5
+          "w": 9,
+          "d": 6.4
         },
         "base_height_in": 2
       },
@@ -6831,8 +6831,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 5
+          "w": 7,
+          "d": 7.0
         },
         "base_height_in": 4
       },
@@ -9294,8 +9294,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 6,
-          "d": 6
+          "w": 9,
+          "d": 9
         },
         "base_height_in": 5
       },
@@ -9370,8 +9370,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 6,
-          "d": 6
+          "w": 9,
+          "d": 9
         },
         "base_height_in": 5
       },
@@ -9446,8 +9446,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 6,
-          "d": 6
+          "w": 9,
+          "d": 9
         },
         "base_height_in": 5
       },
@@ -9522,8 +9522,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 6,
-          "d": 6
+          "w": 8,
+          "d": 8
         },
         "base_height_in": 5
       },
@@ -9598,8 +9598,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 6,
-          "d": 6
+          "w": 8,
+          "d": 8
         },
         "base_height_in": 5
       },
