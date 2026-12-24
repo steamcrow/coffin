@@ -55,3 +55,6 @@ until her combat art colors are fixed.
 Klowna = Daniel's own `Klowna_Titan` sheet (32 px Titan boxes, 128 x 448).
 
 goblin_archer.png = orc_archer.png from the Supporter Pack (Canyon Goblin "Goblin Archer" choice).
+
+`plugugly_velocipede.png` is Daniel's Plugugly_Velociped art: 32 px boxes (128 x 448), made from his 6-view strip.
+It uses the right, left, front and back views. The knocked-down frames are the bike tipped over.
