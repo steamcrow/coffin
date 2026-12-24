@@ -993,7 +993,7 @@ console.log("🎮 Game Simulator loaded");
     // name: the most that can show up. Each game picks its own number (maybe none).
     // Art: assets/sprites/scatter/<name>.png. Tall cacti are real terrain, placed on maps.
     const SCATTER = { grass_tufts: 9, grass_row: 6, pebbles: 7, rock: 4, boulders: 2, dead_bush: 3,
-                      agave: 2, cactus_barrel: 2, tumbleweed: 2, bones: 1, skull: 1, wheel: 1, sign: 1 };
+                      agave: 2, cactus_barrel: 2, tumbleweed: 2, bones: 1, wheel: 1, sign: 1 };
     const SCATTER_PX = 4096 / 500;   // same pixel size as the ground
     const scatterImages = {};
 
