@@ -2186,7 +2186,10 @@ console.log("🎮 Game Simulator loaded");
         m.holder = null;
         if (fallen) { m.x = fallen.x; m.y = MAP_SIZE - fallen.y; }
       });
-      if (fallen && getFactionById(f.fid)?.isMonster) addMaterial('mort', fallen.x, fallen.y);
+      if (fallen && getFactionById(f.fid)?.isMonster) {
+        addMaterial('mort', fallen.x, fallen.y);
+        state.materials[state.materials.length - 1].big = skillKey(f.unit.type) === 'titan';   // Titans leave more gore
+      }
       const dropped = carriedBy(key);
       if (dropped) {
         if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
@@ -3126,7 +3129,7 @@ console.log("🎮 Game Simulator loaded");
         if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; }
         const x = m.x + (carrier ? (m.kind === 'mort' ? -1 : 1) * GRID_PX * 0.8 : 0);
         const y = MAP_SIZE - m.y + (carrier ? GRID_PX * 0.8 : 0);
-        if (m.kind !== 'pearl' && drawTokenArt(ctx, m.kind, x, y, carrier ? 0.5 : 1)) return;
+        if (m.kind !== 'pearl' && drawTokenArt(ctx, m.kind, x, y, carrier ? 0.5 : m.big ? 2 : 1)) return;
         ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : m.kind === 'thyr' ? '#8cff4f' : '#4de3d0';
         ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#222';
