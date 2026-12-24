@@ -155,8 +155,8 @@ console.log("🎮 Game Simulator loaded");
 
     const RAW_BASE           = 'https://raw.githubusercontent.com/steamcrow/coffin/main/';
     const TERRAIN_CATALOG_URL = RAW_BASE + 'data/src/terrain_catalog.json';
-    // Pixel-art tables, drawn by apps/tools/make_ground.py
-    const GROUNDS             = ['canyon', 'saltflat', 'ashfield'];
+    // Pixel-art table, drawn by apps/tools/make_ground.py
+    const GROUND_URL          = RAW_BASE + 'assets/textures/ground_canyon.png';
 
     // Models stand on a fine mesh of 48px squares. A square is NOT an inch:
     // the table is drawn slanted, so measure with tableInches().
@@ -251,7 +251,7 @@ console.log("🎮 Game Simulator loaded");
       { id: 'dust_devil',   icon: 'fa-wind',       text: 'Dust devil! Ranged attacks −1 die until next round.' },
       { id: 'thyr_flare',   icon: 'fa-gem',        text: 'Thyr crystals flare. Units within 3" of a cache test Quality or Shaken.' },
       { id: 'canyon_echo',  icon: 'fa-volume-up',  text: 'Sounds carry far. +2 to current noise.' },
-      { id: 'sickness',     icon: 'fa-skull',      text: 'Coffin Cough drifts in. Each faction: 1-2 = one unit tests Quality.' },
+      { id: 'sickness',     icon: 'fa-skull',      text: 'A caustic storm rolls in with Coffin Cough. Each faction: 1-2 = one unit tests Quality.' },
       { id: 'silence',      icon: 'fa-moon',       text: 'Unnatural silence. Monsters stir — +3 noise.' },
       { id: 'scavengers',   icon: 'fa-crow',       text: 'Scavengers at nearest objective. It becomes Contested.' },
       { id: 'nightfall',    icon: 'fa-moon',       text: 'Early dark. Ranged reduced 3" until end of next round.' },
@@ -589,12 +589,6 @@ console.log("🎮 Game Simulator loaded");
     // SPRITE & MAP ASSET LOADING
     // ═════════════════════════════════════════════════════════════════════════
 
-    function groundName() {
-      let saved;
-      try { saved = localStorage.getItem('cc_sim_ground'); } catch (e) {}
-      return sim.ground || (GROUNDS.includes(saved) ? saved : GROUNDS[0]);
-    }
-
     async function loadTabletop() {
       return new Promise(resolve => {
         const img = new Image();
@@ -607,7 +601,7 @@ console.log("🎮 Game Simulator loaded");
           resolve();
         };
         img.onerror = () => { console.warn('Tabletop picture failed'); resolve(); };
-        img.src = RAW_BASE + 'assets/textures/ground_' + groundName() + '.png';
+        img.src = GROUND_URL;
       });
     }
 
@@ -966,10 +960,45 @@ console.log("🎮 Game Simulator loaded");
       showMonsterAlert(monsterDef);
     }
 
+    // ── SKY: a caustic storm or nightfall changes how the table looks ──────
+    // A scenario with Storm or Night in its name has it all game; the Coffin Cough
+    // and early-dark Canyon Events bring it until the end of the next round.
+    const SKY_EVENTS = { sickness: 'storm', nightfall: 'night' };
+    function currentSky() {
+      if (state.sky && state.round <= state.sky.until) return state.sky.kind;
+      if (/storm/i.test(state.scenarioName || '')) return 'storm';
+      if (/night/i.test(state.scenarioName || '')) return 'night';
+      return null;
+    }
+
+    function drawSky(ctx, time) {
+      const sky = currentSky();
+      if (!sky) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-atop';   // only tints what is already drawn
+      ctx.fillStyle = sky === 'night' ? 'rgba(6,28,84,0.6)' : 'rgba(48,132,44,0.44)';
+      ctx.fillRect(0, 0, MAP_SIZE, MAP_SIZE);
+      if (sky === 'storm') {
+        // drifting clouds of bad air, then slanted caustic rain
+        ctx.fillStyle = 'rgba(178,205,70,0.13)';
+        for (let i = 0; i < 9; i++) {
+          const x = (i * 977 + time * 0.12) % (MAP_SIZE + 800) - 400, y = 1150 + (i * 613) % 1800;
+          ctx.beginPath(); ctx.ellipse(x, y, 420, 150, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(214,240,120,0.55)';
+        for (let i = 0; i < 260; i++) {
+          const y = (i * 383 + time * 1.4) % MAP_SIZE, x = (i * 1117 + MAP_SIZE - y * 0.35) % MAP_SIZE;
+          for (let k = 0; k < 4; k++) ctx.fillRect(x - k * 8, y + k * 16, 8, 16);
+        }
+      }
+      ctx.restore();
+    }
+
     function rollCanyonEvent() {
       if (Math.random() > (state.round >= 3 ? 0.5 : 0.33)) return null;
       const ev = CANYON_EVENTS[Math.floor(Math.random() * CANYON_EVENTS.length)];
       state.lastEventRound = state.round;
+      if (SKY_EVENTS[ev.id]) state.sky = { kind: SKY_EVENTS[ev.id], until: state.round + 1 };
       if (ev.id === 'canyon_echo') addNoise(2, 'Canyon Echo');
       if (ev.id === 'silence')     addNoise(3, 'Unnatural Silence');
       simLog(`[Event] ${ev.text}`, 'event');
@@ -1229,13 +1258,13 @@ console.log("🎮 Game Simulator loaded");
       ctx.scale(sim.viewScale, sim.viewScale);
 
       drawBackground(ctx);
-      drawDeployZones(ctx);
       drawTerrain(ctx);
       drawRuler(ctx);
       drawObjectives(ctx);
       drawMaterials(ctx);
       drawUnits(ctx, timestamp);
       drawCarried(ctx);
+      drawSky(ctx, timestamp);
       drawFx(ctx, performance.now());
 
       ctx.restore();
@@ -1353,32 +1382,6 @@ console.log("🎮 Game Simulator loaded");
       ctx.imageSmoothingEnabled = false;   // keep the pixels sharp
       ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
-    }
-
-    function drawDeployZones(ctx) {
-      // Only draw zones during the first round as a subtle reference
-      if (state.round > 1) return;
-      Object.entries(sim.factionZones).forEach(([fid, zone]) => {
-        const faction = getFactionById(fid);
-        if (!faction || !zone) return;
-        const color = faction.color || '#888';
-        ctx.save();
-        // Trim to the diamond-shaped table, so no boxes hang off the edge
-        ctx.beginPath();
-        ctx.moveTo(2048, 2028 - 983); ctx.lineTo(2048 + 1966, 2028);
-        ctx.lineTo(2048, 2028 + 983); ctx.lineTo(2048 - 1966, 2028);
-        ctx.closePath(); ctx.clip();
-        ctx.globalAlpha = 0.06;
-        ctx.fillStyle   = color;
-        ctx.fillRect(zone.xMin, zone.yMin, zone.xMax - zone.xMin, zone.yMax - zone.yMin);
-        ctx.globalAlpha = 0.2;
-        ctx.strokeStyle = color;
-        ctx.lineWidth   = 2;
-        ctx.setLineDash([8, 6]);
-        ctx.strokeRect(zone.xMin, zone.yMin, zone.xMax - zone.xMin, zone.yMax - zone.yMin);
-        ctx.setLineDash([]);
-        ctx.restore();
-      });
     }
 
     // Leaflet CRS.Simple has Y increasing upward, so terrain y must be flipped
@@ -3911,9 +3914,6 @@ console.log("🎮 Game Simulator loaded");
                   '<button class="cc-btn cc-btn-sm cc-btn-secondary" id="cc-sim-auto-btn" onclick="window.CC_SIM.toggleAuto()">' +
                     '<i class="fa fa-play"></i> Auto' +
                   '</button>' +
-                  '<button class="cc-btn cc-btn-sm cc-btn-secondary" title="Change the ground" onclick="window.CC_SIM.nextGround()">' +
-                    'Ground' +
-                  '</button>' +
                   '<button class="cc-btn cc-btn-sm cc-btn-secondary" onclick="window.CC_SIM.zoomFit()">' +
                     '<i class="fa fa-compress"></i>' +
                   '</button>' +
@@ -4877,6 +4877,7 @@ console.log("🎮 Game Simulator loaded");
         state.streak         = {};
         state.materials      = [];
         state.lastEncounterRound = 0;
+        state.sky            = null;
         state.unitState      = {};
         sim.unitPositions    = {};
         sim.deathMarkers     = [];
@@ -5029,12 +5030,6 @@ console.log("🎮 Game Simulator loaded");
         render();
         alert('Failed to launch simulator: ' + (err && err.message ? err.message : String(err)));
       }
-    };
-
-    window.CC_SIM.nextGround = function() {
-      sim.ground = GROUNDS[(GROUNDS.indexOf(groundName()) + 1) % GROUNDS.length];
-      try { localStorage.setItem('cc_sim_ground', sim.ground); } catch (e) {}
-      loadTabletop();
     };
 
     window.CC_SIM.focusFaction = function(fid) {

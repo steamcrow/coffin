@@ -1,4 +1,5 @@
-"""Draws the pixel-art tabletops in assets/textures/ground_*.png.
+"""Draws the pixel-art tabletop, assets/textures/ground_canyon.png.
+(Storm and night are tints the Game Simulator adds on top.)
 Run from the repo root:  python3 apps/tools/make_ground.py
 Each picture is 500x265 and is shown 8x bigger, so its pixels match the models."""
 import numpy as np
@@ -12,10 +13,6 @@ CLIFF = 12
 THEMES = {
     'canyon': dict(base=['#a9714a', '#b67d52', '#c28a5c', '#cc9767'], crack='#8a5636',
                    rock=['#7d5a44', '#a98468', '#d9b48c'], plant=['#6f7440', '#94944f'], wall=['#7c4a32', '#96593a', '#5f3626']),
-    'saltflat': dict(base=['#bfae90', '#cbbb9d', '#d5c7aa', '#ded2b8'], crack='#a39072',
-                     rock=['#877a68', '#ab9d88', '#e9e0cc'], plant=['#7f8260', '#a2a47c'], wall=['#8f7a5e', '#a89273', '#6c5a44']),
-    'ashfield': dict(base=['#57514d', '#625b56', '#6c6560', '#76706a'], crack='#3d3836',
-                     rock=['#38332f', '#8b837b', '#aaa299'], plant=['#6d5c42', '#8d7a52'], wall=['#453c38', '#574c46', '#2e2826']),
 }
 
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.uint8)
