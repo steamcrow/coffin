@@ -103,7 +103,7 @@ def convert(name,width,ramp,seed=1):
     return Image.fromarray(out)
 if __name__=='__main__':
     for t in json.load(open(f'{REPO}/data/src/terrain_catalog.json'))['terrain_types']:
-        m=re.match(r'(hazard_obelisk|wildmountain_normal)_(\d+)\.png',t['asset_file'])
+        m=re.match(r'(wildmountain_normal)_(\d+)\.png',t['asset_file'])
         if m:
             px=round(t['footprint']['size_in']['w']*4096/48/6.4)
-            convert(t['asset_file'][:-4],px,STONE if m[1]=='hazard_obelisk' else ROCK,int(m[2])).save(f"{REPO}/assets/terrain/{t['asset_file']}")
+            convert(t['asset_file'][:-4],px,ROCK,int(m[2])).save(f"{REPO}/assets/terrain/{t['asset_file']}")

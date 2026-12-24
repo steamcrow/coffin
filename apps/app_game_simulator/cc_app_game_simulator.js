@@ -992,13 +992,30 @@ console.log("🎮 Game Simulator loaded");
     // ── SCATTER: little plants, rocks and bones (decoration only) ──────────
     // name: the most that can show up. Each game picks its own number (maybe none).
     // Art: assets/sprites/scatter/<name>.png. Tall cacti are real terrain, placed on maps.
-    const SCATTER = { grass_tufts: 9, grass_row: 6, pebbles: 7, rock: 4, boulders: 2, dead_bush: 3,
-                      agave: 2, cactus_barrel: 2, tumbleweed: 2, bones: 1, wheel: 1, sign: 1 };
+    const SCATTER = { grass_tufts: 3, grass_row: 2, dry_grass: 3, dry_grasses: 2, scrub: 2, green_scrub: 2, twig: 2, dead_brush: 2,
+                      prickly: 2, prickly_big: 1, yucca: 2, agave: 1, barrel_cactus: 2, tumbleweed_small: 2,
+                      pebbles: 3, stones: 3, loose_stones: 2, sandstone: 3, flatstone: 1, rock: 2, boulders: 1,
+                      skull_cow_l: 1, skull_cow_r: 1, skull_l: 1, skull_r: 1,
+                      bones_crossed: 1, bones_long: 1, bones_ribs: 1, bones_bits: 1, bones_pile: 1, wheel: 1, signpost: 1 };
     const SCATTER_PX = 6.4;   // same pixel size as the ground
     const scatterImages = {};
 
+    // Most scatter gathers at the feet of the rocks and buildings, the rest lies in the open
+    function scatterSpot(homes) {
+      if (homes.length && Math.random() < 0.65) {
+        const h = homes[Math.floor(Math.random() * homes.length)];
+        return [h.x + (Math.random() - 0.5) * h.w * 1.2, h.base + Math.random() * 200 - 70];
+      }
+      return [100 + Math.random() * 3896, 1100 + Math.random() * 1860];
+    }
+
     function placeScatter() {
       sim.scatter = [];
+      const homes = (sim.mapData?.instances || []).map(i => {
+        const type = (sim.terrainCatalogFull || {})[i.terrain_type_id];
+        const w = MAP_SIZE * ((type?.footprint?.size_in?.w || 6) / 48) * (i.scale || 1);
+        return { x: i.x, w, base: MAP_SIZE - i.y + w * 0.65 };
+      });
       Object.entries(SCATTER).forEach(([name, most]) => {
         const count = Math.floor(Math.random() * (most + 1));
         if (!scatterImages[name]) {
@@ -1007,7 +1024,7 @@ console.log("🎮 Game Simulator loaded");
           img.src = SHEET_BASE + 'scatter/' + name + '.png';
         }
         for (let placed = 0, tries = 0; placed < count && tries < 200; tries++) {
-          const x = 100 + Math.random() * 3896, y = 1100 + Math.random() * 1860;   // y = its base
+          const [x, y] = scatterSpot(homes);                                     // y = its base
           if (Math.abs(x - 2048) / 1966 + Math.abs(y - 2028) / 983 > 0.93) continue;       // on the table
           if (sim.blockedSquares?.has(Math.floor(x / GRID_PX) + ',' + Math.floor((y - FEET_PX) / GRID_PX))) continue;   // not in a building
           if (sim.scatter.some(o => Math.hypot(o.x - x, (o.y - y) * 2) < 90)) continue;     // may cluster, not overlap
@@ -1023,7 +1040,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.imageSmoothingEnabled = false;
       (sim.scatter || []).forEach(o => {
         const img = scatterImages[o.name];
-        const size = 32 * SCATTER_PX * (o.name === 'cactus_barrel' ? 0.7 : 1);   // waist high
+        const size = (img?.naturalWidth || 32) * SCATTER_PX;                     // one art pixel = one table pixel
         // the art sits about 2 pixels above the bottom of its frame
         if (img?.complete && img.naturalWidth) ctx.drawImage(img, o.x - size / 2, o.y - size * 0.92, size, size);
       });
@@ -1472,7 +1489,7 @@ console.log("🎮 Game Simulator loaded");
       for (let i = 0; i < 520; i++) {
         const x = WIDE.x + rand() * WIDE.w, y = rand() * WIDE.h;
         const img = scatterImages[names[Math.floor(rand() * names.length)]];
-        const size = 32 * SCATTER_PX;
+        const size = (img?.naturalWidth || 32) * SCATTER_PX;
         if (away(x, y) > 1.12 && img?.complete && img.naturalWidth) c.drawImage(img, x - size / 2, y - size, size, size);
       }
       const rocks = (sim.mapData?.instances || []).map(i => sim.terrainImages[i.terrain_type_id]).filter(i => i && i.naturalWidth >= 100 && i.naturalWidth < 240);
