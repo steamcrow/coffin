@@ -1222,6 +1222,7 @@ console.log("🎮 Game Simulator loaded");
       drawObjectives(ctx);
       drawMaterials(ctx);
       drawUnits(ctx, timestamp);
+      drawCarried(ctx);
       drawFx(ctx, performance.now());
 
       ctx.restore();
@@ -1234,6 +1235,7 @@ console.log("🎮 Game Simulator loaded");
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         state.objectives.forEach(obj => {
+          if (obj.gone || obj.carrier) return;
           const scx = obj.x * sim.viewScale + sim.viewX;
           const scy = (MAP_SIZE - obj.y) * sim.viewScale + sim.viewY;
           const label = (obj.label || '').slice(0, 12);
@@ -1271,6 +1273,8 @@ console.log("🎮 Game Simulator loaded");
         ctx.setLineDash([6, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
+        const art = itemArt(obj);
+        if (art && (holder || drawTokenArt(ctx, art[0], cx, cy))) { ctx.restore(); return; }
         // Flag pole
         ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - r * 1.8); ctx.stroke();
@@ -1283,7 +1287,6 @@ console.log("🎮 Game Simulator loaded");
         ctx.lineTo(cx + r * 0.9, cy - r * 1.4);
         ctx.lineTo(cx, cy - r);
         ctx.closePath(); ctx.fill();
-        if (/thyr/i.test(obj.type + ' ' + obj.label)) drawTokenArt(ctx, 'thyr', cx, cy, holder ? 0.5 : 1);
         ctx.restore();
         // Label drawn in screen space so it's always readable
         // (must be outside the save/restore to use setTransform)
@@ -1343,6 +1346,11 @@ console.log("🎮 Game Simulator loaded");
         if (!faction || !zone) return;
         const color = faction.color || '#888';
         ctx.save();
+        // Trim to the diamond-shaped table, so no boxes hang off the edge
+        ctx.beginPath();
+        ctx.moveTo(2048, 2028 - 983); ctx.lineTo(2048 + 1966, 2028);
+        ctx.lineTo(2048, 2028 + 983); ctx.lineTo(2048 - 1966, 2028);
+        ctx.closePath(); ctx.clip();
         ctx.globalAlpha = 0.06;
         ctx.fillStyle   = color;
         ctx.fillRect(zone.xMin, zone.yMin, zone.xMax - zone.xMin, zone.yMax - zone.yMin);
@@ -1567,8 +1575,8 @@ console.log("🎮 Game Simulator loaded");
       });
     }
 
-    // The dead lose some colour. 0 = full colour, 1 = grey.
-    const DEAD_FADE = 0.4;
+    // The dead turn sepia. 0 = keep their colours, 1 = fully brown.
+    const DEAD_SEPIA = 0.85;
     const fadedPictures = new WeakMap();
     function faded(img) {
       let c = fadedPictures.get(img);
@@ -1577,9 +1585,13 @@ console.log("🎮 Game Simulator loaded");
       c.width = img.naturalWidth; c.height = img.naturalHeight;
       const x = c.getContext('2d');
       x.drawImage(img, 0, 0);
-      x.globalCompositeOperation = 'saturation';
-      x.globalAlpha = DEAD_FADE;
-      x.fillStyle = '#808080';
+      x.globalCompositeOperation = 'color';            // swap the colours for brown
+      x.globalAlpha = DEAD_SEPIA;
+      x.fillStyle = '#7a5c3c';
+      x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'multiply';         // darken, keeping the dark lines dark
+      x.globalAlpha = 1;
+      x.fillStyle = '#baa994';
       x.fillRect(0, 0, c.width, c.height);
       x.globalCompositeOperation = 'destination-in';   // keep the see-through parts see-through
       x.globalAlpha = 1;
@@ -2188,7 +2200,10 @@ console.log("🎮 Game Simulator loaded");
       });
       if (fallen && getFactionById(f.fid)?.isMonster) {
         addMaterial('mort', fallen.x, fallen.y);
-        state.materials[state.materials.length - 1].big = skillKey(f.unit.type) === 'titan';   // Titans leave more gore
+        Object.assign(state.materials[state.materials.length - 1], {
+          big: skillKey(f.unit.type) === 'titan',   // Titans leave more gore
+          uses: MORT_TAKINGS, born: performance.now(),
+        });
       }
       const dropped = carriedBy(key);
       if (dropped) {
@@ -2799,6 +2814,17 @@ console.log("🎮 Game Simulator loaded");
       (state.materials = state.materials || []).push({ kind, x, y: MAP_SIZE - y, holder: null, spent: false });
     }
 
+    // A dead monster's Mort can be taken 3 times. Other Mort is a single portion.
+    const MORT_TAKINGS = 3;
+    function takeMort(pool, key) {
+      if (!(pool.uses > 1)) { pool.holder = key; return pool; }
+      pool.uses -= 1;
+      const portion = { kind: 'mort', x: pool.x, y: pool.y, holder: key, spent: false };
+      state.materials.push(portion);
+      return portion;
+    }
+    function useMort(m) { if (m.uses > 1) m.uses -= 1; else m.spent = true; }
+
     // Scenario caches: 2 Mort and 2 Pearls near the middle of the table.
     function placeMaterials() {
       state.materials = [];
@@ -2895,7 +2921,7 @@ console.log("🎮 Game Simulator loaded");
       const find = (state.materials || []).find(m => !m.spent && !m.holder && !held(f.key, m.kind) && materialAt(f, m) <= 1);
       if (find && !used.has('gather')) {
         used.add('gather');
-        find.holder = f.key;
+        if (find.kind === 'mort') takeMort(find, f.key); else find.holder = f.key;
         simLog(f.unit.name + ' gathers ' + stuffName(find.kind) + '.', 'event');
         if (job === 'undertaker' && find.kind === 'mort') awaken(f.key);
         return true;
@@ -2960,7 +2986,7 @@ console.log("🎮 Game Simulator loaded");
       return mort && thyr ? { mort, thyr } : null;
     }
     function greatWorking(f, got) {
-      got.mort.spent = true;
+      useMort(got.mort);
       if (got.thyr.carriable) { got.thyr.gone = true; got.thyr.carrier = null; } else got.thyr.spent = true;
       setUnitState(f.fid, f.uid, { worked: true });
       simLog('✦ ' + f.unit.name + ' performs the GREAT WORKING!', 'event');
@@ -2991,7 +3017,7 @@ console.log("🎮 Game Simulator loaded");
       const loot = thyrLoot().find(m => !m.holder && inchesToStuff(f, m) <= 1);
       const cache = (state.objectives || []).find(o => isThyr(o) && !o.carrier && inchesToStuff(f, o) <= 1);
       if (mort && !held(f.key, 'mort')) {
-        mort.holder = f.key;
+        takeMort(mort, f.key);
         simLog(f.unit.name + ' scoops up the Mort.', 'event');
       } else if ((loot || cache) && !thyrHeldBy(f.key)) {
         used.add('fetch');
@@ -3096,26 +3122,86 @@ console.log("🎮 Game Simulator loaded");
       simLog(eater.unit.name + ' siphons a soul: ' + hurt.unit.name + ' +1.', 'event');
     }
 
-    // Animated token art: assets/sprites/tokens/mort.png and thyr.png.
-    // 4 frames side by side. Mort is 32 px (128 x 32), THYR is 16 px (64 x 16).
-    // Until a picture is there, the plain lettered circle shows.
+    // ── ITEM PICTURES (assets/sprites/tokens/<name>.png) ──────────────────────
+    // Square frames side by side (1 or 4). 16 px = the size of a normal model.
+    // Until a picture loads, the plain lettered circle shows.
     const tokenArt = {};
-    function drawTokenArt(ctx, kind, x, y, shrink) {
-      let a = tokenArt[kind];
+    function drawTokenArt(ctx, name, x, y, shrink, frame) {
+      let a = tokenArt[name];
       if (!a) {
         const img = new Image();
-        a = tokenArt[kind] = { img, ready: false };
-        img.onload = () => { a.ready = img.naturalWidth === img.naturalHeight * 4; };
-        img.src = SHEET_BASE + 'tokens/' + kind + '.png';
+        a = tokenArt[name] = { img, ready: false };
+        img.onload = () => { a.ready = img.naturalWidth % img.naturalHeight === 0; };
+        img.src = SHEET_BASE + 'tokens/' + name + '.png';
       }
       if (!a.ready) return false;
-      const c = a.img.naturalHeight;
+      const c = a.img.naturalHeight, frames = a.img.naturalWidth / c;
+      const n = frame === undefined ? Math.floor(performance.now() / 220) : frame;
       const size = SPRITE_DRAW_SIZE * mapSpriteScale * c / 16 * (shrink || 1);
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(a.img, (Math.floor(performance.now() / 220) % 4) * c, 0, c, c, x - size / 2, y - size / 2, size, size);
+      ctx.drawImage(a.img, (n % frames) * c, 0, c, c, x - size / 2, y - size / 2, size, size);
       ctx.restore();
       return true;
+    }
+
+    // Mort gets smaller each time some is taken: [picture, size] for 1, 2, 3 takings left.
+    const MORT_LOOKS = {
+      normal: [['small', 1], ['medium', 0.75], ['medium', 1]],
+      big:    [['small', 1.5], ['medium', 1.5], ['large', 0.8]],
+    };
+    const MORT_SPREAD_MS = 300;   // time for each frame as the pool spreads
+
+    // Returns false while the picture is still loading.
+    function drawMortPool(ctx, m, x, y) {
+      const left = Math.max(1, Math.min(3, m.uses || 1));
+      const [look, size] = MORT_LOOKS[m.big ? 'big' : 'normal'][left - 1];
+      if (m.born && left === MORT_TAKINGS) {
+        const since = performance.now() - m.born - FALL_TIME;   // wait for the body to fall
+        if (since < 0) return true;
+        if (since < MORT_SPREAD_MS * 4) {
+          return drawTokenArt(ctx, 'mort_spread_' + look, x, y, size, Math.floor(since / MORT_SPREAD_MS));
+        }
+      }
+      return drawTokenArt(ctx, 'mort_shimmer_' + look, x, y, size);
+    }
+
+    // Which picture an Objective uses: [on the ground, when carried]
+    function itemArt(obj) {
+      const t = obj.type + ' ' + obj.label;
+      if (/\b(oil|fuel)\b/i.test(t)) return ['fuel_can', 'fuel_can'];
+      if (!obj.carriable) return null;
+      if (/thyr/i.test(t)) return ['thyr_large', 'thyr_carried'];
+      if (/crate|suppl/i.test(t)) return ['crate_pile', 'crate'];
+      return null;
+    }
+
+    // Things being carried are drawn on top of the model that has them.
+    function drawCarried(ctx) {
+      const size = SPRITE_DRAW_SIZE * mapSpriteScale;
+      const count = {};
+      const show = (key, name, letter, colour) => {
+        const pos = sim.unitPositions[key];
+        if (!pos) return;
+        const n = count[key] = (count[key] || 0) + 1;   // a second item goes on the other side
+        const x = pos.x + (n % 2 ? 1 : -1) * size * 0.4, y = pos.y + size * 0.15;
+        if (drawTokenArt(ctx, name, x, y, 0.6)) return;
+        ctx.fillStyle = colour;
+        ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#222';
+        ctx.fillText(letter, x, y);
+      };
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + Math.round(GRID_PX * 0.7) + 'px sans-serif';
+      (state.objectives || []).filter(o => o.carrier && !o.gone).forEach(o =>
+        show(o.carrier, (itemArt(o) || ['', 'crate'])[1], 'O', '#ffd600'));
+      (state.materials || []).filter(m => m.holder && !m.spent).forEach(m => {
+        if (m.kind === 'mort') show(m.holder, 'mort_shimmer_small', 'M', '#e9dcc0');
+        else show(m.holder, 'thyr_carried', m.kind === 'thyr' ? 'T' : 'P', '#4de3d0');
+      });
+      ctx.restore();
     }
 
     // Mort, THYR and Pearls on the map, and a star over each Awakened member.
@@ -3126,10 +3212,9 @@ console.log("🎮 Game Simulator loaded");
       ctx.font = 'bold ' + Math.round(GRID_PX * 0.8) + 'px sans-serif';
       (state.materials || []).filter(m => !m.spent).forEach(m => {
         const carrier = m.holder && sim.unitPositions[m.holder];
-        if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; }
-        const x = m.x + (carrier ? (m.kind === 'mort' ? -1 : 1) * GRID_PX * 0.8 : 0);
-        const y = MAP_SIZE - m.y + (carrier ? GRID_PX * 0.8 : 0);
-        if (m.kind !== 'pearl' && drawTokenArt(ctx, m.kind, x, y, carrier ? 0.5 : m.big ? 2 : 1)) return;
+        if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; return; }
+        const x = m.x, y = MAP_SIZE - m.y;
+        if (m.kind === 'mort' ? drawMortPool(ctx, m, x, y) : drawTokenArt(ctx, 'thyr_small', x, y)) return;
         ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : m.kind === 'thyr' ? '#8cff4f' : '#4de3d0';
         ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#222';
@@ -3302,7 +3387,7 @@ console.log("🎮 Game Simulator loaded");
     // (not with Carry), as in the objective vault. Thyr and supplies do not.
     // A Ranger with the matching Befriend skill can befriend a monster, then
     // escort it off the table (the Ranger must stay within 6").
-    const CARRIABLE = /thyr|cache|supply|crate|artifact|salvage|engine|cargo|wagon|component|prize|resource/i;
+    const CARRIABLE = /thyr|cache|supply|crate|artifact|salvage|engine|cargo|wagon|component|prize|resource|\b(oil|fuel)\b/i;
     // Big things need a big hauler: a unit with Carry, a Tank or a Titan.
     const HEAVY = /engine|cargo|wagon|vehicle/i;
     const canLift = (f, o) => !HEAVY.test(o.type + ' ' + o.label) ||
@@ -3312,6 +3397,9 @@ console.log("🎮 Game Simulator loaded");
     const wants = (fid, kinds) => (goalsFor(fid) || []).some(g => kinds.includes(readGoal(g.text)?.kind));
     const carriedBy = key => (state.objectives || []).find(o => o.carrier === key && !o.gone);
     const loose = () => (state.objectives || []).filter(o => o.carriable && !o.gone && !o.carrier);
+    const isOil = o => /\b(oil|fuel)\b/i.test(o.type + ' ' + o.label);
+    const OIL_VP = 2;
+    const mayTake = (fid, o) => wants(fid, EXTRACT_KINDS) || (isOil(o) && !getFactionById(fid)?.isMonster);
 
     // The table is a diamond. 1 = on the very edge, 0 = the middle.
     const edgeness = p => Math.abs(p.x - 2048) / 1966 + Math.abs(p.y - 2028) / 983;
@@ -3355,6 +3443,7 @@ console.log("🎮 Game Simulator loaded");
 
     function scoreExtract(f, token) {
       token.takenBy = f.fid;
+      if (isOil(token)) award(f.fid, OIL_VP, 'Royal Oil');
       const all = (state.objectives || []).filter(o => o.carriable);
       (goalsFor(f.fid) || []).forEach(g => {
         const r = readGoal(g.text), once = f.fid + ':' + g.name;
@@ -3394,8 +3483,8 @@ console.log("🎮 Game Simulator loaded");
 
     // Pick up a token or befriend a monster. Returns true if it used the action.
     function doGoalAction(f, used) {
-      if (!carriedBy(f.key) && wants(f.fid, EXTRACT_KINDS)) {
-        const token = loose().find(o => canLift(f, o) && inchesToObjective(f.pos, o) <= 1);
+      if (!carriedBy(f.key)) {
+        const token = loose().find(o => mayTake(f.fid, o) && canLift(f, o) && inchesToObjective(f.pos, o) <= 1);
         if (token && !used.has('pickup')) {
           used.add('pickup');
           if (/thyr/i.test(token.type + ' ' + token.label) &&
@@ -3443,8 +3532,8 @@ console.log("🎮 Game Simulator loaded");
       const at = o => ({ x: P(o.pos).x, y: P(o.pos).y, errand: true });
       const ward = f.st.ward && fighter(f.st.ward);
       if (ward && !ward.st.out) return at(ward);
-      if (wants(f.fid, EXTRACT_KINDS)) {
-        const token = loose().filter(o => canLift(f, o)).sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
+      {
+        const token = loose().filter(o => mayTake(f.fid, o) && canLift(f, o)).sort((x, y) => inchesToObjective(f.pos, x) - inchesToObjective(f.pos, y))[0];
         if (token) return { x: token.x, y: MAP_SIZE - token.y, errand: true };
       }
       if (wants(f.fid, ['escort'])) {

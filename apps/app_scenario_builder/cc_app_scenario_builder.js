@@ -729,12 +729,12 @@ console.log("🎲 Scenario Builder app loaded");
       tzul_silver:      ['artifact', 'ritual_site', 'sacrificial_focus'],
       silver:           ['land_marker', 'command_structure'],
       lead:             ['land_marker', 'wrecked_engine'],
-      mechanical_parts: ['wrecked_engine', 'unstable_structure'],
+      mechanical_parts: ['wrecked_engine', 'unstable_structure', 'royal_oil'],
       spare_parts:      ['wrecked_engine', 'unstable_structure'],
       livestock:        ['pack_animals', 'cargo_vehicle'],
       medicine:         ['stored_supplies', 'scattered_crates'],
       weapons:          ['fortified_position', 'command_structure', 'barricades'],
-      moonshine:        ['scattered_crates', 'cargo_vehicle'],
+      moonshine:        ['scattered_crates', 'cargo_vehicle', 'royal_oil'],
       rotgut:           ['fouled_resource', 'scattered_crates'],
       gildren:          ['land_marker', 'command_structure']
     };
@@ -747,11 +747,12 @@ console.log("🎲 Scenario Builder app loaded");
       'fortified_position', 'barricades', 'stored_supplies',
       'ritual_circle', 'tainted_ground', 'sacrificial_focus',
       'collapsing_route', 'fouled_resource', 'unstable_structure',
-      'evacuation_point'
+      'evacuation_point', 'royal_oil'
     ];
 
     // ── Objective marker table — token counts, placement, and allowed interactions ───
     const OBJECTIVE_MARKER_TABLE = {
+      royal_oil:          { count: '3',    placement: 'Spread across board',       token: 'Red fuel can tokens',           interactions: ['COLLECT', 'EXTRACT'] },
       wrecked_engine:     { count: '1',    placement: 'Center board',              token: 'Wreck token or large model',    interactions: ['SALVAGE', 'CONTROL', 'SABOTAGE'] },
       scattered_crates:   { count: 'd6', placement: 'Scattered across board',    token: 'Supply crate tokens',            interactions: ['COLLECT', 'EXTRACT'] },
       stored_supplies:    { count: 'd6', placement: 'Within 6″ of center',       token: 'Supply crate tokens',           interactions: ['CLAIM', 'EXTRACT'] },
@@ -2156,6 +2157,7 @@ console.log("🎲 Scenario Builder app loaded");
       const hasRangers = (this._factions || []).some(function(f) { return f.id === 'monster_rangers'; });
 
       const names = {
+        royal_oil:          'Royal Oil',
         wrecked_engine:     'Wrecked Engine',
         scattered_crates:   'Scattered Supply Crates',
         derailed_cars:      'Derailed Cars',
@@ -2267,6 +2269,7 @@ console.log("🎲 Scenario Builder app loaded");
       const cargoName = this.getCargoVehicleName();
 
       const descriptions = {
+        royal_oil:          'Grab a fuel can and carry it off the table: +2 VP each. A carrier who falls drops the can, and anyone can pick it up again.',
         wrecked_engine:     'Salvage mechanical parts or prevent others from claiming them. Each salvage increases Coffin Cough risk.',
         scattered_crates:   'Collect and extract scattered food, water, and supplies before others claim them.',
         derailed_cars:      "Search the wreckage for valuable cargo before it's lost or claimed.",
@@ -2345,6 +2348,7 @@ console.log("🎲 Scenario Builder app loaded");
         land_marker:        Math.max(2, Math.ceil((r.silver || 2) / 2)),
         wrecked_engine:     Math.max(2, Math.ceil((r.spare_parts || 2) / 2)),
         pack_animals:       Math.max(2, Math.ceil((r.livestock || 2) / 2)),
+        royal_oil:          2,
         artifact:           4,
         sacrificial_focus:  4,
         captive_entity:     4,
@@ -2371,6 +2375,8 @@ console.log("🎲 Scenario Builder app loaded");
       // Thyr Cache gets a baseline score so it appears in most scenarios;
       // the canyon always has Thyr somewhere.
       scores['thyr_cache'] += 2;
+      // Fuel is always worth fighting over.
+      scores['royal_oil'] += 1.5;
 
       (plotFamily.default_objectives || []).forEach(t => {
         if (scores[t] !== undefined) scores[t] += 3;
@@ -3736,7 +3742,7 @@ console.log("🎲 Scenario Builder app loaded");
           + icon + ' ' + roleLabel
           + '</span></div>'
           + '<strong>' + obj.name + '</strong>'
-          + '<p>' + obj.desc_long + '</p>'
+          + '<p>' + (obj.description || obj.desc_long || '') + '</p>'
           + '<p class="cc-vp-line"><i class="fa fa-star"></i> ' + obj.vp_base + ' VP base</p>'
           + chainHtml
           + hazardHtml
@@ -4548,7 +4554,7 @@ console.log("🎲 Scenario Builder app loaded");
             <div class="print-obj-card${obj.role === 'primary' ? ' print-obj-primary' : ''}">
               <div class="print-obj-role">${roleLabel}</div>
               <strong>${obj.name}</strong>
-              <p>${obj.desc_long}</p>
+              <p>${obj.description || obj.desc_long || ''}</p>
               <div class="print-obj-vp">${obj.vp_base} VP base</div>
               ${obj.chain_link ? `<div class="print-chain"><span class="print-chain-label">Tactical Link</span>${obj.chain_link_intro ? `<span class="print-chain-intro">${obj.chain_link_intro} </span>` : ''}${obj.chain_link}</div>` : ''}
               ${obj.special ? `<div class="print-special">Special: ${obj.special}</div>` : ''}

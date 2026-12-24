@@ -1,8 +1,14 @@
-# Token art
+# Item art
 
-Put these here. 4 frames side by side, see-through background.
+Square frames side by side (1 or 4), see-through background.
+16 px = the size of a normal model. 32 px = twice that.
 
-| File | Sheet size | Each frame |
-|---|---|---|
-| mort.png | 128 x 32 | 32 x 32 (gore under a dead monster) |
-| thyr.png | 64 x 16 | 16 x 16 |
+| File | What it is |
+|---|---|
+| mort_spread_small / medium / large .png | Mort spreading out (plays once) |
+| mort_shimmer_small / medium / large .png | Mort sitting there |
+| thyr_small.png | Loose Thyr |
+| thyr_large.png | A Thyr objective |
+| thyr_carried.png | Thyr on a character |
+| fuel_can.png | Royal Oil objective |
+| crate_pile.png / crate.png | Supply objective / carried crate |
