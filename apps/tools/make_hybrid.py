@@ -50,7 +50,7 @@ def hybrid(name):
     col = col*(1-k[...,None]) + np.array((164,72,42.))*k[...,None]
     base = np.array([np.nonzero(body[:,x])[0].max() if body[:,x].any() else 0 for x in range(W)])
     t = np.clip((base[None,:]-yy)/max(3, tall*.07), 0, 1)
-    mix = np.clip(np.floor((1-t)*4 + bb)/4, 0, 1)*(0 if name in TRAINS else .55)               # trains have no painted foot
+    mix = np.clip(np.floor((1-t)*4 + bb)/4, 0, 1)*(0 if name in TRAINS or name.startswith(('westtower','westmill')) else .55)   # these have open undersides
     col = col*(1-mix[...,None]) + GROUND*mix[...,None]
     out = hand.copy(); out[...,:3] = np.where(body[...,None], np.clip(col,0,255), hand[...,:3])
     return Image.fromarray(out.astype(np.uint8))
@@ -65,4 +65,7 @@ if __name__ == '__main__':
         subprocess.run([sys.executable, f'apps/tools/make_{s}.py'], check=True)
     for name in drawn():
         hybrid(name).save(f'assets/terrain/{name}.png')
+    # Daniel's picks: one good water tower and one good windmill, used for both sizes of each
+    for copy, best in (('westtower_normal_02', 'westtower_normal_01'), ('westmill_normal_01', 'westmill_normal_02')):
+        Image.open(f'assets/terrain/{best}.png').save(f'assets/terrain/{copy}.png')
     print(len(drawn()), 'pieces painted')
