@@ -1237,8 +1237,9 @@ _loadNamesData();
               ${!canAdd ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>
               <i class="fa fa-plus"></i> ADD TO ROSTER
             </button>` : `
-            <button class="btn btn-success w-100 mt-4" onclick="saveRosterUnit()">
-              <i class="fa fa-save"></i> SAVE CHANGES
+            <div class="cc-muted mt-4 mb-2">Changes to this unit are already in your roster.</div>
+            <button class="btn btn-success w-100" onclick="saveToCloud()">
+              <i class="fa fa-cloud-upload"></i> SAVE ARMY TO CLOUD
             </button>`}
         </div>`;
     }
@@ -1429,8 +1430,6 @@ _loadNamesData();
       state.builderConfig  = { optionalUpgrades: [], supplemental: null };
       render();
     };
-
-    window.saveRosterUnit = function() { render(); };
 
     window.removeRosterUnit = function(rosterId) {
       state.roster = state.roster.filter(r => r.id !== rosterId);
