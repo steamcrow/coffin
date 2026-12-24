@@ -157,9 +157,16 @@ console.log("🎮 Game Simulator loaded");
     const TERRAIN_CATALOG_URL = RAW_BASE + 'data/src/terrain_catalog.json';
     const TABLETOP_SVG_URL    = RAW_BASE + 'assets/textures/isometric_tile_48x48.svg';
 
-    // Grid: each cell = 48px = 1 inch. Movement stats are in inches.
-    const GRID_PX   = 48;   // pixels per inch
-    const MAP_INCHES = 4096 / GRID_PX;  // ~85 inches across
+    // Models stand on a fine mesh of 48px squares. A square is NOT an inch:
+    // the table is drawn slanted, so measure with tableInches().
+    const GRID_PX   = 48;
+    // The diamond is a 48" x 48" table: one inch is this far across and down the screen.
+    const INCH_X    = 1966 / 48;
+    const INCH_Y    = 983 / 48;
+    function tableInches(ax, ay, bx, by) {
+      const a = (bx - ax) / (2 * INCH_X), b = (by - ay) / (2 * INCH_Y);
+      return Math.hypot(a + b, b - a);
+    }
     const TERRAIN_BASE       = RAW_BASE + 'assets/terrain/';
     const SPRITE_SHEET_URL   = RAW_BASE + 'assets/characters/all_no_trim.png';
     const SPRITE_JSON_URL    = RAW_BASE + 'assets/characters/all_no_trim.json';
@@ -1040,7 +1047,7 @@ console.log("🎮 Game Simulator loaded");
               sim.dragStartY = pos.y;
               sim.rulerActive = true;
               const unit = getUnitById(getFactionById(fid), cur.unitId);
-              sim.rulerMax = (unit ? unit.move || 6 : 6) * GRID_PX;  // inches * px/inch
+              sim.rulerMax = unit ? unit.move || 6 : 6;  // in table inches
               sim.isDragging = false; // don't pan
               e.stopPropagation();
               return;
@@ -1067,16 +1074,16 @@ console.log("🎮 Game Simulator loaded");
             const snapY = Math.round(my / GRID_PX) * GRID_PX + GRID_PX / 2;
             const dx    = snapX - sim.dragStartX;
             const dy    = snapY - sim.dragStartY;
-            const squares = Math.max(Math.abs(Math.round(dx / GRID_PX)), Math.abs(Math.round(dy / GRID_PX)));
-            const maxSq   = Math.floor(sim.rulerMax / GRID_PX);
-            sim.rulerDist = squares * GRID_PX;
+            const inches = Math.round(tableInches(sim.dragStartX, sim.dragStartY, snapX, snapY));
+            const maxIn  = sim.rulerMax;
+            sim.rulerDist = inches;
             const destBlocked = isSquareBlocked(snapX, snapY, sim.dragUnit || '');
-            if (squares <= maxSq && !destBlocked) {
+            if (inches <= maxIn && !destBlocked) {
               pos.x = snapX;
               pos.y = snapY;
             } else if (!destBlocked) {
-              // Clamp — move along the vector but only maxSq squares
-              const ratio = maxSq / Math.max(1, squares);
+              // Clamp: move along the same line, only as far as allowed
+              const ratio = maxIn / Math.max(1, inches);
               const nx = sim.dragStartX + Math.round(dx * ratio / GRID_PX) * GRID_PX;
               const ny = sim.dragStartY + Math.round(dy * ratio / GRID_PX) * GRID_PX;
               if (!isSquareBlocked(nx, ny, sim.dragUnit)) { pos.x = nx; pos.y = ny; }
@@ -1084,8 +1091,7 @@ console.log("🎮 Game Simulator loaded");
             // If destBlocked, pos stays at last valid position
             const rulerEl = document.getElementById('cc-sim-ruler-hud');
             if (rulerEl) {
-              const used = Math.min(squares, maxSq);
-              rulerEl.textContent = used + '" used / ' + maxSq + '" max';
+              rulerEl.textContent = Math.min(inches, maxIn) + '" used / ' + maxIn + '" max';
               rulerEl.classList.add('visible');
             }
           }
@@ -1313,7 +1319,8 @@ console.log("🎮 Game Simulator loaded");
         : 'rgba(239,83,80,0.35)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.arc(sim.dragStartX, sim.dragStartY, sim.rulerMax, 0, Math.PI * 2);
+      ctx.ellipse(sim.dragStartX, sim.dragStartY, sim.rulerMax * INCH_X * Math.SQRT2,
+        sim.rulerMax * INCH_Y * Math.SQRT2, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -1941,7 +1948,7 @@ console.log("🎮 Game Simulator loaded");
         if (sideOf(key) === fid) return; // same side
         const dx   = (ePos.targetX ?? ePos.x) - pos.x;
         const dy   = (ePos.targetY ?? ePos.y) - pos.y;
-        const dist = Math.hypot(dx, dy);
+        const dist = tableInches(0, 0, dx, dy) * GRID_PX;   // inches, scaled
         if (dist < nearestDist) { nearestDist = dist; nearestKey = key; }
       });
       return { key: nearestKey, dist: nearestDist };
@@ -1955,13 +1962,14 @@ console.log("🎮 Game Simulator loaded");
       };
     }
 
-    // Grid distance in squares (Chebyshev). Canvas coords — no Y flip needed,
-    // just measure in pixels and convert to grid squares.
+    // Distance in table inches, as a tape measure would read it (canvas coords).
+    // Models in neighbouring squares always count as touching (1").
     function gridDist(acx, acy, bcx, bcy) {
-      return Math.max(
+      const squares = Math.max(
         Math.abs(Math.round(acx / GRID_PX) - Math.round(bcx / GRID_PX)),
         Math.abs(Math.round(acy / GRID_PX) - Math.round(bcy / GRID_PX))
       );
+      return squares <= 1 ? squares : Math.max(2, Math.round(tableInches(acx, acy, bcx, bcy)));
     }
     function isGridAdjacent(acx, acy, bcx, bcy) {
       return gridDist(acx, acy, bcx, bcy) <= 1;
@@ -2595,30 +2603,64 @@ console.log("🎮 Game Simulator loaded");
       // nobody may leave the table, flyers included; flyers ignore buildings
       const wall = (x, y) => isOffBoard(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2) ||
         (!flying && !!sim.blockedSquares && sim.blockedSquares.has(x + ',' + y));
-      const far  = (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) * 1000 + Math.abs(x - tx) + Math.abs(y - ty);
+      const mid  = v => v * GRID_PX + GRID_PX / 2;
+      const far  = (x, y) => tableInches(mid(x), mid(y), mid(tx), mid(ty));
+      // Neighbour squares, plus "knight" hops so straight table lines cost their true length
+      const HOPS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1],
+                    [2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]]
+        .map(([dx, dy]) => ({ dx, dy, inches: tableInches(0, 0, dx * GRID_PX, dy * GRID_PX),
+          over: Math.abs(dx) === 2 ? [[dx / 2, 0], [dx / 2, dy]] : Math.abs(dy) === 2 ? [[0, dy / 2], [dx, dy / 2]] : [] }));
 
-      const from = new Map([[sy * size + sx, -1]]);
-      const queue = [sy * size + sx];
-      let best = queue[0], bestFar = far(sx, sy);
-      for (let i = 0; i < queue.length && bestFar > 0; i++) {
-        const x = queue[i] % size, y = Math.floor(queue[i] / size);
-        for (let dx = -1; dx <= 1; dx++) {
-          for (let dy = -1; dy <= 1; dy++) {
-            const nx = x + dx, ny = y + dy, n = ny * size + nx;
-            if (nx < 0 || ny < 0 || nx >= size || ny >= size || from.has(n) || (wall(nx, ny) && !wall(x, y))) continue;   // a model inside terrain may walk out
-            from.set(n, queue[i]);
-            queue.push(n);
-            if (far(nx, ny) < bestFar) { best = n; bestFar = far(nx, ny); }
+      // Shortest walk, in inches, to every square we could reach
+      const first = sy * size + sx;
+      const from = new Map([[first, -1]]), cost = new Map([[first, 0]]), done = new Set();
+      const heap = [[0, first]];
+      const push = item => {
+        let i = heap.push(item) - 1;
+        for (let up; i && heap[up = (i - 1) >> 1][0] > item[0]; i = up) heap[i] = heap[up];
+        heap[i] = item;
+      };
+      const pop = () => {
+        const top = heap[0], end = heap.pop();
+        if (heap.length) {
+          let i = 0;
+          for (let c = 1; c < heap.length; c = 2 * i + 1) {
+            if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++;
+            if (heap[c][0] >= end[0]) break;
+            heap[i] = heap[c]; i = c;
           }
+          heap[i] = end;
         }
+        return top;
+      };
+      let best = first, bestFar = far(sx, sy);
+      while (heap.length && bestFar > 0) {
+        const [c, n] = pop();
+        if (done.has(n)) continue;
+        done.add(n);
+        const x = n % size, y = Math.floor(n / size);
+        const d = far(x, y);
+        if (d < bestFar) { best = n; bestFar = d; }
+        HOPS.forEach(h => {
+          const nx = x + h.dx, ny = y + h.dy, m = ny * size + nx;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size || done.has(m)) return;
+          // a model inside terrain may walk out
+          if (!wall(x, y) && (wall(nx, ny) || h.over.some(([ox, oy]) => wall(x + ox, y + oy)))) return;
+          const total = c + h.inches;
+          if (cost.has(m) && cost.get(m) <= total) return;
+          cost.set(m, total);
+          from.set(m, n);
+          push([total, m]);
+        });
       }
 
       const path = [];
       for (let n = best; from.get(n) !== -1; n = from.get(n)) path.unshift(n);
-      // Walk as far as allowed, but never end on top of another model
-      for (let steps = Math.min(inches, path.length); steps > 0; steps--) {
-        const x = (path[steps - 1] % size) * GRID_PX + GRID_PX / 2;
-        const y = Math.floor(path[steps - 1] / size) * GRID_PX + GRID_PX / 2;
+      // Walk as far as allowed (the first step is always allowed), never ending on another model
+      for (let i = path.length - 1; i >= 0; i--) {
+        if (inches < 1 || (i > 0 && cost.get(path[i]) > inches + 0.25)) continue;
+        const x = mid(path[i] % size);
+        const y = mid(Math.floor(path[i] / size));
         const taken = Object.entries(sim.unitPositions).some(([k, o]) => k !== key && o && !o.staged &&
           o.status !== 'routed' && Math.floor(P(o).x / GRID_PX) === Math.floor(x / GRID_PX) &&
           Math.floor(P(o).y / GRID_PX) === Math.floor(y / GRID_PX));
@@ -2628,7 +2670,7 @@ console.log("🎮 Game Simulator loaded");
         pos.mapX = x;
         pos.mapY = MAP_SIZE - y;
         pos.status = 'moving';
-        return steps;
+        return Math.max(1, Math.round(cost.get(path[i])));
       }
       return 0;
     }
@@ -4584,7 +4626,7 @@ console.log("🎮 Game Simulator loaded");
       const pos = sim.unitPositions[key];
       if (pos) {
         const { key: enemyKey, dist: enemyDist } = findNearestEnemy(cur.factionId, pos);
-        if (enemyKey && enemyDist <= GRID_PX * 1.5) {
+        if (enemyKey && enemyDist <= GRID_PX * 2) {
           resolveEngagement(key, enemyKey, true);
           addNoise(NOISE_VALUES.melee, 'Melee');
         }
@@ -4621,8 +4663,7 @@ console.log("🎮 Game Simulator loaded");
           const _moveIn   = Math.max(2, (_soloUnit ? _soloUnit.move || 6 : 6));
           const _bCX = MAP_SIZE / 2, _bCY = MAP_SIZE / 2;
           const _sdx = _bCX - _soloPos.x, _sdy = _bCY - _soloPos.y;
-          const _sd  = Math.max(1, Math.hypot(_sdx, _sdy));
-          const _in  = freeSpot(_soloPos.x + (_sdx / _sd) * _moveIn * GRID_PX, _soloPos.y + (_sdy / _sd) * _moveIn * GRID_PX);
+          const _in  = freeSpot(_soloPos.x + _sdx * _moveIn / Math.max(1, tableInches(0, 0, _sdx, _sdy)), _soloPos.y + _sdy * _moveIn / Math.max(1, tableInches(0, 0, _sdx, _sdy)));
           const _seX = _in.x, _seY = _in.y;
           _soloPos.targetX = _seX; _soloPos.targetY = _seY; _soloPos.status = 'moving';
           setTimeout(() => {
@@ -4690,9 +4731,8 @@ console.log("🎮 Game Simulator loaded");
           const _boardCY = MAP_SIZE / 2 * sim.viewScale + sim.viewY;
           // direction from current pos toward board center in canvas coords
           const _dx3 = MAP_SIZE / 2 - pos.x, _dy3 = MAP_SIZE / 2 - pos.y;
-          const _d3  = Math.max(1, Math.hypot(_dx3, _dy3));
           // Never walk on inside a building
-          const _spot = freeSpot(pos.x + (_dx3 / _d3) * _moveIn * GRID_PX, pos.y + (_dy3 / _d3) * _moveIn * GRID_PX);
+          const _spot = freeSpot(pos.x + _dx3 * _moveIn / Math.max(1, tableInches(0, 0, _dx3, _dy3)), pos.y + _dy3 * _moveIn / Math.max(1, tableInches(0, 0, _dx3, _dy3)));
           const _entX = _spot.x, _entY = _spot.y;
           pos.targetX = _entX; pos.targetY = _entY; pos.status = 'moving';
           setTimeout(() => {
