@@ -58,3 +58,5 @@ goblin_archer.png = orc_archer.png from the Supporter Pack (Canyon Goblin "Gobli
 
 `plugugly_velocipede.png` is Daniel's Plugugly_Velociped art: 32 px boxes (128 x 448), made from his 6-view strip.
 It uses the right, left, front and back views. The knocked-down frames are the bike tipped over.
+
+`owlbear.png` is Daniel's new Owlbear art. Rows 7 and 8 are swapped from his file so walking shows front, then back.
