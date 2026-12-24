@@ -1484,7 +1484,8 @@ console.log("🎮 Game Simulator loaded");
     // Each sheet is 16 frames of 48x48 pixels in one row. It plays once.
     const FX_BASE   = RAW_BASE + 'assets/vfx/';
     const FX_FRAMES = 16;
-    const FX_MS     = 100;   // time per frame. Bigger = slower.
+    const FX_MS     = 80;    // time per frame. Bigger = slower.
+    const FX_REPEATS = 3;    // how many times each effect plays
     const FX_SIZE   = 1.8;   // effect size. Bigger = bigger.
     const fxImages  = {};
     let fxList = [];
@@ -1512,8 +1513,9 @@ console.log("🎮 Game Simulator loaded");
           if (walker && walker.targetX !== undefined) return true;
           fx.start = now;
         }
-        const frame = Math.floor(Math.max(0, now - fx.start) / FX_MS);
-        if (frame >= FX_FRAMES) return false;
+        const played = Math.floor(Math.max(0, now - fx.start) / FX_MS);
+        if (played >= FX_FRAMES * FX_REPEATS) return false;
+        const frame = played % FX_FRAMES;
         const img = fxImage(fx.name);
         if (img.complete && img.naturalWidth) {
           const size = SPRITE_DRAW_SIZE * FX_SIZE;
@@ -3059,6 +3061,26 @@ console.log("🎮 Game Simulator loaded");
         : finishGame('Draw: ' + top.map(fa => fa.name).join(' and ') + ' with ' + best + unit + ' each.');
     }
 
+    // Put a pop-up over the left side panel so the map stays in view.
+    // On a narrow screen (no side panel) it goes at the very top.
+    function dockPopup(el, offset) {
+      const side = root.querySelector('.cc-sim-sidebar');
+      const r = side && side.getBoundingClientRect();
+      const wide = r && r.width > 0;
+      const s = el.style;
+      s.position = 'fixed';
+      s.zIndex = '10001';
+      s.width = (wide ? r.width : 220) + 'px';
+      s.left = wide ? r.left + 'px' : '4px';
+      s.top = Math.max(4, (wide ? r.top : 0) + (offset || 0)) + 'px';
+      s.background = '#0d0d0d';
+      s.border = '1px solid #ff7518';
+      s.borderRadius = '10px';
+      s.boxSizing = 'border-box';
+      s.textAlign = 'center';
+      s.overflow = 'hidden';
+    }
+
     function showRollDialog(attacker, defender, dice, successes, defense, damage, critFail, luckyBreak) {
       const existing = document.getElementById('cc-sim-roll-overlay');
       if (existing) existing.remove();
@@ -3081,19 +3103,15 @@ console.log("🎮 Game Simulator loaded");
 
       const overlay = document.createElement('div');
       overlay.id        = 'cc-sim-roll-overlay';
-      overlay.className = 'cc-sim-roll-overlay';
       overlay.style.cssText = 'transition:opacity 0.6s ease;opacity:1;';
+      dockPopup(overlay, 0);
       overlay.innerHTML =
-        '<div class="cc-sim-roll-dialog" style="min-width:300px;padding-top:0;">' +
-          '<div id="cc-sim-spotlight-inner" style="margin:0 0 1rem;border-radius:12px 12px 0 0;overflow:hidden;background:#111;height:200px;display:flex;align-items:center;justify-content:center;">' +
-            '<canvas id="cc-sim-spotlight-canvas" width="380" height="200" style="display:block;width:100%;height:100%;"></canvas>' +
-          '</div>' +
-          '<div class="cc-sim-roll-title" style="padding:0 1.5rem;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
-          '<div class="cc-sim-dice-row" style="padding:0 1.5rem;">' + diceHtml + '</div>' +
-          '<div class="cc-sim-roll-result" style="color:' + resultColor + ';padding:0 1.5rem;">' + resultText + '</div>' +
-          '<div style="padding:0 1.5rem 1.5rem;">' +
-            '<button class="cc-btn" style="width:100%;margin-top:.5rem;" onclick="window.CC_SIM.closeRollDialog();">Continue</button>' +
-          '</div>' +
+        '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="display:block;width:100%;background:#111;"></canvas>' +
+        '<div class="cc-sim-roll-title" style="padding:6px 8px 0;margin-bottom:6px;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
+        '<div class="cc-sim-dice-row" style="padding:0 8px;flex-wrap:wrap;">' + diceHtml + '</div>' +
+        '<div class="cc-sim-roll-result" style="color:' + resultColor + ';padding:0 8px;font-size:.85rem;">' + resultText + '</div>' +
+        '<div style="padding:0 8px 8px;">' +
+          '<button class="cc-btn cc-btn-sm" style="width:100%;" onclick="window.CC_SIM.closeRollDialog();">Close</button>' +
         '</div>';
       document.body.appendChild(overlay);
 
@@ -3113,10 +3131,13 @@ console.log("🎮 Game Simulator loaded");
 
     function showMonsterAlert(monsterDef) {
       const overlay = document.createElement('div');
-      overlay.className = 'cc-sim-monster-alert';
+      overlay.className = 'cc-sim-monster-card';
+      dockPopup(overlay, 0);
+      overlay.style.zIndex = '10003';
+      overlay.style.padding = '10px';
       overlay.innerHTML = `
-        <div class="cc-sim-monster-dialog">
-          <div style="font-size:2.5rem;margin-bottom:.5rem;">💀</div>
+        <div>
+          <div style="font-size:1.6rem;">💀</div>
           <div style="font-size:1.2rem;font-weight:800;color:#ef5350;margin-bottom:.5rem;">ENCOUNTER!</div>
           <div style="font-size:1rem;color:#fff;margin-bottom:.25rem;">${monsterDef.name}</div>
           <div style="font-size:.8rem;color:#aaa;margin-bottom:1.2rem;">
@@ -3125,7 +3146,7 @@ console.log("🎮 Game Simulator loaded");
             ${monsterDef.isTitan ? ' · TITAN' : ''}
           </div>
           ${monsterDef.special?.length ? `<div style="font-size:.75rem;color:#ff7518;margin-bottom:1rem;">${monsterDef.special.join(', ')}</div>` : ''}
-          <button class="cc-btn" onclick="this.closest('.cc-sim-monster-alert').remove()" style="width:100%;">
+          <button class="cc-btn" onclick="this.closest('.cc-sim-monster-card').remove()" style="width:100%;">
             Understood
           </button>
         </div>`;
@@ -3803,10 +3824,12 @@ console.log("🎮 Game Simulator loaded");
     function showDeathCallout(unitName, faction) {
       const color = (faction && faction.color) || '#ef5350';
       const el = document.createElement('div');
-      el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);' +
-        'background:rgba(0,0,0,0.92);border:2px solid ' + color + ';border-radius:10px;' +
-        'padding:1rem 2rem;z-index:10002;text-align:center;animation:cc-fade-in .15s ease;pointer-events:none;';
-      el.innerHTML = '<div style="font-size:2rem;margin-bottom:.25rem;">☠</div>' +
+      el.style.cssText = 'animation:cc-fade-in .15s ease;pointer-events:none;';
+      dockPopup(el, 320);
+      el.style.zIndex = '10002';
+      el.style.borderColor = color;
+      el.style.padding = '8px';
+      el.innerHTML = '<div style="font-size:1.4rem;">☠</div>' +
         '<div style="font-size:1.1rem;font-weight:800;color:' + color + ';">' + unitName + '</div>' +
         '<div style="font-size:.8rem;color:#aaa;margin-top:.2rem;">is KILLED</div>';
       document.body.appendChild(el);
