@@ -1283,6 +1283,7 @@ console.log("🎮 Game Simulator loaded");
         ctx.lineTo(cx + r * 0.9, cy - r * 1.4);
         ctx.lineTo(cx, cy - r);
         ctx.closePath(); ctx.fill();
+        if (/thyr/i.test(obj.type + ' ' + obj.label)) drawTokenArt(ctx, 'thyr', cx, cy, holder ? 0.5 : 1);
         ctx.restore();
         // Label drawn in screen space so it's always readable
         // (must be outside the save/restore to use setTransform)
@@ -2185,7 +2186,7 @@ console.log("🎮 Game Simulator loaded");
         m.holder = null;
         if (fallen) { m.x = fallen.x; m.y = MAP_SIZE - fallen.y; }
       });
-      if (fallen && (lodgeOn() || bishopOn()) && getFactionById(f.fid)?.isMonster) addMaterial('mort', fallen.x, fallen.y);
+      if (fallen && getFactionById(f.fid)?.isMonster) addMaterial('mort', fallen.x, fallen.y);
       const dropped = carriedBy(key);
       if (dropped) {
         if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
@@ -2792,7 +2793,7 @@ console.log("🎮 Game Simulator loaded");
       arisen: a, needs: Object.values(a.mech || {}).find(m => m.recipe)?.recipe || [] })).filter(r => r.needs.length);
 
     function addMaterial(kind, x, y) {
-      (state.materials = state.materials || []).push({ kind, x, y: MAP_SIZE - y, holder: null, spent: false, round: state.round });
+      (state.materials = state.materials || []).push({ kind, x, y: MAP_SIZE - y, holder: null, spent: false });
     }
 
     // Scenario caches: 2 Mort and 2 Pearls near the middle of the table.
@@ -2929,13 +2930,13 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // ── THE GREAT WORKING (Feast Bishop) ───────────────────────────────────
-    // Once a game: fetch Mort (from a monster killed THIS round) and 1 THYR
+    // Once a game: fetch Mort (from any dead monster) and 1 THYR
     // to the Bishop. Worth 4 VP and one boon.
     function bishopOn() {
       return state.factions.some(fa => (fa.allUnits || []).some(u => skillsOf(u).has('great_working')));
     }
     const isThyr = o => !o.gone && o.carriable && /thyr/i.test(o.type + ' ' + o.label);
-    const freshMort = () => (state.materials || []).filter(m => m.kind === 'mort' && !m.spent && m.round === state.round);
+    const mortLoot = () => (state.materials || []).filter(m => m.kind === 'mort' && !m.spent);
     const thyrLoot = () => (state.materials || []).filter(m => m.kind === 'thyr' && !m.spent);
     const thyrHeldBy = key => thyrLoot().find(m => m.holder === key) || (state.objectives || []).find(o => isThyr(o) && o.carrier === key);
     const waitingBishop = fid => onTable().find(o => o.fid === fid && o.skills.has('great_working') && !o.st.worked);
@@ -2951,7 +2952,7 @@ console.log("🎮 Game Simulator loaded");
       if (!f.skills.has('great_working') || f.st.worked || unitsNear(f, 1, false).length) return null;
       const reach = unitsNear(f, 3, true).some(o => /devourer adept/i.test(o.unit.name)) ? 6 : 3;
       const close = t => inchesToStuff(f, t) <= reach;
-      const mort = freshMort().find(close);
+      const mort = mortLoot().find(close);
       const thyr = thyrLoot().find(close) || (state.objectives || []).find(o => isThyr(o) && close(o));
       return mort && thyr ? { mort, thyr } : null;
     }
@@ -2983,7 +2984,7 @@ console.log("🎮 Game Simulator loaded");
     // Pick up Mort or THYR when standing next to it. Returns true if it used the action.
     function greatAction(f, used) {
       if (f.st.turned || f.skills.has('great_working') || !waitingBishop(f.fid) || used.has('fetch')) return false;
-      const mort = freshMort().find(m => !m.holder && inchesToStuff(f, m) <= 1);
+      const mort = mortLoot().find(m => !m.holder && inchesToStuff(f, m) <= 1);
       const loot = thyrLoot().find(m => !m.holder && inchesToStuff(f, m) <= 1);
       const cache = (state.objectives || []).find(o => isThyr(o) && !o.carrier && inchesToStuff(f, o) <= 1);
       if (mort && !held(f.key, 'mort')) {
@@ -3013,12 +3014,12 @@ console.log("🎮 Game Simulator loaded");
       const bishop = waitingBishop(f.fid);
       if (!bishop) return null;
       const toBishop = { x: P(bishop.pos).x, y: P(bishop.pos).y, errand: true };
-      const mine = thyrHeldBy(f.key) || freshMort().find(m => m.holder === f.key);
+      const mine = thyrHeldBy(f.key) || mortLoot().find(m => m.holder === f.key);
       if (mine) return toBishop;
       const mates = onTable().filter(o => o.fid === f.fid && o.key !== f.key && !o.skills.has('immobile'));
       const free = t => !t.holder && !t.carrier && !mates.some(o => inchesToStuff(o, t) < inchesToStuff(f, t));
-      // Mort first: it spoils at the end of the round
-      const want = freshMort().find(free) || thyrLoot().find(free) || (state.objectives || []).find(o => isThyr(o) && free(o));
+      // Mort first, then THYR
+      const want = mortLoot().find(free) || thyrLoot().find(free) || (state.objectives || []).find(o => isThyr(o) && free(o));
       return want ? Object.assign(stuffAt(want), { errand: true }) : null;
     }
 
@@ -3092,6 +3093,28 @@ console.log("🎮 Game Simulator loaded");
       simLog(eater.unit.name + ' siphons a soul: ' + hurt.unit.name + ' +1.', 'event');
     }
 
+    // Animated token art: assets/sprites/tokens/mort.png and thyr.png.
+    // 4 frames side by side. Mort is 32 px (128 x 32), THYR is 16 px (64 x 16).
+    // Until a picture is there, the plain lettered circle shows.
+    const tokenArt = {};
+    function drawTokenArt(ctx, kind, x, y, shrink) {
+      let a = tokenArt[kind];
+      if (!a) {
+        const img = new Image();
+        a = tokenArt[kind] = { img, ready: false };
+        img.onload = () => { a.ready = img.naturalWidth === img.naturalHeight * 4; };
+        img.src = SHEET_BASE + 'tokens/' + kind + '.png';
+      }
+      if (!a.ready) return false;
+      const c = a.img.naturalHeight;
+      const size = SPRITE_DRAW_SIZE * mapSpriteScale * c / 16 * (shrink || 1);
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(a.img, (Math.floor(performance.now() / 220) % 4) * c, 0, c, c, x - size / 2, y - size / 2, size, size);
+      ctx.restore();
+      return true;
+    }
+
     // Mort, THYR and Pearls on the map, and a star over each Awakened member.
     function drawMaterials(ctx) {
       ctx.save();
@@ -3103,6 +3126,7 @@ console.log("🎮 Game Simulator loaded");
         if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; }
         const x = m.x + (carrier ? (m.kind === 'mort' ? -1 : 1) * GRID_PX * 0.8 : 0);
         const y = MAP_SIZE - m.y + (carrier ? GRID_PX * 0.8 : 0);
+        if (m.kind !== 'pearl' && drawTokenArt(ctx, m.kind, x, y, carrier ? 0.5 : 1)) return;
         ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : m.kind === 'thyr' ? '#8cff4f' : '#4de3d0';
         ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#222';
