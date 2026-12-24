@@ -1990,7 +1990,7 @@ console.log("🎮 Game Simulator loaded");
 
     // How many dice a unit rolls right now.
     function dicePool(st, bonus) {
-      return (st.quality || 0) - (st.shaken ? 1 : 0) - (st.rattled ? 1 : 0) - (st.panicked ? 1 : 0) + (st.paradeRound && st.paradeRound === state.round ? 1 : 0) + (bonus || 0);
+      return (st.quality || 0) - (st.shaken ? 1 : 0) - (st.rattled ? 1 : 0) - (st.panicked ? 1 : 0) + (st.paradeRound && st.paradeRound === state.round ? 1 : 0) + (st.supremeRound && st.supremeRound === state.round ? 1 : 0) + (bonus || 0);
     }
 
     // Work out one attack. Changes nothing: it only returns the result.
@@ -2086,7 +2086,7 @@ console.log("🎮 Game Simulator loaded");
       if (!base || !st) return null;
       const unit = st.ghoul ? Object.assign({}, base, { name: 'Sonderbar Ghoul' }) : base;
       const skills = skillsOf(unit);
-      if (st.paradeRound === state.round) skills.add('fearless');
+      if (st.paradeRound === state.round || st.supremeRound === state.round) skills.add('fearless');
       if (st.awake) Object.values(unit.mech || {}).forEach(m => {
         (m.replaces_abilities || []).forEach(a => skills.delete(skillKey(a)));
         (m.grants_abilities || []).forEach(a => skills.add(skillKey(a)));
@@ -2185,7 +2185,7 @@ console.log("🎮 Game Simulator loaded");
         m.holder = null;
         if (fallen) { m.x = fallen.x; m.y = MAP_SIZE - fallen.y; }
       });
-      if (fallen && lodgeOn() && getFactionById(f.fid)?.isMonster) addMaterial('mort', fallen.x, fallen.y);
+      if (fallen && (lodgeOn() || bishopOn()) && getFactionById(f.fid)?.isMonster) addMaterial('mort', fallen.x, fallen.y);
       const dropped = carriedBy(key);
       if (dropped) {
         if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
@@ -2680,8 +2680,11 @@ console.log("🎮 Game Simulator loaded");
       while (actions-- > 0 && !getUnitState(fid, uid).out) {
         const foe = nearestFoe();
         if (lodgeAction(f, used)) { Object.assign(f, fighter(key)); continue; }
+        const got = greatReady(f);
+        if (got && actions >= 1) { greatWorking(f, got); actions = 0; continue; }   // Full Action
+        if (greatAction(f, used)) { slowIfCarrying(); continue; }
         if (!f.st.turned && doGoalAction(f, used)) { slowIfCarrying(); continue; }
-        const errand = lodgeErrand(f) ||
+        const errand = greatErrand(f) || lodgeErrand(f) ||
           (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null);
         if (errand && canMove() && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
           const step = moveUnitToward(key, errand.x, errand.y, speed);
@@ -2784,17 +2787,22 @@ console.log("🎮 Game Simulator loaded");
     const members = () => onTable().filter(isMember);
     const held = (key, kind) => (state.materials || []).find(m => m.holder === key && !m.spent && (!kind || m.kind === kind));
     const looseStuff = kind => (state.materials || []).filter(m => !m.holder && !m.spent && m.kind === kind);
-    const stuffName = kind => kind === 'mort' ? 'Mort' : 'a Thyr Pearl';
+    const stuffName = kind => kind === 'mort' ? 'Mort' : kind === 'thyr' ? 'THYR' : 'a Thyr Pearl';
     const recipes = () => (getFactionById(LODGE)?.summons || []).map(a => ({
       arisen: a, needs: Object.values(a.mech || {}).find(m => m.recipe)?.recipe || [] })).filter(r => r.needs.length);
 
     function addMaterial(kind, x, y) {
-      (state.materials = state.materials || []).push({ kind, x, y: MAP_SIZE - y, holder: null, spent: false });
+      (state.materials = state.materials || []).push({ kind, x, y: MAP_SIZE - y, holder: null, spent: false, round: state.round });
     }
 
     // Scenario caches: 2 Mort and 2 Pearls near the middle of the table.
     function placeMaterials() {
       state.materials = [];
+      // The Great Working needs THYR. If the Scenario placed none, drop one at random.
+      if (bishopOn() && !(state.objectives || []).some(o => o.carriable && /thyr/i.test(o.type + ' ' + o.label))) {
+        const s = freeSpot(MAP_SIZE / 2 + (Math.random() * 16 - 8) * GRID_PX, MAP_SIZE / 2 + (Math.random() * 10 - 5) * GRID_PX);
+        addMaterial('thyr', s.x, s.y);
+      }
       if (!lodgeOn()) return;
       const mid = MAP_SIZE / 2;
       [['mort', -6, 3], ['mort', 6, -3], ['pearl', -3, -4], ['pearl', 3, 4]].forEach(([kind, dx, dy]) => {
@@ -2920,6 +2928,100 @@ console.log("🎮 Game Simulator loaded");
       return false;
     }
 
+    // ── THE GREAT WORKING (Feast Bishop) ───────────────────────────────────
+    // Once a game: fetch Mort (from a monster killed THIS round) and 1 THYR
+    // to the Bishop. Worth 4 VP and one boon.
+    function bishopOn() {
+      return state.factions.some(fa => (fa.allUnits || []).some(u => skillsOf(u).has('great_working')));
+    }
+    const isThyr = o => !o.gone && o.carriable && /thyr/i.test(o.type + ' ' + o.label);
+    const freshMort = () => (state.materials || []).filter(m => m.kind === 'mort' && !m.spent && m.round === state.round);
+    const thyrLoot = () => (state.materials || []).filter(m => m.kind === 'thyr' && !m.spent);
+    const thyrHeldBy = key => thyrLoot().find(m => m.holder === key) || (state.objectives || []).find(o => isThyr(o) && o.carrier === key);
+    const waitingBishop = fid => onTable().find(o => o.fid === fid && o.skills.has('great_working') && !o.st.worked);
+    // Where a token or piece of loot is right now (with its carrier, if it has one)
+    function stuffAt(t) {
+      const who = t.holder || t.carrier;
+      const pos = who && sim.unitPositions[who];
+      return pos ? P(pos) : { x: t.x, y: MAP_SIZE - t.y };
+    }
+    const inchesToStuff = (f, t) => { const a = P(f.pos), b = stuffAt(t); return gridDist(a.x, a.y, b.x, b.y); };
+
+    function greatReady(f) {
+      if (!f.skills.has('great_working') || f.st.worked || unitsNear(f, 1, false).length) return null;
+      const reach = unitsNear(f, 3, true).some(o => /devourer adept/i.test(o.unit.name)) ? 6 : 3;
+      const close = t => inchesToStuff(f, t) <= reach;
+      const mort = freshMort().find(close);
+      const thyr = thyrLoot().find(close) || (state.objectives || []).find(o => isThyr(o) && close(o));
+      return mort && thyr ? { mort, thyr } : null;
+    }
+    function greatWorking(f, got) {
+      got.mort.spent = true;
+      if (got.thyr.carriable) { got.thyr.gone = true; got.thyr.carrier = null; } else got.thyr.spent = true;
+      setUnitState(f.fid, f.uid, { worked: true });
+      simLog('✦ ' + f.unit.name + ' performs the GREAT WORKING!', 'event');
+      playFx('arcane_portal', f.key);
+      award(f.fid, 4, 'The Great Working');
+      const friends = unitsNear(f, 8, true).concat(fighter(f.key));
+      const hurt = friends.filter(o => o.st.quality < o.unit.quality);
+      if (hurt.reduce((n, o) => n + o.unit.quality - o.st.quality, 0) >= 2) {
+        // EXCESS: heal 2 in total, then a 1 on a d6 costs one of them 1 damage
+        let left = 2;
+        hurt.forEach(o => {
+          const gain = Math.min(left, o.unit.quality - o.st.quality);
+          if (gain) { setUnitState(o.fid, o.uid, { quality: o.st.quality + gain }); playFx('healing_aura', o.key); left -= gain; }
+        });
+        simLog('EXCESS: the Monsterologists feast and heal.', 'event');
+        if (d6() === 1) damageUnit(hurt[0].key, 1);
+      } else {
+        friends.forEach(o => { setUnitState(o.fid, o.uid, { supremeRound: state.round }); playFx('level_up_pillar', o.key); });
+        simLog('SUPREMACY: +1 die and Fearless this round.', 'event');
+      }
+      refreshScore();
+    }
+
+    // Pick up Mort or THYR when standing next to it. Returns true if it used the action.
+    function greatAction(f, used) {
+      if (f.st.turned || f.skills.has('great_working') || !waitingBishop(f.fid) || used.has('fetch')) return false;
+      const mort = freshMort().find(m => !m.holder && inchesToStuff(f, m) <= 1);
+      const loot = thyrLoot().find(m => !m.holder && inchesToStuff(f, m) <= 1);
+      const cache = (state.objectives || []).find(o => isThyr(o) && !o.carrier && inchesToStuff(f, o) <= 1);
+      if (mort && !held(f.key, 'mort')) {
+        mort.holder = f.key;
+        simLog(f.unit.name + ' scoops up the Mort.', 'event');
+      } else if ((loot || cache) && !thyrHeldBy(f.key)) {
+        used.add('fetch');
+        // Thyr burns careless hands
+        if (!rollQualityDice(Math.max(0, dicePool(f.st) - 1)).successes) {
+          simLog(f.unit.name + ' is burned by the Thyr!', 'combat');
+          playFx('fire_explosion', f.key);
+          sim.actor = null;
+          damageUnit(f.key, 2);
+          return true;
+        }
+        if (loot) loot.holder = f.key; else { cache.carrier = f.key; cache.controlled_by = null; }
+        simLog(f.unit.name + ' picks up the THYR.', 'event');
+      } else return false;
+      used.add('fetch');
+      playFx('coin_burst', f.key);
+      return true;
+    }
+
+    // Where a fetcher should walk (null = no fetching job right now).
+    function greatErrand(f) {
+      if (f.st.turned || f.skills.has('great_working') || f.skills.has('immobile')) return null;
+      const bishop = waitingBishop(f.fid);
+      if (!bishop) return null;
+      const toBishop = { x: P(bishop.pos).x, y: P(bishop.pos).y, errand: true };
+      const mine = thyrHeldBy(f.key) || freshMort().find(m => m.holder === f.key);
+      if (mine) return toBishop;
+      const mates = onTable().filter(o => o.fid === f.fid && o.key !== f.key && !o.skills.has('immobile'));
+      const free = t => !t.holder && !t.carrier && !mates.some(o => inchesToStuff(o, t) < inchesToStuff(f, t));
+      // Mort first: it spoils at the end of the round
+      const want = freshMort().find(free) || thyrLoot().find(free) || (state.objectives || []).find(o => isThyr(o) && free(o));
+      return want ? Object.assign(stuffAt(want), { errand: true }) : null;
+    }
+
     // Where a Lodge member should walk (null = no Lodge job right now).
     function lodgeErrand(f) {
       if (!isMember(f) || f.st.turned) return null;
@@ -2990,7 +3092,7 @@ console.log("🎮 Game Simulator loaded");
       simLog(eater.unit.name + ' siphons a soul: ' + hurt.unit.name + ' +1.', 'event');
     }
 
-    // Mort and Pearls on the map, and a star over each Awakened member.
+    // Mort, THYR and Pearls on the map, and a star over each Awakened member.
     function drawMaterials(ctx) {
       ctx.save();
       ctx.textAlign = 'center';
@@ -3001,10 +3103,10 @@ console.log("🎮 Game Simulator loaded");
         if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; }
         const x = m.x + (carrier ? (m.kind === 'mort' ? -1 : 1) * GRID_PX * 0.8 : 0);
         const y = MAP_SIZE - m.y + (carrier ? GRID_PX * 0.8 : 0);
-        ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : '#4de3d0';
+        ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : m.kind === 'thyr' ? '#8cff4f' : '#4de3d0';
         ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#222';
-        ctx.fillText(m.kind === 'mort' ? 'M' : 'P', x, y);
+        ctx.fillText(m.kind === 'mort' ? 'M' : m.kind === 'thyr' ? 'T' : 'P', x, y);
       });
       ctx.fillStyle = '#ff4f9a';
       ctx.font = 'bold ' + Math.round(GRID_PX * 1.3) + 'px sans-serif';
