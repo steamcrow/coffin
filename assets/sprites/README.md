@@ -29,6 +29,8 @@ To swap one, replace the unit's PNG.
 ## Monsters with their own art
 
 `b_te_herdbeast.png` (Bête Herdbeast) is Daniel's Hul_Beast art.
+`gulch_minotaur.png` is Daniel's Minotaur art.
+`farbel_jingle.png` is Daniel's Krampus art. Farbel Jingle is not a unit yet; the picture will show once a unit with that name is added.
 
 ## Eaters of Thyr (borrowed art)
 
