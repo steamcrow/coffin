@@ -483,7 +483,8 @@ console.log("🎮 Game Simulator loaded");
           name:     _ver ? _ver.name : (item.name || item.unitName || `Unit ${i + 1}`),
           base:     item.unitName || item.name || null,   // picture to use if this version has none
           type:     _ver?.type || item.type || null,
-          lore:     item.lore     || null,
+          // Saved armies often have no description, so borrow it from the faction file
+          lore:     item.lore || (factionData?.units || []).find(x => skillKey(x.name) === skillKey(item.unitName || item.name || ''))?.lore || null,
           quality: _q, move: _m, defense: _d, range: _r,
           cost:    item.totalCost || item.cost || null,
           weapon:  item.weapon    || null,
@@ -869,7 +870,7 @@ console.log("🎮 Game Simulator loaded");
         if (!res.ok) return;
         const data = safeParseJson(await res.text());
         _monsterPool = (data?.units || []).map((u, i) => ({
-          id: u.id || `m_${i}`, name: u.name || `Monster ${i+1}`,
+          id: u.id || `m_${i}`, name: u.name || `Monster ${i+1}`, lore: u.lore || null,
           quality: u.quality || 4, move: u.move || 6,
           defense: u.defense || null, range: u.range || null,
           special: u.special || u.abilities || [], isTitan: u.titan || false,
