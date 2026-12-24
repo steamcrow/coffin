@@ -1991,6 +1991,7 @@ console.log("🎮 Game Simulator loaded");
       let bonus = 0;
       if (!o.ranged && a.skills.has('furious') && a.st.hurt) bonus += 1;
       if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
+      if (o.engaged) bonus -= 1;
       const roll = rollQualityDice(dicePool(a.st, bonus));
 
       let defense = (d.unit.defense || 0) + (d.st.defBonus || 0);
@@ -1999,7 +2000,8 @@ console.log("🎮 Game Simulator loaded");
       defense = Math.max(0, defense - levelOf(a.skills, 'pierce'));
 
       const out = { dice: roll.dice, successes: roll.successes, defense, damage: 0, hit: false,
-                    critFail: roll.critFail, luckyBreak: roll.luckyBreak, dodged: false, notes: [] };
+                    critFail: roll.critFail, luckyBreak: false, dodged: false, notes: [] };
+      if (o.engaged) out.notes.push('stuck in a fight: -1 die');
       if (roll.critFail) return out;
 
       let successes = roll.successes;
@@ -2163,6 +2165,35 @@ console.log("🎮 Game Simulator loaded");
     // Who attacks with explosives. Add a unit's name here to give it the fire blast.
     const DYNAMITE_UNITS = new Set(['blast_jack', 'bootboomers']);
 
+    // ── LINE OF SIGHT ──────────────────────────────────────────────────────
+    // Solid things (the terrain list says "blocks") stop shots. Fences, posts
+    // and cacti do not. Each one is treated as an oval around its base.
+    function sightBlockers() {
+      return (sim.mapData?.instances || []).map(inst => {
+        const entry = sim.terrainCatalogFull?.[inst.terrain_type_id];
+        const img = sim.terrainImages[inst.terrain_type_id];
+        if (!img || inst.hidden_in_editor || entry?.visibility?.los_profile !== 'blocks') return null;
+        const fp = entry.footprint?.size_in;
+        const w = (fp?.w ? MAP_SIZE * (fp.w / 48) : img.naturalWidth) * (inst.scale || 1);
+        const h = w * img.naturalHeight / Math.max(1, img.naturalWidth);
+        return { x: inst.x, y: MAP_SIZE - inst.y + h * 0.65 - FEET_PX, rx: w * 0.4, ry: h * 0.3 };
+      }).filter(Boolean);
+    }
+
+    // Can a model at posA see a model at posB?
+    function canSee(posA, posB) {
+      const a = P(posA), b = P(posB);
+      return !sightBlockers().some(o => {
+        // squash the oval into a circle of size 1, then find the line's closest point to it
+        const ax = (a.x - o.x) / o.rx, ay = (a.y - o.y) / o.ry;
+        const bx = (b.x - o.x) / o.rx, by = (b.y - o.y) / o.ry;
+        if (ax * ax + ay * ay < 1 || bx * bx + by * by < 1) return false;   // standing in or on it
+        const dx = bx - ax, dy = by - ay;
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+        return Math.hypot(ax + dx * t, ay + dy * t) < 1;
+      });
+    }
+
     // Resolve a full attack on the map.
     function resolveEngagement(attackerKey, defenderKey, showDialog, opts) {
       const a = fighter(attackerKey), d = fighter(defenderKey);
@@ -2170,7 +2201,13 @@ console.log("🎮 Game Simulator loaded");
       const o = Object.assign({ moved: 0 }, opts);
       o.distance = inchesBetween(a.pos, d.pos);
       if (o.ranged === undefined) o.ranged = o.distance > 1;
-      o.cover      = inCover(d.pos);
+      if (o.ranged && !canSee(a.pos, d.pos)) {
+        if (showDialog !== false) simLog(a.unit.name + ' cannot see ' + d.unit.name + '.', 'combat');
+        return null;
+      }
+      // Stuck in a fight: worse at shooting, and no hiding behind terrain
+      o.engaged    = o.ranged && unitsNear(a, 1, false).length > 0;
+      o.cover      = inCover(d.pos) && unitsNear(d, 1, false).length === 0;
       o.shieldAura = unitsNear(d, 6, true).some(x => x.skills.has('shield_aura'));
       o.flanking   = unitsNear(d, 1, false).some(x => x.key !== a.key);
 
@@ -2285,14 +2322,14 @@ console.log("🎮 Game Simulator loaded");
         addNoise(NOISE_VALUES.ability, 'Mind Control');
         return true;
       }
-      if (f.skills.has('brain_bloom') && reach > 0 && dist <= reach && once('bloom')) {
+      if (f.skills.has('brain_bloom') && reach > 0 && dist <= reach && canSee(f.pos, foe.pos) && once('bloom')) {
         playFx('plasma_nova', foe.key);
         const r = resolveEngagement(f.key, foe.key, false, { ranged: true, noCover: true });
         if (r && r.damage > 0) applyShaken(foe.fid, foe.uid);
         addNoise(NOISE_VALUES.ability, 'Brain Bloom');
         return true;
       }
-      if (f.skills.has('unleashed_power') && dist <= Math.max(reach, 8) && once('wild')) {
+      if (f.skills.has('unleashed_power') && dist <= Math.max(reach, 8) && canSee(f.pos, foe.pos) && once('wild')) {
         const m = rollWildMagic();
         sim.actor = f.fid;
         simLog(f.unit.name + ' unleashes wild magic! (rolled ' + m.roll + ')', 'event');
@@ -2451,6 +2488,13 @@ console.log("🎮 Game Simulator loaded");
           }
         }
 
+        const gun = f.unit.range || 0;
+        const inRange = foe && gun > 1 && dist > 1
+          ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1)
+              .sort((x, y) => inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))
+          : [];
+        const shot = inRange.find(x => canSee(f.pos, x.pos));
+
         if (foe && dist <= 1 && meleeOk) {
           const charged = moved >= 3;
           // A unit with First Strike that gets charged hits first.
@@ -2467,9 +2511,9 @@ console.log("🎮 Game Simulator loaded");
             const next = nearestFoe();
             if (next) moveUnitToward(key, P(next.pos).x, P(next.pos).y, 2);
           }
-        } else if (foe && (f.unit.range || 0) > 1 && dist > 1 && dist <= f.unit.range) {
-          simLog(f.unit.name + ' fires at ' + foe.unit.name + '!', 'combat');
-          resolveEngagement(key, foe.key, true, { ranged: true });
+        } else if (shot) {
+          simLog(f.unit.name + ' fires at ' + shot.unit.name + '!', 'combat');
+          resolveEngagement(key, shot.key, true, { ranged: true });
           loud = Math.max(loud, NOISE_VALUES.shot);
           attacked = true;
         } else if (canMove() && goal) {
@@ -2477,7 +2521,7 @@ console.log("🎮 Game Simulator loaded");
           if (!step) break;
           moved += step;
           updateControl();
-          simLog(f.unit.name + ' advances ' + step + '".', 'move');
+          simLog(f.unit.name + (inRange.length ? ' has no clear shot and moves ' : ' advances ') + step + '".', 'move');
         } else {
           break;
         }
@@ -3163,7 +3207,6 @@ console.log("🎮 Game Simulator loaded");
 
       let resultColor = damage > 0 ? '#4caf50' : '#ef5350';
       if (critFail)   resultColor = '#ef5350';
-      if (luckyBreak) resultColor = '#ffd600';
 
       const diceHtml = dice.map(d => {
         let cls = d >= 4 ? 'success' : 'fail';
@@ -3173,7 +3216,6 @@ console.log("🎮 Game Simulator loaded");
 
       let resultText = '';
       if (critFail)        resultText = 'CRITICAL FAILURE — Shaken!';
-      else if (luckyBreak) resultText = 'LUCKY BREAK — All sixes!';
       else if (damage > 0) resultText = damage + ' damage dealt! (' + successes + ' hits vs D' + defense + ')';
       else                 resultText = 'Blocked! (' + successes + ' hits vs D' + defense + ')';
 
