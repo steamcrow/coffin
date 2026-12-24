@@ -22,7 +22,7 @@ To swap one, replace the unit's PNG.
 
 - **Monster Rangers:** Core Ranger = Hark, Crow Ranger = Khali, Clocktalker Mechanic = Nyro, Relic Guardian = Reza, Conjure Guard = own art, Dark Librarian = Hana, Monster Medic = own art, Psychic Ranger = Julz, Yokai Ranger = Meza, Signal Ranger = Grym, Skull Ranger = own art
 - **Shine Riders:** Glowhands = Julz, Shard Runners = Meza, Bootboomers = Grym, Scrapjack Looters = Janik, Blast Jack = Serek, Thyr Whisperer = Khali, Canyon Jackals = Hark, Sixgun Bruja = Vash, Shine Boss = Reza
-- **Monsterology:** Squab = Grym, Chemist Lackey = Nyro, Devourer Adept = Khali, Plugugly = Hark, Scientist = Artun, Hexan = Hana, Jäger = Janik, House Elder = Reza, Feast Bishop = Serek
+- **Monsterology:** Squab = Grym, Chemist Lackey = Nyro, Devourer Adept = Khali, Plugugly = Hark, Scientist = Artun, Hexan = Haxan (Daniel's own Haxan sheet), Jäger = Janik, House Elder = Reza, Feast Bishop = Serek
 - **Liberty Corps:** Patriot Asset = Julz, Steam Constable = Daniel's Steam_Constable art, Field Technician = Nyro, Liberty Corps Detective = Janik, Warrant Officer = Hana, Marksman Contractor = Hark, Riot Harmonist = Vash, Liberty Corps Judge = Artun, Uncle Liberty = Daniel's Uncle_Liberty art
 - **Crow Queen:** The Regent Black = Khali, The High Executioner = Serek, The High Huntsman = Grym, The Court Jester = Julz, The Dark Skald = Nyro, Ladies in Waiting = Seza
 
