@@ -20,7 +20,7 @@ A unit uses the sheet named after it (Dust King = dust_king.png). Sonderbar Ghou
 ## Which person each unit uses (Old Town - Citizens pack)
 To swap one, replace the unit's PNG.
 
-- **Monster Rangers:** Core Ranger = Ranger_GreyShirt (Daniel's own; attacks use ranger_greyshirt_fighting rows 17-20), Crow Ranger = Khali, Clocktalker Mechanic = Nyro, Relic Guardian = Reza, Conjure Guard = own art, Dark Librarian = Hana, Monster Medic = own art, Psychic Ranger = Julz, Yokai Ranger = Meza, Signal Ranger = same Ranger_GreyShirt sheet, Skull Ranger = own art, Cargo Tiger Porter = Cargo_Tiger_Porter (Daniel's own sheet)
+- **Monster Rangers:** Core Ranger = Ranger_GreyShirt (Daniel's own; attacks use ranger_greyshirt_fighting rows 17-20), Crow Ranger = Khali, Clocktalker Mechanic = Nyro, Relic Guardian = Reza, Conjure Guard = own art, Dark Librarian = Hana, Monster Medic = own art, Psychic Ranger = Julz, Yokai Ranger = Meza, Signal Ranger = same Ranger_GreyShirt sheet, Skull Ranger = own art, Cargo Tiger Porter = Cargo_Tiger_Porter (Daniel's own sheet), Brine Diver = own Brine_Diver sheet
 - **Shine Riders:** Glowhands = Julz, Shard Runners = Meza, Bootboomers = Grym, Scrapjack Looters = Janik, Blast Jack = Serek, Thyr Whisperer = Khali, Canyon Jackals = Hark, Sixgun Bruja = Vash, Shine Boss = Reza
 - **Monsterology:** Squab = Squab (Daniel's own Squab sheet), Chemist Lackey = Lackey (Daniel's own Scientist_Lackey sheet), Devourer Adept = Khali, Plugugly = Plugugly (Daniel's own Plug_Ugly sheet), Scientist = Artun (Daniel's updated BladeHand sheet), Hexan = Haxan (Daniel's own Haxan sheet), Jäger = Janik, House Elder = House Elder (Daniel's own Monsterologist_House_Elder sheet), Feast Bishop = Feast Bishop (Daniel's own Feast_Bishop sheet)
 - **Liberty Corps:** Patriot Asset = Julz, Steam Constable = Daniel's Steam_Constable art, Field Technician = Nyro, Liberty Corps Detective = Janik, Warrant Officer = Hana, Marksman Contractor = Hark, Riot Harmonist = Vash, Liberty Corps Judge = Artun, Uncle Liberty = Daniel's Uncle_Liberty art
@@ -41,7 +41,7 @@ Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Owlbear, Pale One = 
 ## Brown hat Rangers
 
 `ranger_brownhat.png` (male) and `ranger_brownhat_f.png` (female Meza) are picked at random for Monster Rangers,
-except the Monster Medic, Conjure Guard, Skull Ranger and Cargo Tiger. The female attack rows reuse her walk frames
+except the Monster Medic, Conjure Guard, Skull Ranger, Cargo Tiger and Brine Diver. The female attack rows reuse her walk frames
 until her combat art colors are fixed.
 `feratu.png` is Daniel's Feratu_Core sheet.
 `golem.png` is Daniel's Stone_Golem_Core sheet (the Golem before a type is picked).

@@ -693,8 +693,8 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 2,
-          "d": 2
+          "w": 3,
+          "d": 3.0
         },
         "base_height_in": 4
       },
@@ -766,8 +766,8 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 2,
-          "d": 2
+          "w": 3,
+          "d": 3.0
         },
         "base_height_in": 6
       },

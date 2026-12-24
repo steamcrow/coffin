@@ -571,7 +571,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // Monster Rangers can turn up in a brown hat (his or hers), except these.
-    const NO_BROWN_HAT = /monster medic|conjure guard|skull ranger|cargo tiger/i;
+    const NO_BROWN_HAT = /monster medic|conjure guard|skull ranger|cargo tiger|brine diver/i;
     const RANGER_LOOKS = [null, 'ranger_brownhat', 'ranger_brownhat_f'];   // null = their own art
 
     function initUnitStates(faction) {

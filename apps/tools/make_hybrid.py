@@ -47,12 +47,12 @@ def hybrid(name):
     return Image.fromarray(out.astype(np.uint8))
 
 def drawn():
-    src = open('apps/tools/make_town.py').read() + open('apps/tools/make_town2.py').read()
-    names = set(re.findall(r'^def (west\w+)\(g\)', src, re.M)) | {'westfort_normal_01', 'westdeco_normal_01', 'westdeco_normal_02'}
+    src = open('apps/tools/make_town.py').read() + open('apps/tools/make_town2.py').read() + open('apps/tools/make_rail.py').read()
+    names = set(re.findall(r'^def (westbuild_brothel|west\w+_normal_\d+)\(g\)', src, re.M)) | {'westfort_normal_01', 'westdeco_normal_01', 'westdeco_normal_02'}
     return sorted(names | {f'westcaravan_normal_0{i}' for i in (1, 2, 3)})
 
 if __name__ == '__main__':
-    for s in ('wagons', 'fort', 'town', 'town2'):
+    for s in ('wagons', 'fort', 'town', 'town2', 'rail'):
         subprocess.run([sys.executable, f'apps/tools/make_{s}.py'], check=True)
     for name in drawn():
         hybrid(name).save(f'assets/terrain/{name}.png')
