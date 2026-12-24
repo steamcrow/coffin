@@ -82,8 +82,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 4,
-          "d": 3
+          "w": 2.5,
+          "d": 2
         },
         "base_height_in": 2.5
       },
@@ -190,8 +190,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 3,
+          "d": 2.5
         },
         "base_height_in": 3
       },
@@ -286,8 +286,8 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 4,
-          "d": 4
+          "w": 2.5,
+          "d": 2.5
         },
         "base_height_in": 3
       },
@@ -383,8 +383,8 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 3,
-          "d": 3
+          "w": 2,
+          "d": 2
         },
         "base_height_in": 3
       },
@@ -455,8 +455,8 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 4,
-          "d": 4
+          "w": 2.5,
+          "d": 2.5
         },
         "base_height_in": 3.2
       },
@@ -528,8 +528,8 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 3.5,
+          "d": 3
         },
         "base_height_in": 3.2
       },
@@ -620,8 +620,8 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 4,
-          "d": 4
+          "w": 2.5,
+          "d": 2.5
         },
         "base_height_in": 3
       },
@@ -3153,8 +3153,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 4,
-          "d": 3
+          "w": 12,
+          "d": 9
         },
         "base_height_in": 3
       },
@@ -3226,8 +3226,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 4,
-          "d": 3
+          "w": 12,
+          "d": 9
         },
         "base_height_in": 3.5
       },
@@ -3299,8 +3299,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 5,
-          "d": 4
+          "w": 10,
+          "d": 8
         },
         "base_height_in": 2.5
       },
@@ -3373,8 +3373,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 6,
-          "d": 5
+          "w": 12,
+          "d": 10
         },
         "base_height_in": 3
       },
@@ -3457,8 +3457,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 6
+          "w": 10,
+          "d": 7.5
         },
         "base_height_in": 4
       },
@@ -3565,8 +3565,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 6
+          "w": 12,
+          "d": 9
         },
         "base_height_in": 4
       },
@@ -3662,8 +3662,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 10,
-          "d": 4
+          "w": 12,
+          "d": 5
         },
         "base_height_in": 4.5
       },
@@ -3746,8 +3746,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 10,
-          "d": 4
+          "w": 12,
+          "d": 5
         },
         "base_height_in": 4.5
       },
@@ -3819,8 +3819,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 7,
-          "d": 4
+          "w": 10,
+          "d": 5.5
         },
         "base_height_in": 2.5
       },
@@ -3895,8 +3895,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 5
+          "w": 11,
+          "d": 7
         },
         "base_height_in": 3
       },
@@ -4653,8 +4653,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 12,
-          "d": 8
+          "w": 16,
+          "d": 10.5
         },
         "base_height_in": 5
       },
@@ -11114,8 +11114,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 6
+          "w": 12,
+          "d": 9
         },
         "base_height_in": 4
       },
@@ -11343,8 +11343,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 6
+          "w": 12,
+          "d": 9
         },
         "base_height_in": 4
       },
@@ -12027,8 +12027,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 6
+          "w": 14,
+          "d": 10.5
         },
         "base_height_in": 4
       },
@@ -12105,8 +12105,8 @@
       "footprint": {
         "shape": "poly",
         "size_in": {
-          "w": 8,
-          "d": 6
+          "w": 12,
+          "d": 9
         },
         "base_height_in": 4
       },
