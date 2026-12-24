@@ -989,6 +989,46 @@ console.log("🎮 Game Simulator loaded");
       return null;
     }
 
+    // ── SCATTER: little plants, rocks and bones (decoration only) ──────────
+    // name: how many to put out. Art: assets/sprites/scatter/<name>.png
+    const SCATTER = { grass_tufts: 12, grass_row: 8, pebbles: 10, rock: 6, boulders: 3, dead_bush: 4,
+                      agave: 3, cactus_barrel: 3, cactus_tall: 4, tumbleweed: 2, bones: 1, skull: 2,
+                      wheel: 1, sign: 1 };
+    const SCATTER_PX = 4096 / 500;   // same pixel size as the ground
+    const scatterImages = {};
+
+    function placeScatter() {
+      sim.scatter = [];
+      Object.entries(SCATTER).forEach(([name, count]) => {
+        if (!scatterImages[name]) {
+          const img = scatterImages[name] = new Image();
+          img.crossOrigin = 'anonymous';
+          img.src = SHEET_BASE + 'scatter/' + name + '.png';
+        }
+        for (let placed = 0, tries = 0; placed < count && tries < 200; tries++) {
+          const x = 100 + Math.random() * 3896, y = 1100 + Math.random() * 1860;   // y = its base
+          if (Math.abs(x - 2048) / 1966 + Math.abs(y - 2028) / 983 > 0.93) continue;       // on the table
+          if (sim.blockedSquares?.has(Math.floor(x / GRID_PX) + ',' + Math.floor((y - FEET_PX) / GRID_PX))) continue;   // not in a building
+          if (sim.scatter.some(o => Math.hypot(o.x - x, (o.y - y) * 2) < 190)) continue;    // spread out
+          sim.scatter.push({ name, x, y });
+          placed++;
+        }
+      });
+      sim.scatter.sort((a, b) => a.y - b.y);
+    }
+
+    function drawScatter(ctx) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      (sim.scatter || []).forEach(o => {
+        const img = scatterImages[o.name];
+        const size = 32 * SCATTER_PX * (o.name === 'cactus_barrel' ? 0.7 : 1);   // waist high
+        // the art sits about 2 pixels above the bottom of its frame
+        if (img?.complete && img.naturalWidth) ctx.drawImage(img, o.x - size / 2, o.y - size * 0.92, size, size);
+      });
+      ctx.restore();
+    }
+
     function drawSky(ctx, time) {
       const sky = currentSky();
       if (!sky) return;
@@ -1276,6 +1316,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.scale(sim.viewScale, sim.viewScale);
 
       drawBackground(ctx);
+      drawScatter(ctx);
       drawTerrain(ctx);
       drawRuler(ctx);
       drawObjectives(ctx);
@@ -5035,6 +5076,7 @@ console.log("🎮 Game Simulator loaded");
         }
         placeMaterials();
         await planStorm();
+        placeScatter();
         simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
         fxList = [];
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }
