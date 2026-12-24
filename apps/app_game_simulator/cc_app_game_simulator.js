@@ -155,7 +155,8 @@ console.log("🎮 Game Simulator loaded");
 
     const RAW_BASE           = 'https://raw.githubusercontent.com/steamcrow/coffin/main/';
     const TERRAIN_CATALOG_URL = RAW_BASE + 'data/src/terrain_catalog.json';
-    const TABLETOP_SVG_URL    = RAW_BASE + 'assets/textures/isometric_tile_48x48.svg';
+    // Pixel-art tables, drawn by apps/tools/make_ground.py
+    const GROUNDS             = ['canyon', 'saltflat', 'ashfield'];
 
     // Models stand on a fine mesh of 48px squares. A square is NOT an inch:
     // the table is drawn slanted, so measure with tableInches().
@@ -588,6 +589,12 @@ console.log("🎮 Game Simulator loaded");
     // SPRITE & MAP ASSET LOADING
     // ═════════════════════════════════════════════════════════════════════════
 
+    function groundName() {
+      let saved;
+      try { saved = localStorage.getItem('cc_sim_ground'); } catch (e) {}
+      return sim.ground || (GROUNDS.includes(saved) ? saved : GROUNDS[0]);
+    }
+
     async function loadTabletop() {
       return new Promise(resolve => {
         const img = new Image();
@@ -599,8 +606,8 @@ console.log("🎮 Game Simulator loaded");
           sim.tabletopAspect = img.naturalWidth > 0 ? img.naturalHeight / img.naturalWidth : 1;
           resolve();
         };
-        img.onerror = () => { console.warn('Tabletop SVG failed'); resolve(); };
-        img.src = TABLETOP_SVG_URL + '?t=' + Date.now();
+        img.onerror = () => { console.warn('Tabletop picture failed'); resolve(); };
+        img.src = RAW_BASE + 'assets/textures/ground_' + groundName() + '.png';
       });
     }
 
@@ -1342,7 +1349,10 @@ console.log("🎮 Game Simulator loaded");
       const dx = (MAP_SIZE - dw) / 2;
       const dy = (MAP_SIZE - dh) / 2;
 
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;   // keep the pixels sharp
       ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
     }
 
     function drawDeployZones(ctx) {
@@ -3901,6 +3911,9 @@ console.log("🎮 Game Simulator loaded");
                   '<button class="cc-btn cc-btn-sm cc-btn-secondary" id="cc-sim-auto-btn" onclick="window.CC_SIM.toggleAuto()">' +
                     '<i class="fa fa-play"></i> Auto' +
                   '</button>' +
+                  '<button class="cc-btn cc-btn-sm cc-btn-secondary" title="Change the ground" onclick="window.CC_SIM.nextGround()">' +
+                    'Ground' +
+                  '</button>' +
                   '<button class="cc-btn cc-btn-sm cc-btn-secondary" onclick="window.CC_SIM.zoomFit()">' +
                     '<i class="fa fa-compress"></i>' +
                   '</button>' +
@@ -5016,6 +5029,12 @@ console.log("🎮 Game Simulator loaded");
         render();
         alert('Failed to launch simulator: ' + (err && err.message ? err.message : String(err)));
       }
+    };
+
+    window.CC_SIM.nextGround = function() {
+      sim.ground = GROUNDS[(GROUNDS.indexOf(groundName()) + 1) % GROUNDS.length];
+      try { localStorage.setItem('cc_sim_ground', sim.ground); } catch (e) {}
+      loadTabletop();
     };
 
     window.CC_SIM.focusFaction = function(fid) {
