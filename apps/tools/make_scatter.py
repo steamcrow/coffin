@@ -1,6 +1,7 @@
 """Makes the scatter pictures in assets/sprites/scatter/.
   * recolors Daniel's art in scatter/original/ to match the canyon ground
   * draws a few extra pieces from the little text maps below
+  * builds the saguaro terrain pieces (assets/terrain/westcacti_*) from cactus_tall
 Run from the repo root:  python3 apps/tools/make_scatter.py"""
 import glob, os
 from PIL import Image
@@ -120,9 +121,21 @@ def draw(name, text):
             if INK[ch]: im.putpixel((x0 + x, y0 + y), (*rgb(INK[ch]), 255))
     im.save(f'{OUT}/{name}.png')
 
+def saguaros():
+    """The four cactus pieces on maps: same frame size as before, pixel art inside."""
+    art = Image.open(f'{OUT}/cactus_tall.png')
+    art = art.crop(art.getbbox())
+    art = art.resize((art.width * 5, art.height * 5), Image.NEAREST)
+    for n in range(1, 5):
+        frame = Image.new('RGBA', (153, 176))
+        piece = art.transpose(Image.FLIP_LEFT_RIGHT) if n % 2 == 0 else art
+        frame.alpha_composite(piece, (76 - piece.width // 2, 165 - piece.height))
+        frame.save(f'assets/terrain/westcacti_normal_0{n}.png')
+
 if __name__ == '__main__':
     for path in sorted(glob.glob(f'{OUT}/original/*.png')):
         recolor(path)
     for name, text in NEW.items():
         draw(name, text)
+    saguaros()
     print(len(glob.glob(f'{OUT}/*.png')), 'scatter pictures made')

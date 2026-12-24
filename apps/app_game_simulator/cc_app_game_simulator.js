@@ -990,16 +990,17 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // ── SCATTER: little plants, rocks and bones (decoration only) ──────────
-    // name: how many to put out. Art: assets/sprites/scatter/<name>.png
-    const SCATTER = { grass_tufts: 12, grass_row: 8, pebbles: 10, rock: 6, boulders: 3, dead_bush: 4,
-                      agave: 3, cactus_barrel: 3, cactus_tall: 4, tumbleweed: 2, bones: 1, skull: 2,
-                      wheel: 1, sign: 1 };
+    // name: the most that can show up. Each game picks its own number (maybe none).
+    // Art: assets/sprites/scatter/<name>.png. Tall cacti are real terrain, placed on maps.
+    const SCATTER = { grass_tufts: 9, grass_row: 6, pebbles: 7, rock: 4, boulders: 2, dead_bush: 3,
+                      agave: 2, cactus_barrel: 2, tumbleweed: 2, bones: 1, skull: 1, wheel: 1, sign: 1 };
     const SCATTER_PX = 4096 / 500;   // same pixel size as the ground
     const scatterImages = {};
 
     function placeScatter() {
       sim.scatter = [];
-      Object.entries(SCATTER).forEach(([name, count]) => {
+      Object.entries(SCATTER).forEach(([name, most]) => {
+        const count = Math.floor(Math.random() * (most + 1));
         if (!scatterImages[name]) {
           const img = scatterImages[name] = new Image();
           img.crossOrigin = 'anonymous';
@@ -1009,7 +1010,7 @@ console.log("🎮 Game Simulator loaded");
           const x = 100 + Math.random() * 3896, y = 1100 + Math.random() * 1860;   // y = its base
           if (Math.abs(x - 2048) / 1966 + Math.abs(y - 2028) / 983 > 0.93) continue;       // on the table
           if (sim.blockedSquares?.has(Math.floor(x / GRID_PX) + ',' + Math.floor((y - FEET_PX) / GRID_PX))) continue;   // not in a building
-          if (sim.scatter.some(o => Math.hypot(o.x - x, (o.y - y) * 2) < 190)) continue;    // spread out
+          if (sim.scatter.some(o => Math.hypot(o.x - x, (o.y - y) * 2) < 90)) continue;     // may cluster, not overlap
           sim.scatter.push({ name, x, y });
           placed++;
         }

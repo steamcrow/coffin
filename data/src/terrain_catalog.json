@@ -7427,7 +7427,7 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 2,
+          "w": 2.9,
           "d": 2
         },
         "base_height_in": 3
@@ -7438,15 +7438,15 @@
         "window_los": "none"
       },
       "cover": {
-        "default_cover": "none",
-        "edges_cover": "none",
+        "default_cover": "light",
+        "edges_cover": "light",
         "interior_cover": "none"
       },
       "elevation": {
         "system": "none"
       },
       "movement": {
-        "is_passable": true,
+        "is_passable": false,
         "is_walkable_on_top": false,
         "difficult_terrain_on": [],
         "climb": {
@@ -7501,7 +7501,7 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 2,
+          "w": 2.9,
           "d": 2
         },
         "base_height_in": 3
@@ -7512,15 +7512,15 @@
         "window_los": "none"
       },
       "cover": {
-        "default_cover": "none",
-        "edges_cover": "none",
+        "default_cover": "light",
+        "edges_cover": "light",
         "interior_cover": "none"
       },
       "elevation": {
         "system": "none"
       },
       "movement": {
-        "is_passable": true,
+        "is_passable": false,
         "is_walkable_on_top": false,
         "difficult_terrain_on": [],
         "climb": {
@@ -7575,7 +7575,7 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 2,
+          "w": 2.9,
           "d": 2
         },
         "base_height_in": 3
@@ -7586,15 +7586,15 @@
         "window_los": "none"
       },
       "cover": {
-        "default_cover": "none",
-        "edges_cover": "none",
+        "default_cover": "light",
+        "edges_cover": "light",
         "interior_cover": "none"
       },
       "elevation": {
         "system": "none"
       },
       "movement": {
-        "is_passable": true,
+        "is_passable": false,
         "is_walkable_on_top": false,
         "difficult_terrain_on": [],
         "climb": {
@@ -7649,7 +7649,7 @@
       "footprint": {
         "shape": "circle",
         "size_in": {
-          "w": 2,
+          "w": 2.9,
           "d": 2
         },
         "base_height_in": 3
@@ -7660,15 +7660,15 @@
         "window_los": "none"
       },
       "cover": {
-        "default_cover": "none",
-        "edges_cover": "none",
+        "default_cover": "light",
+        "edges_cover": "light",
         "interior_cover": "none"
       },
       "elevation": {
         "system": "none"
       },
       "movement": {
-        "is_passable": true,
+        "is_passable": false,
         "is_walkable_on_top": false,
         "difficult_terrain_on": [],
         "climb": {
