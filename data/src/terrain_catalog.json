@@ -4369,7 +4369,7 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 8,
+          "w": 6.08,
           "d": 3
         },
         "base_height_in": 3
@@ -4464,7 +4464,7 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 10,
+          "w": 8.62,
           "d": 3
         },
         "base_height_in": 3.5
@@ -4568,7 +4568,7 @@
       "footprint": {
         "shape": "rect",
         "size_in": {
-          "w": 12,
+          "w": 10.05,
           "d": 3
         },
         "base_height_in": 3
