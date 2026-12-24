@@ -3929,19 +3929,26 @@ console.log("🎮 Game Simulator loaded");
         if (dead && downAt === null) downAt = ts + SWING / 2;
         const down = dead && ts >= downAt;
         const aTurn = dead ? !down && !over : turn < SWING;
-        const ring = (cx, color) => {
-          ctx.beginPath(); ctx.arc(cx, H / 2, r + 2, 0, Math.PI * 2);
+        // Facing a Titan (or anything with 32 px art), a normal fighter is drawn
+        // small and stood on the same ground line, so the big one towers over it.
+        const big = sh => sheetScale(sh) > 1;
+        const shrink = (me, other) => !big(me) && big(other) ? 0.55 : 1;
+        const aS = shrink(aSheet, dSheet), dS = shrink(dSheet, aSheet);
+        const footY = k => H / 2 + r * (1 - k) * 0.75;
+        const aY = footY(aS), dY = footY(dS);
+        const ring = (cx, color, cy, k) => {
+          ctx.beginPath(); ctx.arc(cx, cy, r * k + 2, 0, Math.PI * 2);
           ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
         };
         if (aSheet) {
-          drawSheetFrame(ctx, aSheet, !over && aTurn ? 'attack' : 'idle', 'right', over ? 0 : ts, leftX + (aTurn ? lunge : 0), H / 2, r * 2);
-          ring(leftX, aColor);
-        } else drawFighter(ctx, aDraw, aFrame, leftX + (aTurn ? lunge : 0), H / 2, r, aColor, false);
+          drawSheetFrame(ctx, aSheet, !over && aTurn ? 'attack' : 'idle', 'right', over ? 0 : ts, leftX + (aTurn ? lunge : 0), aY, r * 2 * aS);
+          ring(leftX, aColor, aY, aS);
+        } else drawFighter(ctx, aDraw, aFrame, leftX + (aTurn ? lunge : 0), aY, r * aS, aColor, false);
         if (dSheet) {
-          if (down) drawSheetFrame(ctx, dSheet, 'fall', 'left', ts - downAt, rightX, H / 2, r * 2);
-          else drawSheetFrame(ctx, dSheet, over || aTurn ? 'idle' : 'attack', 'left', over ? 0 : ts, rightX - (aTurn ? 0 : lunge), H / 2, r * 2);
-          ring(rightX, dColor);
-        } else drawFighter(ctx, dDraw, dFrame, rightX - (aTurn ? 0 : lunge), H / 2, r, dColor, true);
+          if (down) drawSheetFrame(ctx, dSheet, 'fall', 'left', ts - downAt, rightX, dY, r * 2 * dS);
+          else drawSheetFrame(ctx, dSheet, over || aTurn ? 'idle' : 'attack', 'left', over ? 0 : ts, rightX - (aTurn ? 0 : lunge), dY, r * 2 * dS);
+          ring(rightX, dColor, dY, dS);
+        } else drawFighter(ctx, dDraw, dFrame, rightX - (aTurn ? 0 : lunge), dY, r * dS, dColor, true);
 
         // The hit effect plays over the defender once, and only if the hit did damage
         const fx = hitFx && fxImage(hitFx);
