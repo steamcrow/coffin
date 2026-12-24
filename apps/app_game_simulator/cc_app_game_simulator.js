@@ -3331,6 +3331,11 @@ console.log("🎮 Game Simulator loaded");
 
     // Called at the end of every round; `last` is true for the final round.
     function scoreRound(last) {
+      // A fuel can still in someone's hands when the game ends is worth a little.
+      if (last) (state.objectives || []).filter(o => o.carrier && !o.gone && isOil(o)).forEach(o => {
+        const holder = fighter(o.carrier);
+        if (holder && !getFactionById(holder.fid)?.isMonster) award(holder.fid, OIL_HELD_VP, 'holding ' + o.label);
+      });
       state.factions.filter(canWin).forEach(fa => {
         const goals = goalsFor(fa.id);
         if (!goals) {   // no written goals: 2 VP per Objective held at the end
@@ -3398,7 +3403,7 @@ console.log("🎮 Game Simulator loaded");
     const carriedBy = key => (state.objectives || []).find(o => o.carrier === key && !o.gone);
     const loose = () => (state.objectives || []).filter(o => o.carriable && !o.gone && !o.carrier);
     const isOil = o => /\b(oil|fuel)\b/i.test(o.type + ' ' + o.label);
-    const OIL_VP = 2;
+    const OIL_VP = 4, OIL_HELD_VP = 1;   // carried off the table / still held at the end
     const mayTake = (fid, o) => wants(fid, EXTRACT_KINDS) || (isOil(o) && !getFactionById(fid)?.isMonster);
 
     // The table is a diamond. 1 = on the very edge, 0 = the middle.

@@ -734,7 +734,7 @@ console.log("🎲 Scenario Builder app loaded");
       livestock:        ['pack_animals', 'cargo_vehicle'],
       medicine:         ['stored_supplies', 'scattered_crates'],
       weapons:          ['fortified_position', 'command_structure', 'barricades'],
-      moonshine:        ['scattered_crates', 'cargo_vehicle', 'royal_oil'],
+      doomshine:        ['scattered_crates', 'cargo_vehicle', 'royal_oil'],
       rotgut:           ['fouled_resource', 'scattered_crates'],
       gildren:          ['land_marker', 'command_structure']
     };
@@ -2269,7 +2269,7 @@ console.log("🎲 Scenario Builder app loaded");
       const cargoName = this.getCargoVehicleName();
 
       const descriptions = {
-        royal_oil:          'Grab a fuel can and carry it off the table: +2 VP each. A carrier who falls drops the can, and anyone can pick it up again.',
+        royal_oil:          'Grab a fuel can. Carry it off the table for +4 VP, or still be holding it when the game ends for +1 VP. A carrier who falls drops the can, and anyone can pick it up again.',
         wrecked_engine:     'Salvage mechanical parts or prevent others from claiming them. Each salvage increases Coffin Cough risk.',
         scattered_crates:   'Collect and extract scattered food, water, and supplies before others claim them.',
         derailed_cars:      "Search the wreckage for valuable cargo before it's lost or claimed.",
@@ -2348,7 +2348,7 @@ console.log("🎲 Scenario Builder app loaded");
         land_marker:        Math.max(2, Math.ceil((r.silver || 2) / 2)),
         wrecked_engine:     Math.max(2, Math.ceil((r.spare_parts || 2) / 2)),
         pack_animals:       Math.max(2, Math.ceil((r.livestock || 2) / 2)),
-        royal_oil:          2,
+        royal_oil:          4,
         artifact:           4,
         sacrificial_focus:  4,
         captive_entity:     4,
