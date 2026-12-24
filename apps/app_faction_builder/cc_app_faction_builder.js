@@ -1724,12 +1724,32 @@ _loadNamesData();
     // ================================
     // CLOUD STORAGE
     // ================================
+    // A message box drawn on the page itself (browser pop-ups can be blocked).
+    function saveMessage(text, color) {
+      let box = document.getElementById('cc-save-message');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'cc-save-message';
+        box.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;'
+          + 'max-width:90vw;padding:14px 20px;border-radius:8px;background:#1a1a1a;color:#fff;'
+          + 'border:3px solid;font-weight:700;font-size:1.05rem;text-align:center;cursor:pointer;';
+        box.onclick = () => box.remove();
+        document.body.appendChild(box);
+      }
+      box.style.borderColor = color;
+      box.textContent = text;
+    }
+
     window.saveToCloud = async function() {
+      const red = '#e5484d', orange = '#ff7518', green = '#46a758';
       try {
-        if (!window.CC_STORAGE) { alert("Cloud storage not available. Please refresh the page."); return; }
-        const auth = await getAuth();
-        if (!auth.loggedIn) { alert("Please sign in to save rosters to the cloud!"); return; }
-        if (!(state.rosterName && state.rosterName.trim())) { alert("Please give your roster a name first!"); return; }
+        saveMessage('Saving...', orange);
+        if (!window.CC_STORAGE) return saveMessage('Not saved. Please reload the page and try again.', red);
+        const auth = await window.CC_STORAGE.checkAuth();
+        if (!auth.loggedIn) return saveMessage('Not saved. Please sign in first.', red);
+        if (!state.currentFaction) return saveMessage('Not saved. Pick a faction first.', red);
+        if (!state.roster.length) return saveMessage('Not saved. Add at least one unit first.', red);
+        if (!(state.rosterName && state.rosterName.trim())) return saveMessage('Not saved. Give your roster a name first.', red);
         const exportData = {
           name:      state.rosterName,
           faction:   state.currentFaction,
@@ -1739,11 +1759,10 @@ _loadNamesData();
           savedAt:   new Date().toISOString()
         };
         const result = await window.CC_STORAGE.saveDocument(state.rosterName, JSON.stringify(exportData, null, 2));
-        if (result.success) {
-          alert(`✓ Roster "${state.rosterName}" ${result.action === 'created' ? 'saved' : 'updated'} to cloud!`);
-        }
+        if (!result.success) return saveMessage('Not saved. Please try again.', red);
+        saveMessage(`SAVED: "${state.rosterName}" (${state.roster.length} units). Click to close.`, green);
       } catch (error) {
-        alert(error.message === 'Not logged in' ? 'Please sign in to save rosters!' : 'Error saving: ' + error.message);
+        saveMessage('Not saved. ' + error.message, red);
       }
     };
 
