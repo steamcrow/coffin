@@ -1383,6 +1383,10 @@ console.log("🎮 Game Simulator loaded");
       state.objectives.forEach(obj => {
         if (obj.gone) return;
         const holder = obj.carrier && sim.unitPositions[obj.carrier];
+        if (holder && obj.truck) {
+          const dx = holder.x - obj.x, dy = holder.y - (MAP_SIZE - obj.y);
+          if (Math.hypot(dx, dy) > 0.5) obj.facing = truckFacing(dx, dy);
+        }
         if (holder) { obj.x = holder.x; obj.y = MAP_SIZE - holder.y; }
         // Convert map coords to canvas (objectives use Leaflet map coords)
         const cx = obj.x;
@@ -1391,13 +1395,18 @@ console.log("🎮 Game Simulator loaded");
         ctx.save();
         // Glow ring
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = obj.controlled_by
-          ? ((getFactionById(obj.controlled_by) || {}).color || '#ffd600')
-          : 'rgba(255,214,0,0.6)';
+        const owner = obj.controlled_by || (obj.truck && obj.carrier ? obj.carrier.split('::')[0] : null);
+        ctx.strokeStyle = owner ? ((getFactionById(owner) || {}).color || '#ffd600') : 'rgba(255,214,0,0.6)';
         ctx.lineWidth = 3;
         ctx.setLineDash([6, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
+        if (obj.truck) {
+          const s = SPRITE_DRAW_SIZE * mapSpriteScale;
+          ctx.fillStyle = 'rgba(44,20,14,0.4)';
+          ctx.beginPath(); ctx.ellipse(cx + s * 0.25, cy + s * 0.65, s * 0.95, s * 0.3, -0.2, 0, Math.PI * 2); ctx.fill();
+          if (drawTokenArt(ctx, 'cargo_truck', cx, cy, 1, obj.facing)) { ctx.restore(); return; }
+        }
         const art = itemArt(obj);
         if (art && (holder || drawTokenArt(ctx, art[0], cx, cy))) { ctx.restore(); return; }
         // Flag pole
@@ -1849,6 +1858,7 @@ console.log("🎮 Game Simulator loaded");
         const unit    = getUnitById(faction, uid);
         const us      = getUnitState(fid, uid);
         if (!faction || !unit || !us || us.out) return;
+        if ((state.objectives || []).some(o => o.truck && !o.gone && o.carrier === key)) return;   // inside the truck
 
         const isActive   = curItem && curItem.factionId === fid && curItem.unitId === uid;
         const isHovered  = sim.hoveredUnit === key;
@@ -2893,11 +2903,12 @@ console.log("🎮 Game Simulator loaded");
       const slowIfCarrying = () => {
         const t = carriedBy(key);
         const heavy = t && /artifact|relic|engine/i.test(t.type + ' ' + t.label) && !f.skills.has('load_and_carry');
-        speed = heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
+        speed = t?.truck ? TRUCK_SPEED : heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
       };
       slowIfCarrying();
       if (f.st.blinded) speed = Math.ceil(speed / 2);
-      const canMove = () => speed > 0 && !f.skills.has('immobile') && !f.st.pinned;
+      // a driver only moves by driving (once a turn); the other action can still shoot
+      const canMove = () => speed > 0 && !f.skills.has('immobile') && !f.st.pinned && !carriedBy(key)?.truck;
       let actions = spent ? 1 : 2, moved = spent || 0, attacked = false, loud = 0;
 
       const nearestFoe = () => {
@@ -2950,11 +2961,13 @@ console.log("🎮 Game Simulator loaded");
         if (!f.st.turned && doGoalAction(f, used)) { slowIfCarrying(); continue; }
         const errand = greatErrand(f) || lodgeErrand(f) ||
           (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null);
-        if (errand && canMove() && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
+        const wheel = carriedBy(key)?.truck ? carriedBy(key) : null;
+        if (errand && (wheel ? !used.has('drive') && !f.st.pinned : canMove()) && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
           const step = moveUnitToward(key, errand.x, errand.y, speed);
           if (step) {
             moved += step;
             updateControl();
+            if (wheel) { used.add('drive'); driveTruck(f, wheel, step); simLog(f.unit.name + ' drives ' + step + '".', 'move'); }
             if (errand.exit && tryExit(fighter(key))) break;
             continue;
           }
@@ -3441,7 +3454,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'bold ' + Math.round(GRID_PX * 0.7) + 'px sans-serif';
-      (state.objectives || []).filter(o => o.carrier && !o.gone).forEach(o =>
+      (state.objectives || []).filter(o => o.carrier && !o.gone && !o.truck).forEach(o =>
         show(o.carrier, (itemArt(o) || ['', 'crate'])[1], 'O', '#ffd600'));
       (state.materials || []).filter(m => m.holder && !m.spent).forEach(m => {
         if (m.kind === 'mort') show(m.holder, 'mort_shimmer_small', 'M', '#e9dcc0');
@@ -3502,10 +3515,13 @@ console.log("🎮 Game Simulator loaded");
       const spots = [[-22, 0], [0, 0], [22, 0], [-11, -9], [11, 9], [11, -9], [-11, 9], [0, -16], [0, 16],
                      [-33, 1], [33, -1], [-2, 6]];
       return list.slice(0, spots.length).map((item, i) => {
-        const spot = freeSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
+        const truck = isTruck({ type: item.type || '', label: item.name });
+        const spot = truck ? freeSpot(TRUCK_START.x, TRUCK_START.y)
+                           : freeSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
         // objectives are stored with y flipped, like the rest of the map data
         return { id: 'obj_' + i, group: item.group, haul: item.haul, x: spot.x, y: MAP_SIZE - spot.y, type: item.type || 'capture',
-                 carriable: CARRIABLE.test((item.type || '') + ' ' + item.name),
+                 truck, facing: 5, driven: 0,
+                 carriable: !truck && CARRIABLE.test((item.type || '') + ' ' + item.name),
                  label: item.name.slice(0, 24), controlled_by: null };
       });
     }
@@ -3647,6 +3663,30 @@ console.log("🎮 Game Simulator loaded");
       f.skills.has('load_and_carry') || ['tank', 'titan'].includes(skillKey(f.unit.type));
     const EXTRACT_KINDS = ['extract', 'boss', 'allout', 'each'];
 
+    // ── THE CARGO TIGER TRUCK (data/src/240_objective_vault.json, cargo_vehicle) ──
+    // Parked, it is an Objective anyone can fight over. A Cargo Tiger can get in and
+    // drive it to the far side: speed 6", 1 VP per 6" driven, +5 VP if it arrives.
+    const isTruck = o => /cargo_vehicle|truck/i.test(o.type + ' ' + o.label);
+    const canDrive = f => /cargo tiger/i.test(f.unit.name);
+    const freeTruck = () => (state.objectives || []).find(o => o.truck && !o.gone && !o.carrier);
+    const TRUCK_SPEED = 8, TRUCK_MILE = 6, TRUCK_VP = 1, TRUCK_ARRIVES_VP = 5;
+    const TRUCK_CLOSE = 4;   // inches from the far side that counts as arrived
+    const TRUCK_START = { x: 2048, y: 2028 }, TRUCK_GOAL = { x: 2048 + 983, y: 2028 - 492 };
+
+    function driveTruck(f, truck, inches) {
+      truck.driven += inches;
+      for (; inches > 0 && truck.paid < Math.floor(truck.driven / TRUCK_MILE); truck.paid++) {
+        award(f.fid, TRUCK_VP, truck.label + ' rolls on');
+      }
+      refreshScore();
+    }
+
+    // Which of the six pictures shows the truck heading this way (screen directions)
+    function truckFacing(dx, dy) {
+      if (Math.abs(dx) < Math.abs(dy) * 0.3) return dy > 0 ? 2 : 3;
+      return dy > 0 ? (dx > 0 ? 0 : 1) : (dx > 0 ? 5 : 4);
+    }
+
     const wants = (fid, kinds) => (goalsFor(fid) || []).some(g => kinds.includes(readGoal(g.text)?.kind));
     const carriedBy = key => (state.objectives || []).find(o => o.carrier === key && !o.gone);
     const loose = () => (state.objectives || []).filter(o => o.carriable && !o.gone && !o.carrier);
@@ -3671,8 +3711,19 @@ console.log("🎮 Game Simulator loaded");
 
     // Has this unit (carrier or befriended monster) reached the edge?
     function tryExit(f) {
-      if (!f.pos || f.st.out || edgeness(P(f.pos)) < 0.9) return false;
+      if (!f.pos || f.st.out) return false;
       const token = carriedBy(f.key);
+      // the truck has arrived once it is near its spot on the far side; anyone else must reach an edge
+      const p = P(f.pos);
+      if (token?.truck ? gridDist(p.x, p.y, TRUCK_GOAL.x, TRUCK_GOAL.y) > TRUCK_CLOSE : edgeness(p) < 0.9) return false;
+      if (token?.truck) {
+        simLog(f.unit.name + ' drives ' + token.label + ' safely across!', 'event');
+        token.gone = true;
+        leaveTable(f.fid, f.uid);
+        award(f.fid, TRUCK_ARRIVES_VP, token.label + ' arrives');
+        refreshScore();
+        return true;
+      }
       if (token) {
         simLog(f.unit.name + ' carries ' + token.label + ' off the table!', 'event');
         token.gone = true;
@@ -3737,6 +3788,15 @@ console.log("🎮 Game Simulator loaded");
 
     // Pick up a token or befriend a monster. Returns true if it used the action.
     function doGoalAction(f, used) {
+      const truck = freeTruck();
+      if (truck && !carriedBy(f.key) && canDrive(f) && !used.has('pickup') && inchesToObjective(f.pos, truck) <= 1.5) {
+        used.add('pickup');
+        truck.carrier = f.key;
+        truck.controlled_by = null;
+        truck.paid = Math.floor(truck.driven / TRUCK_MILE);
+        simLog(f.unit.name + ' climbs into ' + truck.label + '.', 'event');
+        return true;
+      }
       if (!carriedBy(f.key)) {
         const token = loose().find(o => mayTake(f.fid, o) && canLift(f, o) && inchesToObjective(f.pos, o) <= 1);
         if (token && !used.has('pickup')) {
@@ -3782,7 +3842,11 @@ console.log("🎮 Game Simulator loaded");
 
     // Where a carrier, escort or befriender should walk (null = no such job).
     function goalErrand(f) {
-      if (carriedBy(f.key)) return nearestExit(f.pos);
+      const load = carriedBy(f.key);
+      if (load?.truck) return { ...TRUCK_GOAL, exit: true };
+      if (load) return nearestExit(f.pos);
+      const truck = canDrive(f) && freeTruck();
+      if (truck) return { x: truck.x, y: MAP_SIZE - truck.y, errand: true };
       const at = o => ({ x: P(o.pos).x, y: P(o.pos).y, errand: true });
       const ward = f.st.ward && fighter(f.st.ward);
       if (ward && !ward.st.out) return at(ward);
