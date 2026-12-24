@@ -1499,6 +1499,9 @@ console.log("🎮 Game Simulator loaded");
     // How big a sprite-sheet model is on the map. Change 0.7 to resize them all.
     const mapSpriteScale = 0.7;
 
+    // 16 px boxes are normal size. 32 px boxes (Titans, Kaiju, big vehicles) draw twice as big.
+    const sheetScale = sheet => sheet ? sheet.naturalWidth / 64 : 1;
+
     function drawSheetFrame(ctx, sheet, action, dir, now, x, y, size) {
       let row, col;
       if (action === 'fall') {
@@ -1609,7 +1612,7 @@ console.log("🎮 Game Simulator loaded");
         const f = fighter(key);
         if (!f || !f.st.out) return;
         const sheet = getSheet(f.unit);
-        const size = SPRITE_DRAW_SIZE * mapSpriteScale;
+        const size = SPRITE_DRAW_SIZE * mapSpriteScale * sheetScale(sheet);
         const paint = c => {
           if (sheet) drawSheetFrame(c, faded(sheet), 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, size);
           else drawBody(c, key.split('::')[0], pos, size);
@@ -1649,7 +1652,8 @@ console.log("🎮 Game Simulator loaded");
           }
         }
 
-        const half = (getSheet(fighter(key).unit) ? (SPRITE_DRAW_SIZE * mapSpriteScale) : SPRITE_DRAW_SIZE) / 2;
+        const art = getSheet(fighter(key).unit);
+        const half = (art ? SPRITE_DRAW_SIZE * mapSpriteScale * sheetScale(art) : SPRITE_DRAW_SIZE) / 2;
 
         const paint = ctx => {
         // Draw selection ring
@@ -1691,7 +1695,7 @@ console.log("🎮 Game Simulator loaded");
           ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
           ctx.fillStyle = color + '33';
           ctx.fill();
-          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, (SPRITE_DRAW_SIZE * mapSpriteScale));
+          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, half * 2);
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
           ctx.strokeStyle = color;
@@ -1983,7 +1987,7 @@ console.log("🎮 Game Simulator loaded");
 
     // How many dice a unit rolls right now.
     function dicePool(st, bonus) {
-      return (st.quality || 0) - (st.shaken ? 1 : 0) - (st.rattled ? 1 : 0) - (st.panicked ? 1 : 0) + (bonus || 0);
+      return (st.quality || 0) - (st.shaken ? 1 : 0) - (st.rattled ? 1 : 0) - (st.panicked ? 1 : 0) + (st.paradeRound && st.paradeRound === state.round ? 1 : 0) + (bonus || 0);
     }
 
     // Work out one attack. Changes nothing: it only returns the result.
@@ -1993,12 +1997,24 @@ console.log("🎮 Game Simulator loaded");
       if (!o.ranged && a.skills.has('furious') && a.st.hurt) bonus += 1;
       if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
       if (o.engaged) bonus -= 1;
+      if (o.yokaiAttack) bonus += 1;
       const roll = rollQualityDice(dicePool(a.st, bonus));
 
       let defense = (d.unit.defense || 0) + (d.st.defBonus || 0);
       if (o.ranged && o.cover && !o.noCover && !a.skills.has('sonic') && !a.skills.has('ignores_cover')) defense += 1;
       if (o.shieldAura) defense += 1;
+      if (o.yokaiDefense) defense += 1;
+      if (d.skills.has('witch_stitched')) defense += 1;
       defense = Math.max(0, defense - levelOf(a.skills, 'pierce'));
+
+      // Fortuna Charm: reroll one missed die, only when the attack is not getting through
+      const miss = roll.dice.findIndex(x => x < 4);
+      if (miss >= 0 && roll.successes <= defense && o.charm && o.charm()) {
+        roll.dice[miss] = d6();
+        roll.successes = roll.dice.filter(x => x >= (dicePool(a.st, bonus) < 1 ? 5 : 4)).length;
+        roll.critFail = roll.dice.every(x => x === 1);
+        roll.luckyBreak = roll.dice.every(x => x === 6);
+      }
 
       const out = { dice: roll.dice, successes: roll.successes, defense, damage: 0, hit: false,
                     critFail: roll.critFail, luckyBreak: false, dodged: false, notes: [] };
@@ -2066,6 +2082,7 @@ console.log("🎮 Game Simulator loaded");
       if (!base || !st) return null;
       const unit = st.ghoul ? Object.assign({}, base, { name: 'Sonderbar Ghoul' }) : base;
       const skills = skillsOf(unit);
+      if (st.paradeRound === state.round) skills.add('fearless');
       if (st.awake) Object.values(unit.mech || {}).forEach(m => {
         (m.replaces_abilities || []).forEach(a => skills.delete(skillKey(a)));
         (m.grants_abilities || []).forEach(a => skills.add(skillKey(a)));
@@ -2138,6 +2155,7 @@ console.log("🎮 Game Simulator loaded");
       playFx(newQ > 0 ? 'hit_sparks' : 'dash_dust', key);
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
+      if (f.skills.has('crash_landing') && f.skills.has('flying') && f.pos) setTimeout(() => crashLand(f), 0);
       // Volatile Cargo: a dying Blast Jack may blow up, on a 5 or 6
       if (skillKey(f.unit.unitName || f.unit.base || f.unit.name) === 'blast_jack' && f.pos && d6() >= 5) {
         const near = inBlast(f, 3);
@@ -2208,6 +2226,60 @@ console.log("🎮 Game Simulator loaded");
       });
     }
 
+    // Shield Aura reaches 6". A Dark Librarian (Formulae Master) stretches a Conjure Guard's to 9".
+    function shielded(d) {
+      return unitsNear(d, 9, true).some(x => x.skills.has('shield_aura') && (inchesBetween(d.pos, x.pos) <= 6 ||
+        (/conjure guard/i.test(x.unit.name) && unitsNear(x, 12, true).some(y => y.skills.has('formulae_master')))));
+    }
+    // Yokai Knowledge: helps the Ranger, and friends within 6", against Titans.
+    function yokaiVs(me, other) {
+      return skillKey(other.unit.type) === 'titan' &&
+        [me].concat(unitsNear(me, 6, true)).some(x => x.skills.has('yokai_knowledge'));
+    }
+    // Fortuna Charms: 3 per game, shared with friends within 12".
+    function spendCharm(f) {
+      const h = [f].concat(unitsNear(f, 12, true))
+        .find(x => x.skills.has('fortuna_charms') && (x.st.charms ?? 3) > 0);
+      if (!h) return false;
+      setUnitState(h.fid, h.uid, { charms: (h.st.charms ?? 3) - 1 });
+      simLog(f.unit.name + ' uses a Fortuna Charm to reroll a die.', 'event');
+      return true;
+    }
+    // Crash Landing: everything within 3" takes 1 damage and is Pinned.
+    function crashLand(f) {
+      simLog('💥 ' + f.unit.name + ' crash lands!', 'combat');
+      playFx('fire_explosion', f.key);
+      inBlast(f, 3).forEach(x => {
+        damageUnit(x.key, 1);
+        const v = getUnitState(x.fid, x.uid);
+        if (v && !v.out) setUnitState(x.fid, x.uid, { pinned: true });
+      });
+    }
+    // Flechette Drop: once per turn, a 6" circle anywhere it flew over.
+    function flechetteDrop(f, from) {
+      const to = P(f.pos);
+      let best = null;
+      for (let i = 0; i <= 8; i++) {
+        const spot = { x: from.x + (to.x - from.x) * i / 8, y: from.y + (to.y - from.y) * i / 8 };
+        const inside = onTable().filter(x => x.key !== f.key && inchesBetween(spot, x.pos) <= 3);
+        const foes = inside.filter(x => sideOf(x.key) !== sideOf(f.key)).length;
+        const score = foes - (inside.length - foes);
+        if (foes && score > 0 && (!best || score > best.score)) best = { score, inside };
+      }
+      if (!best) return;
+      simLog(f.unit.name + ' drops flechettes on ' + best.inside.map(x => x.unit.name).join(', ') + '!', 'combat');
+      best.inside.forEach(x => {
+        const v = fighter(x.key);
+        if (!v || v.st.out) return;
+        const vo = { moved: 0, ranged: true, noCover: true, distance: inchesBetween(f.pos, v.pos), shieldAura: shielded(v) };
+        const hit = rollAttack(f, v, vo);
+        if (hit.critFail) return;
+        sim.actor = f.fid;
+        playFx('hit_sparks', x.key);
+        applyHit(f, v, vo, hit);
+      });
+    }
+
     // Resolve a full attack on the map.
     function resolveEngagement(attackerKey, defenderKey, showDialog, opts) {
       const a = fighter(attackerKey), d = fighter(defenderKey);
@@ -2222,7 +2294,10 @@ console.log("🎮 Game Simulator loaded");
       // Stuck in a fight: worse at shooting, and no hiding behind terrain
       o.engaged    = o.ranged && unitsNear(a, 1, false).length > 0;
       o.cover      = inCover(d.pos) && unitsNear(d, 1, false).length === 0;
-      o.shieldAura = unitsNear(d, 6, true).some(x => x.skills.has('shield_aura'));
+      o.shieldAura = shielded(d);
+      o.yokaiAttack  = yokaiVs(a, d);
+      o.yokaiDefense = yokaiVs(d, a);
+      o.charm = () => spendCharm(a);
       o.flanking   = unitsNear(d, 1, false).some(x => x.key !== a.key);
 
       // Terror: test the first time this enemy gets into contact.
@@ -2264,7 +2339,7 @@ console.log("🎮 Game Simulator loaded");
         if (!v || v.st.out) return;
         const vo = { moved: 0, ranged: true, noCover: o.noCover, distance: inchesBetween(a.pos, v.pos),
           cover: inCover(v.pos) && unitsNear(v, 1, false).length === 0,
-          shieldAura: unitsNear(v, 6, true).some(y => y.skills.has('shield_aura')) };
+          shieldAura: shielded(v) };
         const hit = rollAttack(a, v, vo);
         if (hit.critFail) return;
         if (hit.dodged) setUnitState(v.fid, v.uid, { dodged: true });
@@ -2344,6 +2419,43 @@ console.log("🎮 Game Simulator loaded");
           setUnitState(shaken.fid, shaken.uid, { shaken: false });
           simLog(f.unit.name + ' rallies ' + shaken.unit.name + '.', 'event');
           playFx('level_up_pillar', shaken.key);
+          return true;
+        }
+      }
+      const lost = o => (o.unit.quality || 0) - o.st.quality;
+      // VitaGood: 2 doses each. Restore 1 Quality, or clear Rattled / Venom.
+      if (f.skills.has('vitagood_brew') && (f.st.brew ?? 2) > 0) {
+        const hurt = [f].concat(unitsNear(f, 6, true)).find(o => o.st.venom || o.st.rattled || lost(o) > 0);
+        if (hurt) {
+          setUnitState(f.fid, f.uid, { brew: (f.st.brew ?? 2) - 1 });
+          const fix = hurt.st.venom ? { venom: false } : lost(hurt) > 0 ? { quality: hurt.st.quality + 1 } : { rattled: false };
+          setUnitState(hurt.fid, hurt.uid, fix);
+          simLog(f.unit.name + ' gives ' + hurt.unit.name + ' a dose of VitaGood.', 'event');
+          playFx('healing_aura', hurt.key);
+          return true;
+        }
+      }
+      // Blood Transfusion: give 1 of your own Quality to an adjacent friend.
+      if (f.skills.has('blood_transfusion') && f.st.quality >= 3) {
+        const weak = unitsNear(f, 1.5, true).find(o => lost(o) >= 2);
+        if (weak && once('blood')) {
+          setUnitState(weak.fid, weak.uid, { quality: weak.st.quality + 1 });
+          setUnitState(f.fid, f.uid, { quality: f.st.quality - 1 });
+          simLog(f.unit.name + ' gives blood to ' + weak.unit.name + '.', 'event');
+          playFx('healing_aura', weak.key);
+          return true;
+        }
+      }
+      // Calamity Parade: once a game, saved for when 3+ friends are close.
+      if (f.skills.has('calamity_parade') && !f.st.paraded && state.round >= 2) {
+        const crowd = unitsNear(f, 6, true);
+        if (crowd.length >= 3) {
+          setUnitState(f.fid, f.uid, { paraded: true });
+          crowd.forEach(o => {
+            setUnitState(o.fid, o.uid, { paradeRound: state.round });
+            playFx('level_up_pillar', o.key);
+          });
+          simLog(f.unit.name + ' starts a Calamity Parade! +1 die, +3" and Fearless this round.', 'event');
           return true;
         }
       }
@@ -2473,7 +2585,7 @@ console.log("🎮 Game Simulator loaded");
       sim.actor = sideOf(key);
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
-      const fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0);
+      const fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0) + (f.st.paradeRound === state.round ? 3 : 0);
       let speed = fullSpeed;
       const slowIfCarrying = () => {
         const t = carriedBy(key);
@@ -2511,6 +2623,18 @@ console.log("🎮 Game Simulator loaded");
           moveUnitToward(key, exit.x, exit.y, speed);
           tryExit(fighter(key));
         }
+      }
+
+      const liftOff = P(f.pos);
+      // Barely Controlled: move at least 6" first, or pass a Quality test, or crash.
+      if (f.skills.has('barely_controlled') && actions > 0) {
+        const foe = nearestFoe();
+        const aim = (foe && pickGoal(f, foe)) || (foe && P(foe.pos)) || { x: 2048, y: 2028 };
+        const me = P(f.pos), dx = aim.x - me.x, dy = aim.y - me.y, len = Math.hypot(dx, dy) || 1;
+        const reach = Math.max(len, 9 * GRID_PX);   // overshoot a close target
+        const step = canMove() ? moveUnitToward(key, me.x + dx / len * reach, me.y + dy / len * reach, speed) : 0;
+        if (step) { actions--; moved += step; updateControl(); simLog(f.unit.name + ' swoops ' + step + '".', 'move'); }
+        if (step < 6 && !rollQualityDice(dicePool(f.st)).successes) { crashLand(f); actions = 0; }
       }
 
       while (actions-- > 0 && !getUnitState(fid, uid).out) {
@@ -2582,6 +2706,11 @@ console.log("🎮 Game Simulator loaded");
           break;
         }
       }
+
+      if (f.skills.has('flechette_drop') && f.skills.has('flying') && !getUnitState(fid, uid).out && !f.st.panicked) {
+        flechetteDrop(fighter(key), liftOff);
+      }
+      if (f.skills.has('silent')) loud = 0;
 
       // Noise counts once per turn (the loudest attack), not once per swing
       if (loud) addNoise(loud, 'Attack');
@@ -3033,6 +3162,7 @@ console.log("🎮 Game Simulator loaded");
         token.gone = true;
         leaveTable(f.fid, f.uid);
         scoreExtract(f, token);
+        if (f.skills.has('extraction_priority')) award(f.fid, 2, 'Extraction Priority');
         return true;
       }
       if (f.st.friend) {
@@ -3112,7 +3242,13 @@ console.log("🎮 Game Simulator loaded");
         const m = onTable().find(o => canBefriend(f, o) && inchesBetween(f.pos, o.pos) <= 1.5);
         if (m) {
           used.add('befriend');
-          if (rollQualityDice(f.st.quality).successes > rollQualityDice(m.st.quality).successes) {
+          let sweet = 0;
+          if (f.skills.has('haunt_candy') && (f.st.candy ?? 3) > 0 && m.skills.has('bloodless')) {
+            setUnitState(f.fid, f.uid, { candy: (f.st.candy ?? 3) - 1 });
+            simLog(f.unit.name + ' offers Haunt Candy: +1 die.', 'event');
+            sweet = 1;
+          }
+          if (rollQualityDice(f.st.quality + sweet).successes > rollQualityDice(m.st.quality).successes) {
             setUnitState(m.fid, m.uid, { friend: f.fid });
             setUnitState(f.fid, f.uid, { ward: m.key });
             simLog(f.unit.name + ' befriends ' + m.unit.name + '!', 'event');
