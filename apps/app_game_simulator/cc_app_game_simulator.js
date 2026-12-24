@@ -2002,6 +2002,10 @@ console.log("🎮 Game Simulator loaded");
       const out = { dice: roll.dice, successes: roll.successes, defense, damage: 0, hit: false,
                     critFail: roll.critFail, luckyBreak: false, dodged: false, notes: [] };
       if (o.engaged) out.notes.push('stuck in a fight: -1 die');
+      if ((a.skills.has('audio_blast') || a.skills.has('sonic')) && d.skills.has('audio_suppression')) {
+        out.notes.push('immune to sound');
+        return out;
+      }
       if (roll.critFail) return out;
 
       let successes = roll.successes;
@@ -2133,6 +2137,15 @@ console.log("🎮 Game Simulator loaded");
       playFx(newQ > 0 ? 'hit_sparks' : 'dash_dust', key);
       if (newQ > 0) return;
       setUnitState(f.fid, f.uid, { out: true });
+      // Volatile Cargo: a dying Blast Jack may blow up, on a 5 or 6
+      if (skillKey(f.unit.unitName || f.unit.base || f.unit.name) === 'blast_jack' && f.pos && d6() >= 5) {
+        const near = inBlast(f, 3);
+        setTimeout(() => {
+          simLog('💥 ' + f.unit.name + '\'s dynamite goes off!', 'combat');
+          playFx('fire_explosion', key);
+          near.forEach(x => damageUnit(x.key, 1));
+        }, 0);
+      }
       scoreKill(f.st.ghoul ? f.st.turned : f.fid, f.st.ghoul);
       const fallen = f.pos && P(f.pos);
       (state.materials || []).filter(m => m.holder === key).forEach(m => {
@@ -2230,16 +2243,59 @@ console.log("🎮 Game Simulator loaded");
 
       // Dynamite goes off whether or not it does damage
       const boom = o.ranged && !r.critFail && DYNAMITE_UNITS.has(skillKey(a.unit.unitName || a.unit.base || a.unit.name));
+      const burst = !boom && o.ranged && !r.critFail && blastRadius(a.skills) ? 'plasma_nova' : null;
+      if (burst) playFx(burst, defenderKey, attackerKey);
       const hitFx = boom ? 'fire_explosion' : r.damage > 0 && !r.critFail ? (o.ranged ? 'hit_sparks' : 'sword_slash') : null;
       if (showDialog !== false) showCombatSpotlight(attackerKey, defenderKey, hitFx);
       if (boom) playFx('fire_explosion', defenderKey, attackerKey);
       if (r.critFail) { applyShaken(a.fid, a.uid); return r; }
       if (!o.ranged && r.damage > 0) playFx('sword_slash', defenderKey, attackerKey);
+      // Who else is standing in the blast? Work it out before anyone falls.
+      const radius = o.ranged ? blastRadius(a.skills) : 0;
+      const caught = radius ? inBlast(d, radius) : [];
+
+      applyHit(a, d, o, r);
+
+      // Explosions hit everyone, friends and the thrower too. Each gets their own roll.
+      if (caught.length) simLog('💥 The blast catches ' + caught.map(x => x.unit.name).join(', ') + '!', 'combat');
+      caught.forEach(x => {
+        const v = fighter(x.key);
+        if (!v || v.st.out) return;
+        const vo = { moved: 0, ranged: true, noCover: o.noCover, distance: inchesBetween(a.pos, v.pos),
+          cover: inCover(v.pos) && unitsNear(v, 1, false).length === 0,
+          shieldAura: unitsNear(v, 6, true).some(y => y.skills.has('shield_aura')) };
+        const hit = rollAttack(a, v, vo);
+        if (hit.critFail) return;
+        if (hit.dodged) setUnitState(v.fid, v.uid, { dodged: true });
+        sim.actor = a.fid;
+        applyHit(a, v, vo, hit);
+      });
+      return r;
+    }
+
+    // Blast 3", Brutal Blast 6", Savage Blast 9". 0 = not an explosive weapon.
+    function blastRadius(skills) {
+      return skills.has('savage_blast') ? 9 : skills.has('brutal_blast') || skills.has('massive_blast') ? 6 : skills.has('blast') ? 3 : 0;
+    }
+    function inBlast(target, radius) {
+      return onTable().filter(x => x.key !== target.key && !x.st.out && inchesBetween(target.pos, x.pos) <= radius);
+    }
+    // The computer only throws if the blast catches no more friends than extra enemies.
+    function safeThrow(thrower, target) {
+      const radius = blastRadius(thrower.skills);
+      if (!radius) return true;
+      const caught = inBlast(target, radius);
+      const friends = caught.filter(x => sideOf(x.key) === sideOf(thrower.key)).length;
+      return friends <= caught.length - friends;
+    }
+
+    // Damage, morale and other effects of one attack roll.
+    function applyHit(a, d, o, r) {
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
       if (r.damage > 0) {
         simLog(a.unit.name + ' deals ' + r.damage + ' damage to ' + d.unit.name + '!' + notes +
                ' (Q' + Math.max(0, d.st.quality - r.damage) + ' left)', 'combat');
-        damageUnit(defenderKey, r.damage);
+        damageUnit(d.key, r.damage);
         if (profession(a.unit) === 'singer') awaken(a.key);
         const after = getUnitState(d.fid, d.uid);
         if (!after.out) testMorale(d.fid, d.uid);
@@ -2259,7 +2315,6 @@ console.log("🎮 Game Simulator loaded");
         }
         if (a.skills.has('pinning_shot') && skillKey(d.unit.type) !== 'titan') setUnitState(d.fid, d.uid, { pinned: true });
       }
-      return r;
     }
 
     // Skills that use one action instead of a normal attack. Returns true if used.
@@ -2493,7 +2548,7 @@ console.log("🎮 Game Simulator loaded");
           ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1)
               .sort((x, y) => inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))
           : [];
-        const shot = inRange.find(x => canSee(f.pos, x.pos));
+        const shot = inRange.find(x => canSee(f.pos, x.pos) && safeThrow(f, x));
 
         if (foe && dist <= 1 && meleeOk) {
           const charged = moved >= 3;
@@ -2521,7 +2576,7 @@ console.log("🎮 Game Simulator loaded");
           if (!step) break;
           moved += step;
           updateControl();
-          simLog(f.unit.name + (inRange.length ? ' has no clear shot and moves ' : ' advances ') + step + '".', 'move');
+          simLog(f.unit.name + (inRange.length ? ' has no safe, clear shot and moves ' : ' advances ') + step + '".', 'move');
         } else {
           break;
         }
