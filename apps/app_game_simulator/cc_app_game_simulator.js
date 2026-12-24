@@ -1877,9 +1877,12 @@ console.log("🎮 Game Simulator loaded");
           if (us.shakenFresh) setUnitState(cur.factionId, cur.unitId, { shakenFresh: false });
           else setUnitState(cur.factionId, cur.unitId, { shaken: false, panicked: false });
           setUnitState(cur.factionId, cur.unitId, { rattled: false, pinned: false });
+          if (us.blindFresh) setUnitState(cur.factionId, cur.unitId, { blindFresh: false });
+          else setUnitState(cur.factionId, cur.unitId, { blinded: false });
         }
         const pos = sim.unitPositions[unitKey(cur.factionId, cur.unitId)];
         if (pos) { pos.status = 'idle'; pos.frameIdx = 0; }
+        skittishTests();
       }
       state.queueIndex++;
       // Skip out units
@@ -1998,6 +2001,7 @@ console.log("🎮 Game Simulator loaded");
       if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
       if (o.engaged) bonus -= 1;
       if (o.yokaiAttack) bonus += 1;
+      if (!o.ranged && a.st.blinded) bonus -= 2;
       const roll = rollQualityDice(dicePool(a.st, bonus));
 
       let defense = (d.unit.defense || 0) + (d.st.defBonus || 0);
@@ -2144,6 +2148,16 @@ console.log("🎮 Game Simulator loaded");
       }
       if (!held) { applyShaken(fid, uid); soulSiphon(f); }
       return held;
+    }
+
+    // Skittish: test Morale the first time each round an enemy comes within 6".
+    function skittishTests() {
+      onTable().filter(f => f.skills.has('skittish') && f.st.skittishRound !== state.round && unitsNear(f, 6, false).length)
+        .forEach(f => {
+          setUnitState(f.fid, f.uid, { skittishRound: state.round });
+          simLog(f.unit.name + ' is skittish...', 'event');
+          testMorale(f.fid, f.uid);
+        });
     }
 
     // Take Quality off a unit. Handles death and the fear it spreads.
@@ -2408,6 +2422,12 @@ console.log("🎮 Game Simulator loaded");
           setUnitState(d.fid, d.uid, { rattled: true });
           if (profession(a.unit) === 'artist') awaken(a.key);
         }
+        if (a.skills.has('blinding') && !d.skills.has('gas_mask') && !/shine_riders/.test(d.fid)) {
+          const own = currentQueueItem()?.factionId === d.fid && currentQueueItem()?.unitId === d.uid;
+          setUnitState(d.fid, d.uid, { blinded: true, blindFresh: own });
+          simLog(d.unit.name + ' is Blinded!', 'combat');
+        }
+        if (a.skills.has('grapple') && !o.ranged) setUnitState(d.fid, d.uid, { pinned: true });
         if (a.skills.has('pinning_shot') && skillKey(d.unit.type) !== 'titan') setUnitState(d.fid, d.uid, { pinned: true });
       }
     }
@@ -2612,6 +2632,7 @@ console.log("🎮 Game Simulator loaded");
         speed = heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
       };
       slowIfCarrying();
+      if (f.st.blinded) speed = Math.ceil(speed / 2);
       const canMove = () => speed > 0 && !f.skills.has('immobile') && !f.st.pinned;
       let actions = spent ? 1 : 2, moved = spent || 0, attacked = false, loud = 0;
 
@@ -2671,7 +2692,13 @@ console.log("🎮 Game Simulator loaded");
             continue;
           }
         }
-        if (useSpecialAction(f, foe, used)) continue;
+        const blindPal = unitsNear(f, 1.5, true).find(o => o.st.blinded);
+        if (blindPal && !f.st.blinded) {
+          setUnitState(blindPal.fid, blindPal.uid, { blinded: false });
+          simLog(f.unit.name + ' cleans ' + blindPal.unit.name + '\'s eyes.', 'event');
+          continue;
+        }
+        if (useSpecialAction(f, f.st.blinded ? null : foe, used)) continue;
         const dist = foe ? inchesBetween(f.pos, foe.pos) : Infinity;
         const meleeOk = foe && (!foe.skills.has('flying') || f.skills.has('flying'));
         const goal = pickGoal(f, foe);
@@ -2687,7 +2714,7 @@ console.log("🎮 Game Simulator loaded");
           }
         }
 
-        const gun = f.unit.range || 0;
+        const gun = f.st.blinded ? 0 : f.unit.range || 0;
         const inRange = foe && gun > 1 && dist > 1
           ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1)
               .sort((x, y) => inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))
