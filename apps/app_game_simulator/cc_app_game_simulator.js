@@ -2280,6 +2280,24 @@ console.log("🎮 Game Simulator loaded");
       });
     }
 
+    // Cut and Run: when shot at, dash up to 3" to cover before the dice are rolled.
+    // The shot still happens. Anything carried is dropped where it started.
+    // The computer only does it when it is in the open and carrying nothing.
+    function cutAndRun(d) {
+      if (!d.skills.has('cut_and_run') || d.st.pinned || d.st.panicked || d.skills.has('immobile')) return;
+      if (carriedBy(d.key) || inCover(d.pos) || unitsNear(d, 1, false).length) return;
+      const me = P(d.pos), spots = [];
+      for (let dx = -4; dx <= 4; dx++) for (let dy = -4; dy <= 4; dy++) {
+        const spot = { x: me.x + dx * GRID_PX, y: me.y + dy * GRID_PX };
+        const far = gridDist(me.x, me.y, spot.x, spot.y);
+        if (far > 0 && far <= 3 && edgeness(spot) < 0.9 && inCover(spot)) spots.push({ spot, far });
+      }
+      spots.sort((a, b) => a.far - b.far);
+      if (spots.length && moveUnitToward(d.key, spots[0].spot.x, spots[0].spot.y, 3)) {
+        simLog(d.unit.name + ' cuts and runs for cover!', 'move');
+      }
+    }
+
     // Resolve a full attack on the map.
     function resolveEngagement(attackerKey, defenderKey, showDialog, opts) {
       const a = fighter(attackerKey), d = fighter(defenderKey);
@@ -2291,6 +2309,7 @@ console.log("🎮 Game Simulator loaded");
         if (showDialog !== false) simLog(a.unit.name + ' cannot see ' + d.unit.name + '.', 'combat');
         return null;
       }
+      if (o.ranged) { cutAndRun(d); o.distance = inchesBetween(a.pos, d.pos); }
       // Stuck in a fight: worse at shooting, and no hiding behind terrain
       o.engaged    = o.ranged && unitsNear(a, 1, false).length > 0;
       o.cover      = inCover(d.pos) && unitsNear(d, 1, false).length === 0;
