@@ -163,6 +163,12 @@
       "optional_upgrades": [],
       "supplemental_abilities": [
         {
+          "name": "Goblin Archer",
+          "cost": 5,
+          "desc_short": "A goblin with a scavenged bow. Shoots out to 12\".",
+          "stat_modifiers": {"range": 6}
+        },
+        {
           "name": "Red Goblin",
           "cost": 70,
           "desc_short": "Circus goblins wearing the red hat and iron shoes. Fast, cruel, and difficult to pin down.",

@@ -53,3 +53,5 @@ until her combat art colors are fixed.
 `ridge_satyr.png` is Daniel's Satyr_Core sheet.
 
 Klowna = Daniel's own `Klowna_Titan` sheet (32 px Titan boxes, 128 x 448).
+
+goblin_archer.png = orc_archer.png from the Supporter Pack (Canyon Goblin "Goblin Archer" choice).
