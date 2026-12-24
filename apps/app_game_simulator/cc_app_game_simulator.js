@@ -1220,7 +1220,6 @@ console.log("🎮 Game Simulator loaded");
       drawRuler(ctx);
       drawObjectives(ctx);
       drawMaterials(ctx);
-      drawDeathMarkers(ctx);
       drawUnits(ctx, timestamp);
       drawFx(ctx, performance.now());
 
@@ -1287,23 +1286,6 @@ console.log("🎮 Game Simulator loaded");
         // Label drawn in screen space so it's always readable
         // (must be outside the save/restore to use setTransform)
       });
-    }
-
-    function drawDeathMarkers(ctx) {
-      if (!sim.deathMarkers || !sim.deathMarkers.length) return;
-      ctx.save();
-      ctx.font = Math.round(SPRITE_DRAW_SIZE * 0.7) + 'px FontAwesome, serif';
-      ctx.textAlign    = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.globalAlpha  = 0.75;
-      sim.deathMarkers.forEach(m => {
-        if (m.pos && getSheet(m.unit)) return;   // sheet models lie where they fell instead
-        // Draw skull unicode as fallback (FA may not be on canvas)
-        ctx.fillStyle = 'rgba(239,83,80,0.9)';
-        ctx.font = Math.round(SPRITE_DRAW_SIZE * 0.8) + 'px serif';
-        ctx.fillText('☠', m.x, m.y);
-      });
-      ctx.restore();
     }
 
     function drawRuler(ctx) {
@@ -1580,18 +1562,57 @@ console.log("🎮 Game Simulator loaded");
       });
     }
 
+    // The dead lose some colour. 0 = full colour, 1 = grey.
+    const DEAD_FADE = 0.4;
+    const fadedPictures = new WeakMap();
+    function faded(img) {
+      let c = fadedPictures.get(img);
+      if (c) return c;
+      c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'saturation';
+      x.globalAlpha = DEAD_FADE;
+      x.fillStyle = '#808080';
+      x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = 'destination-in';   // keep the see-through parts see-through
+      x.globalAlpha = 1;
+      x.drawImage(img, 0, 0);
+      c.naturalWidth = c.width; c.naturalHeight = c.height;
+      fadedPictures.set(img, c);
+      return c;
+    }
+
+    // No art of its own yet: lay the stand-in picture on its side.
+    function drawBody(ctx, fid, pos, size) {
+      const set = FACTION_SPRITE[fid] || FACTION_SPRITE['encounters'];
+      const frame = set && getSpriteFrame(set.idle, 0);
+      if (!frame || !sim.spriteSheet || !sim.spriteSheet.complete || !sim.spriteSheet.naturalWidth) return;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate(Math.PI / 2);
+      ctx.beginPath(); ctx.arc(0, 0, size * 0.38, 0, Math.PI * 2); ctx.clip();   // trims stray pixels
+      ctx.drawImage(faded(sim.spriteSheet), frame.x, frame.y, SPRITE_SRC_SIZE, SPRITE_SRC_SIZE, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+
     function drawUnits(ctx, timestamp) {
       const curItem = currentQueueItem();
       const standing = (sim.mapData?.instances || []).map(terrainBox).filter(t => t && !t.flat);
 
-      // Fallen fighters: play the fall once, then stay down. Drawn first so others walk over them.
+      // Fallen fighters: play the fall once, then stay down, faded. Drawn first so others walk over them.
       Object.entries(sim.unitPositions).forEach(([key, pos]) => {
         if (!pos || pos.fellAt === undefined) return;
         const f = fighter(key);
-        const sheet = f && f.st.out && getSheet(f.unit);
-        if (!sheet) return;
+        if (!f || !f.st.out) return;
+        const sheet = getSheet(f.unit);
         const size = SPRITE_DRAW_SIZE * mapSpriteScale;
-        const paint = c => drawSheetFrame(c, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, size);
+        const paint = c => {
+          if (sheet) drawSheetFrame(c, faded(sheet), 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, size);
+          else drawBody(c, key.split('::')[0], pos, size);
+        };
         const covers = coversFor(standing, pos, size / 2);
         if (covers.length) drawBehindTerrain(ctx, pos, size / 2, covers, paint); else paint(ctx);
       });
@@ -3330,10 +3351,12 @@ console.log("🎮 Game Simulator loaded");
                   '<div style="flex:1;text-align:center;font-family:var(--cc-font-display,serif);font-size:1rem;font-weight:800;color:#d4822a;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
                     (state.scenarioName || '') +
                   '</div>' +
-                  '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">' +
+                  '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0;">' +
+                    '<div style="display:flex;gap:6px;align-items:center;">' +
                     '<div class="cc-sim-round-badge" id="cc-sim-round-badge">Round ' + state.round + '</div>' +
                     '<div class="cc-sim-round-badge" id="cc-sim-queue-badge" style="font-size:.75rem;"></div>' +
-                    '<div class="cc-sim-round-badge" id="cc-sim-score-badge" style="font-size:.75rem;"></div>' +
+                    '</div>' +
+                    '<div class="cc-sim-round-badge" id="cc-sim-score-badge" style="font-size:.75rem;white-space:normal;"></div>' +
                   '</div>' +
                 '</div>' +
                 '<!-- Fight news: always here, fixed height so the map never jumps -->' +
