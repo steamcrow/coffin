@@ -51,3 +51,5 @@ until her combat art colors are fixed.
 `lamia.png` is the Snake art (borrowed for now).
 `crag_thrallo.png` is Daniel's Monster_Hammer art (fall rows from the _Regular sheet).
 `ridge_satyr.png` is Daniel's Satyr_Core sheet.
+
+Klowna = Daniel's own `Klowna_Titan` sheet (32 px Titan boxes, 128 x 448).
