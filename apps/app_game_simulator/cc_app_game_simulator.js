@@ -982,13 +982,13 @@ console.log("🎮 Game Simulator loaded");
         canvas.height = wrap.clientHeight || 600;
         // SVG viewBox is 2000x1060. Diamond spans ~3932w x 3772h in map coords.
         // Fit the full diamond into the viewport.
-        const diamondW = 3932, diamondH = 3772;
+        const diamondW = 3932, diamondH = 2300;   // the board plus room for tall mountains
         const scaleW   = canvas.width  * 0.92 / diamondW;
         const scaleH   = canvas.height * 0.92 / diamondH;
         sim.viewScale  = Math.min(scaleW, scaleH);
-        // Center on diamond centre in canvas coords (2048, 2090)
+        // Center on the board (2048, 2000)
         sim.viewX = canvas.width  / 2 - 2048 * sim.viewScale;
-        sim.viewY = canvas.height / 2 - 2090 * sim.viewScale;
+        sim.viewY = canvas.height / 2 - 2000 * sim.viewScale;
       }
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
@@ -1381,6 +1381,53 @@ console.log("🎮 Game Simulator loaded");
     const SVG_DY = Math.round((MAP_SIZE - Math.min(MAP_SIZE / 2000, MAP_SIZE / 1060) * 1060) / 2);
     const SVG_DH = Math.round(Math.min(MAP_SIZE / 2000, MAP_SIZE / 1060) * 1060);
 
+    // Where a terrain picture sits, and the ground line it stands on.
+    function terrainBox(inst) {
+      const img = sim.terrainImages[inst.terrain_type_id];
+      if (!img || inst.hidden_in_editor) return null;
+      const entry = (sim.terrainCatalogFull && sim.terrainCatalogFull[inst.terrain_type_id]) || {};
+      const fp = entry.footprint && entry.footprint.size_in;
+      const w = (fp && fp.w ? MAP_SIZE * (fp.w / 48) : img.naturalWidth) * (inst.scale || 1);
+      const h = w * img.naturalHeight / Math.max(1, img.naturalWidth);
+      const { cx, cy } = mapToCanvas(inst.x, inst.y);
+      const flat = entry.kind === 'area' || entry.kind === 'hazard';
+      // Feet higher up the picture than this line = standing behind it
+      const line = cy + h * (entry.kind === 'scatter' ? 0.85 : 0.65) - FEET_PX;
+      return { inst, img, x: cx - w / 2, y: cy, w, h, line, flat };
+    }
+
+    // Draw a fighter, cutting away the parts hidden by anything standing in front of them.
+    // A faint copy is left so you never lose track of who is back there.
+    let hideCanvas = null;
+    function drawBehindTerrain(ctx, pos, half, covers, paint) {
+      const box = { x: pos.x - half - 70, y: pos.y - half - 70, w: (half + 70) * 2, h: (half + 70) * 2 };
+      const k = Math.max(0.1, sim.viewScale);
+      hideCanvas = hideCanvas || document.createElement('canvas');
+      hideCanvas.width = Math.ceil(box.w * k); hideCanvas.height = Math.ceil(box.h * k);
+      const off = hideCanvas.getContext('2d');
+      off.setTransform(k, 0, 0, k, -box.x * k, -box.y * k);
+      paint(off);
+      ctx.save();
+      ctx.globalAlpha = 0.3;
+      ctx.drawImage(hideCanvas, box.x, box.y, box.w, box.h);
+      ctx.restore();
+      off.globalCompositeOperation = 'destination-out';
+      covers.forEach(t => {
+        off.save();
+        off.translate(t.x + t.w / 2, t.y);
+        if (t.inst.rotation_deg) off.rotate(t.inst.rotation_deg * Math.PI / 180);
+        if (t.inst.mirror_x || t.inst.mirror_y) off.scale(t.inst.mirror_x ? -1 : 1, t.inst.mirror_y ? -1 : 1);
+        off.drawImage(t.img, -t.w / 2, 0, t.w, t.h);
+        off.restore();
+      });
+      ctx.drawImage(hideCanvas, box.x, box.y, box.w, box.h);
+    }
+
+    function coversFor(boxes, pos, half) {
+      return boxes.filter(t => pos.y < t.line &&
+        pos.x + half > t.x && pos.x - half < t.x + t.w && pos.y + half > t.y && pos.y - half - 20 < t.y + t.h);
+    }
+
     function drawTerrain(ctx) {
       if (!sim.mapData || !sim.mapData.instances) return;
       // Table is 48 inches wide, drawn at MAP_SIZE px wide in our coordinate space
@@ -1535,16 +1582,22 @@ console.log("🎮 Game Simulator loaded");
 
     function drawUnits(ctx, timestamp) {
       const curItem = currentQueueItem();
+      const standing = (sim.mapData?.instances || []).map(terrainBox).filter(t => t && !t.flat);
 
       // Fallen fighters: play the fall once, then stay down. Drawn first so others walk over them.
       Object.entries(sim.unitPositions).forEach(([key, pos]) => {
         if (!pos || pos.fellAt === undefined) return;
         const f = fighter(key);
         const sheet = f && f.st.out && getSheet(f.unit);
-        if (sheet) drawSheetFrame(ctx, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, (SPRITE_DRAW_SIZE * mapSpriteScale));
+        if (!sheet) return;
+        const size = SPRITE_DRAW_SIZE * mapSpriteScale;
+        const paint = c => drawSheetFrame(c, sheet, 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, size);
+        const covers = coversFor(standing, pos, size / 2);
+        if (covers.length) drawBehindTerrain(ctx, pos, size / 2, covers, paint); else paint(ctx);
       });
 
-      Object.entries(sim.unitPositions).forEach(([key, pos]) => {
+      // Back to front, so nearer fighters overlap farther ones
+      Object.entries(sim.unitPositions).sort((a, b) => a[1].y - b[1].y).forEach(([key, pos]) => {
         if (!pos || pos.status === 'routed') return;
 
         const [fid, uid] = key.split('::');
@@ -1576,6 +1629,7 @@ console.log("🎮 Game Simulator loaded");
 
         const half = (getSheet(fighter(key).unit) ? (SPRITE_DRAW_SIZE * mapSpriteScale) : SPRITE_DRAW_SIZE) / 2;
 
+        const paint = ctx => {
         // Draw selection ring
         if (isActive || isSelected || isHovered) {
           ctx.save();
@@ -1685,6 +1739,9 @@ console.log("🎮 Game Simulator loaded");
           ctx.fill();
           dx += dotR * 2 + 3;
         }
+        };
+        const covers = coversFor(standing, pos, half);
+        if (covers.length) drawBehindTerrain(ctx, pos, half, covers, paint); else paint(ctx);
       });
     }
 
@@ -3094,7 +3151,7 @@ console.log("🎮 Game Simulator loaded");
 
       sim.newsAt = performance.now();   // Auto waits a bit so you can read this
       bar.innerHTML =
-        '<canvas id="cc-sim-spotlight-canvas" width="220" height="110" style="grid-column:2;width:208px;max-width:40vw;height:104px;object-fit:contain;"></canvas>' +
+        '<canvas id="cc-sim-spotlight-canvas" width="440" height="220" style="grid-column:2;width:416px;max-width:46vw;height:calc(clamp(140px,30vh,220px) - 12px);object-fit:contain;"></canvas>' +
         '<div style="grid-column:3;min-width:0;text-align:center;">' +
           '<div class="cc-sim-roll-title" style="margin:0 0 4px;">' + attacker.name + ' <span style="color:#666;">vs</span> ' + defender.name + '</div>' +
           '<div class="cc-sim-dice-row" style="margin:0;gap:5px;">' + diceHtml + '</div>' +
@@ -3127,6 +3184,35 @@ console.log("🎮 Game Simulator loaded");
       if      (state.phase === 'setup')   root.innerHTML = renderSetup();
       else if (state.phase === 'loading') root.innerHTML = renderLoading();
       else if (state.phase === 'playing') renderPlaying();
+      if (state.phase === 'setup') fillRosterPicks();
+    }
+
+    // The army drop-down beside each faction: best match, one of your saved armies, or random.
+    function fillRosterPicks() {
+      root.querySelectorAll('.cc-sim-roster-pick').forEach(sel => {
+        const fid = sel.dataset.faction;
+        const mine = (state.rosters || []).filter(r => r.faction === fid);
+        sel.innerHTML = '';
+        if (mine.length) sel.add(new Option('Saved (best match)', ''));
+        mine.forEach(r => sel.add(new Option(r.name, String(r.id))));
+        sel.add(new Option('Random army', 'random'));
+        const was = state.rosterPick?.[fid];
+        if (was && [...sel.options].some(o => o.value === was)) sel.value = was;
+        sel.onchange = () => { (state.rosterPick = state.rosterPick || {})[fid] = sel.value; };
+      });
+    }
+
+    async function loadRosterList() {
+      try {
+        const docs = await window.CC_STORAGE.loadDocumentList(FACTION_SAVE_FOLDER);
+        const armies = (docs || []).filter(d => d.name && d.name.toLowerCase().indexOf('scn_') !== 0);
+        state.rosters = (await Promise.all(armies.map(async d => {
+          const parsed = await safeLoadDocument(d.id);
+          const data = parsed ? docToJson(parsed) : null;
+          return data?.faction ? { id: d.id, faction: data.faction, name: (data.armyName || data.name || d.name).replace(/\.json$/i, '') } : null;
+        }))).filter(Boolean);
+        if (state.phase === 'setup') fillRosterPicks();
+      } catch (e) { console.warn('Could not list saved armies:', safeErr(e)); }
     }
 
     function renderSetup() {
@@ -3169,12 +3255,15 @@ console.log("🎮 Game Simulator loaded");
               <div style="margin-bottom:8px;font-size:.78rem;color:var(--cc-text-dim);text-transform:uppercase;letter-spacing:.07em;">
                 Factions Playing (tick any two or more)
               </div>
-              <div id="cc-sim-faction-toggles" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+              <div id="cc-sim-faction-toggles" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
                 ${Object.entries(FACTION_META).map(([id, m]) =>
-                  '<label style="display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid ' + m.color + '33;cursor:pointer;font-size:.78rem;">' +
+                  '<div style="display:flex;gap:6px;align-items:center;">' +
+                  '<label style="flex:1;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid ' + m.color + '33;cursor:pointer;font-size:.78rem;">' +
                   '<input type="checkbox" class="cc-sim-faction-check" value="' + id + '"' + ((state.scenarioFactions || []).includes(id) ? ' checked' : '') + ' style="accent-color:' + m.color + ';"> ' +
                   '<span style="color:' + m.color + ';font-weight:700;">' + m.name + '</span>' +
-                  '</label>'
+                  '</label>' +
+                  '<select class="cc-sim-roster-pick" data-faction="' + id + '" style="width:200px;max-width:50%;padding:4px;background:var(--cc-bg-soft);border:1px solid var(--cc-border);border-radius:6px;color:var(--cc-text);font-size:.75rem;"></select>' +
+                  '</div>'
                 ).join('')}
               </div>
               <div style="margin-bottom:8px;font-size:.78rem;color:var(--cc-text-dim);text-transform:uppercase;letter-spacing:.07em;">
@@ -3248,7 +3337,7 @@ console.log("🎮 Game Simulator loaded");
                   '</div>' +
                 '</div>' +
                 '<!-- Fight news: always here, fixed height so the map never jumps -->' +
-                '<div id="cc-sim-news" style="height:116px;flex-shrink:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
+                '<div id="cc-sim-news" style="height:clamp(140px,30vh,220px);flex-shrink:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:5px 12px;box-sizing:border-box;overflow:auto;border-bottom:1px solid var(--cc-border,#333);background:#0d0d0d;">' +
                   NEWS_IDLE +
                 '</div>' +
                 '<!-- Map canvas area -->' +
@@ -4094,6 +4183,7 @@ console.log("🎮 Game Simulator loaded");
       state.selectedScenarioId = id;
       state.scenarioFactions = [];
       render();
+      loadRosterList();
       // Look inside the scenario so the right boxes start ticked
       try {
         const data = docToJson(await safeLoadDocument(id));
@@ -4138,6 +4228,8 @@ console.log("🎮 Game Simulator loaded");
       factionChecks.forEach(cb => { if (cb.checked) enabledFactions.add(cb.value); });
       if (enabledFactions.size === 1) { alert('Tick at least two factions so there is someone to fight.'); return; }
       state.scenarioFactions = [...enabledFactions];
+      state.rosterPick = {};
+      document.querySelectorAll('.cc-sim-roster-pick').forEach(sel => { state.rosterPick[sel.dataset.faction] = sel.value; });
       sim.enabledFactions = enabledFactions.size > 0 ? enabledFactions : null; // null = all
       if (sim.soloFactionId) simLog('Solo mode: you control ' + (FACTION_META[sim.soloFactionId] && FACTION_META[sim.soloFactionId].name || sim.soloFactionId), 'deploy');
       state.phase      = 'loading';
@@ -4224,9 +4316,12 @@ console.log("🎮 Game Simulator loaded");
 
           // Match saved roster by faction id — prefer one matching the scenario point value
           const pts = payload.pts || 0;
-          const matches = factionSaveDocs.filter(d => d._factionId === fid);
-          let matchDoc = null;
-          if (matches.length === 1) {
+          const pick = state.rosterPick?.[fid] || '';
+          const matches = pick === 'random' ? [] : factionSaveDocs.filter(d => d._factionId === fid);
+          let matchDoc = matches.find(d => String(d.id) === pick) || null;
+          if (matchDoc) {
+            // you chose this one
+          } else if (matches.length === 1) {
             matchDoc = matches[0];
           } else if (matches.length > 1 && pts) {
             // Prefer the roster whose budget matches the scenario point value
@@ -4244,7 +4339,7 @@ console.log("🎮 Game Simulator loaded");
           if (!faction) {
             const data = await loadFactionData(fid);
             if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), pts || 500);
-            if (faction) simLog(faction.name + ': no saved roster, so a random army was picked.', 'deploy');
+            if (faction) simLog(faction.name + (pick === 'random' ? ': a random army was picked.' : ': no saved roster, so a random army was picked.'), 'deploy');
           }
 
           if (faction) {
@@ -4349,12 +4444,12 @@ console.log("🎮 Game Simulator loaded");
 
     window.CC_SIM.zoomFit = function() {
       if (!sim.canvas) return;
-      const diamondW = 3932, diamondH = 3772;
+      const diamondW = 3932, diamondH = 2300;   // the board plus room for tall mountains
       const scaleW   = sim.canvas.width  * 0.92 / diamondW;
       const scaleH   = sim.canvas.height * 0.92 / diamondH;
       sim.viewScale  = Math.min(scaleW, scaleH);
       sim.viewX      = sim.canvas.width  / 2 - 2048 * sim.viewScale;
-      sim.viewY      = sim.canvas.height / 2 - 2090 * sim.viewScale;
+      sim.viewY      = sim.canvas.height / 2 - 2000 * sim.viewScale;
       sim.camTargetX = null;
       sim.camTargetY = null;
     };
