@@ -263,6 +263,38 @@ console.log("🎮 Game Simulator loaded");
     let MAP_LIST = [];
     const MAP_DIR_API = 'https://api.github.com/repos/steamcrow/coffin/contents/data/src/terrain_instances';
 
+    // Random maps live in their own file, loaded the first time one is picked.
+    const RANDOM_PLACES = [['diablo', 'Diablo'], ['yults-arch', "Yult's Arch"], ['river-city', 'River City'], ['widowflow', 'Widowflow']];
+    async function loadRandomMap(placeId) {
+      if (!window.CC_RANDOM_MAP) {
+        const res = await fetch(RAW_BASE + 'apps/app_game_simulator/cc_random_map.js?t=' + Date.now());
+        if (!res.ok) throw new Error('random map maker: HTTP ' + res.status);
+        new Function(await res.text())();
+      }
+      await loadTerrainCatalog();
+      const M = window.CC_RANDOM_MAP;
+      sim.mapData = { instances: M.typesFor(placeId).map(id => ({ terrain_type_id: id })) };
+      await preloadTerrainImages();                            // sizes are needed before placing
+      const sizeOf = id => {
+        const type = sim.terrainCatalogFull?.[id], img = sim.terrainImages[id];
+        if (!type || !img) return null;
+        const flat = ['scatter', 'area', 'hazard'].includes(type.kind);
+        return { w: type.footprint?.size_in?.w || 5, aspect: img.naturalHeight / img.naturalWidth,
+          solid: !(type.movement?.is_passable === true || (type.movement?.is_passable === undefined && flat)) };
+      };
+      sim.mapData = M.generate(placeId, sizeOf, Math.floor(Math.random() * 1e9) + 1);
+      // stand each picture on its spot
+      sim.mapData.instances.forEach(inst => {
+        const size = sizeOf(inst.terrain_type_id);
+        inst.y = MAP_SIZE - (inst.ground.y - MAP_SIZE * size.w / 48 * size.aspect * 0.65);
+      });
+      sim.groundLayer = window.CC_RANDOM_MAP.paint(sim.mapData);
+    }
+
+    // 'water' cannot be walked into, 'ford' is slow going. x, y = where the feet are.
+    const groundAt = (x, y) => sim.mapData?.waterAt?.(x, y) || null;
+    const isDeep = (gx, gy) => groundAt(gx * GRID_PX + GRID_PX / 2, gy * GRID_PX + GRID_PX / 2 + FEET_PX) === 'water';
+
     async function fetchMapList() {
       try {
         const res  = await fetch(MAP_DIR_API + '?t=' + Date.now(), {
@@ -746,6 +778,7 @@ console.log("🎮 Game Simulator loaded");
       const gx2 = Math.round(canvasX / GRID_PX), gy2 = Math.round(canvasY / GRID_PX);
       if (sim.blockedSquares && gx2 !== gx && sim.blockedSquares.has(gx2 + ',' + gy)) return true;
       if (sim.blockedSquares && gy2 !== gy && sim.blockedSquares.has(gx + ',' + gy2)) return true;
+      if (isDeep(gx, gy)) return true;
       // Unit blocking — can't share a square with another unit
       for (const [k, pos] of Object.entries(sim.unitPositions)) {
         if (!pos || pos.status === 'routed' || pos.staged) continue;
@@ -855,7 +888,11 @@ console.log("🎮 Game Simulator loaded");
           // Snap to grid
           mx = Math.round(mx / GRID_PX) * GRID_PX + GRID_PX / 2;
           my = Math.round(my / GRID_PX) * GRID_PX + GRID_PX / 2;
-          const cv = mapToCanvas(mx, my);
+          let cv = mapToCanvas(mx, my);
+          if (groundAt(cv.cx, cv.cy + FEET_PX) === 'water') {       // never start in the river
+            const dry = freeSpot(cv.cx, cv.cy);
+            cv = { cx: dry.x, cy: dry.y };
+          }
           // Units start ON their edge line (visible, like the mockup)
           // staged=true means they don't block or fight yet
           // onTableX/onTableY is where they MOVE TO when activated
@@ -1055,6 +1092,7 @@ console.log("🎮 Game Simulator loaded");
           const [x, y] = scatterSpot(homes);                                     // y = its base
           if (Math.abs(x - 2048) / 1966 + Math.abs(y - 2028) / 983 > 0.93) continue;       // on the table
           if (sim.blockedSquares?.has(Math.floor(x / GRID_PX) + ',' + Math.floor((y - FEET_PX) / GRID_PX))) continue;   // not in a building
+          if (groundAt(x, y) || sim.mapData?.onRail?.(x, y)) continue;                  // not in the river or on rails
           if (sim.scatter.some(o => Math.hypot(o.x - x, (o.y - y) * 2) < 90)) continue;     // may cluster, not overlap
           sim.scatter.push({ name, x, y });
           placed++;
@@ -1363,10 +1401,12 @@ console.log("🎮 Game Simulator loaded");
 
       drawBackground(ctx);
       drawSurround(ctx);
+      if (sim.groundLayer) drawRiverPart(ctx, sim.groundLayer.flow[sim.groundLayer.frame(timestamp)]);
       ctx.save();
       playAreaPath(ctx);
       ctx.clip();
       drawTable(ctx);
+      drawGroundLayer(ctx, timestamp);
       drawScatter(ctx);
       drawTerrain(ctx);
       ctx.restore();
@@ -1374,6 +1414,7 @@ console.log("🎮 Game Simulator loaded");
       drawObjectives(ctx);
       drawMaterials(ctx);
       drawUnits(ctx, timestamp);
+      if (sim.groundLayer) drawRiverPart(ctx, sim.groundLayer.front);
       drawCarried(ctx);
       drawSky(ctx, timestamp);
       drawFx(ctx, performance.now());
@@ -1518,6 +1559,9 @@ console.log("🎮 Game Simulator loaded");
       c.scale(1 / 3.2, 1 / 3.2);
       c.translate(-WIDE.x, -WIDE.y);
       c.drawImage(wideImg, WIDE.x, WIDE.y, WIDE.w, WIDE.h);
+      const g = sim.groundLayer;                              // river and rails carry on past the table
+      if (g) { c.drawImage(g.base, g.area.x, g.area.y, g.area.w, g.area.h); c.drawImage(g.top, g.area.x, g.area.y, g.area.w, g.area.h); }
+      const busy = (x, y) => !!sim.mapData?.busy?.(x, y);
       const away = (x, y) => Math.abs(x - 2048) / 1966 + Math.abs(y - 2028) / 983;   // 1 = table edge
       // Scenery out beyond the table, only for looks
       let seed = 7;
@@ -1527,12 +1571,12 @@ console.log("🎮 Game Simulator loaded");
         const x = WIDE.x + rand() * WIDE.w, y = rand() * WIDE.h;
         const img = scatterImages[names[Math.floor(rand() * names.length)]];
         const size = (img?.naturalWidth || 32) * SCATTER_PX;
-        if (away(x, y) > 1.12 && img?.complete && img.naturalWidth) c.drawImage(img, x - size / 2, y - size, size, size);
+        if (away(x, y) > 1.12 && !busy(x, y) && img?.complete && img.naturalWidth) c.drawImage(img, x - size / 2, y - size, size, size);
       }
       const rocks = (sim.mapData?.instances || []).map(i => sim.terrainImages[i.terrain_type_id]).filter(i => i && i.naturalWidth >= 100 && i.naturalWidth < 240);
       [[-500, 500], [300, 120], [3650, 150], [4550, 800], [-700, 2900], [350, 3350], [3600, 3300], [4600, 2750], [2050, 3550]].forEach(([x, y], i) => {
         const img = rocks[i % rocks.length];
-        if (img) c.drawImage(img, x - img.naturalWidth * 3.2, y - img.naturalHeight * 3.2, img.naturalWidth * 6.4, img.naturalHeight * 6.4);
+        if (img && !busy(x, y)) c.drawImage(img, x - img.naturalWidth * 3.2, y - img.naturalHeight * 3.2, img.naturalWidth * 6.4, img.naturalHeight * 6.4);
       });
       drawTerrain(c);                       // anything hanging off the table shows here too
 
@@ -1563,7 +1607,7 @@ console.log("🎮 Game Simulator loaded");
     function drawSurround(ctx) {
       if (!wideImg.complete || !wideImg.naturalWidth) return;
       const loaded = Object.values(sim.terrainImages || {}).concat(Object.values(scatterImages)).filter(i => i.complete).length;
-      const key = (sim.mapData?.map_id || '') + ':' + loaded;
+      const key = (sim.mapData?.map_id || '') + ':' + (sim.mapData?.seed || '') + ':' + loaded;
       if (key !== surroundKey) { surroundKey = key; surround = buildSurround(); }
       ctx.save();
       ctx.imageSmoothingEnabled = true;
@@ -1604,6 +1648,28 @@ console.log("🎮 Game Simulator loaded");
       ctx.imageSmoothingEnabled = false;   // keep the pixels sharp
       ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
+    }
+
+    // River, rails and bridges of a random map. Painted once; only the water frame changes.
+    function drawRiverPart(ctx, picture) {
+      const a = sim.groundLayer.area;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(picture, a.x, a.y, a.w, a.h);
+      ctx.restore();
+    }
+
+    function drawGroundLayer(ctx, time) {
+      const g = sim.groundLayer;
+      if (!g) return;
+      ctx.save();
+      ctx.beginPath();                                       // the table diamond only
+      ctx.moveTo(82, 2028); ctx.lineTo(2048, 1045); ctx.lineTo(4014, 2028); ctx.lineTo(2048, 3011);
+      ctx.closePath(); ctx.clip();
+      drawRiverPart(ctx, g.base);
+      drawRiverPart(ctx, g.flow[g.frame(time)]);
+      ctx.restore();
+      drawRiverPart(ctx, g.top);
     }
 
     // Leaflet CRS.Simple has Y increasing upward, so terrain y must be flipped
@@ -2843,7 +2909,7 @@ console.log("🎮 Game Simulator loaded");
       const tx = clamp(Math.floor(targetX / GRID_PX)), ty = clamp(Math.floor(targetY / GRID_PX));
       // nobody may leave the table, flyers included; flyers ignore buildings
       const wall = (x, y) => isOffBoard(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2) ||
-        (!flying && !!sim.blockedSquares && sim.blockedSquares.has(x + ',' + y));
+        (!flying && ((!!sim.blockedSquares && sim.blockedSquares.has(x + ',' + y)) || isDeep(x, y)));
       const mid  = v => v * GRID_PX + GRID_PX / 2;
       const far  = (x, y) => tableInches(mid(x), mid(y), mid(tx), mid(ty));
       // Neighbour squares, plus "knight" hops so straight table lines cost their true length
@@ -2887,7 +2953,9 @@ console.log("🎮 Game Simulator loaded");
           if (nx < 0 || ny < 0 || nx >= size || ny >= size || done.has(m)) return;
           // a model inside terrain may walk out
           if (!wall(x, y) && (wall(nx, ny) || h.over.some(([ox, oy]) => wall(x + ox, y + oy)))) return;
-          const total = c + h.inches;
+          // wading a ford is half speed
+          const wading = !flying && groundAt(mid(nx), mid(ny) + FEET_PX) === 'ford';
+          const total = c + h.inches * (wading ? 2 : 1);
           if (cost.has(m) && cost.get(m) <= total) return;
           cost.set(m, total);
           from.set(m, n);
@@ -4146,6 +4214,7 @@ console.log("🎮 Game Simulator loaded");
                        border-radius:6px;color:var(--cc-text);font-size:.85rem;margin-bottom:14px;cursor:pointer;">
                 <option value="">-- Match the scenario's place --</option>
                 ${MAP_LIST.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('')}
+                ${RANDOM_PLACES.map(([id, name]) => '<option value="random:' + id + '">Random: ' + name + '</option>').join('')}
               </select>
               <div class="cc-sim-solo-faction-select">
                 <label>Solo Mode (optional)</label>
@@ -5280,7 +5349,15 @@ console.log("🎮 Game Simulator loaded");
         const place = String(payload.location || state.scenarioSave?.location?.name || '')
           .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         const mapId = mapIdValue || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
-        if (mapId) {
+        sim.mapData = null;
+        sim.groundLayer = null;
+        if (mapId.startsWith('random:')) {
+          state.loadingMsg = 'Building a random map…';
+          render();
+          await loadRandomMap(mapId.slice(7));
+          buildTerrainBlockedMap();
+          simLog('🗺️ ' + sim.mapData.map_title + ' built.', 'event');
+        } else if (mapId) {
           state.loadingMsg = `Loading map "${mapId}"…`;
           render();
           try {
