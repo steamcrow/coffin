@@ -186,7 +186,8 @@
       "story": "The Shine Riders drove off with the truck at breakfast. Cargo Tiger wants it back by supper.",
       "rules": [
         "A Shine Rider starts at the wheel, heading for the hideout (their side).",
-        "The thief doesn't know the gears: the truck only goes 6\" until the Rangers get it back.",
+        "The Rangers set up a roadblock in the middle of the road.",
+        "The thief doesn't know the gears: the truck only goes 8\" until the Rangers get it back. Then it goes 14\".",
         "Knock out the driver. A Cargo Tiger climbs in and takes it home (Rangers side).",
         "An enemy next to the truck does not stop it.",
         "Rangers shoot at the thief first."
@@ -209,7 +210,8 @@
         }
       },
       "cab_armor": 0,
-      "thief_speed": 6
+      "thief_speed": 8,
+      "home_speed": 14
     },
     {
       "id": "milk_run",

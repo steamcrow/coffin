@@ -64,10 +64,10 @@
     M.setup = function () {
       state.objectives = [];
       const START = { u: 24, v: 42 }, END = { u: 24, v: 8 }, MIDDLE = { u: 24, v: 25 };
-      const where = { sand_trap: MIDDLE, dead_battery: MIDDLE, repo_job: { u: 24, v: 40 } }[id] || START;
+      const where = { sand_trap: MIDDLE, dead_battery: MIDDLE, repo_job: { u: 24, v: 44 } }[id] || START;
       goal = spot(END.u, END.v);
       if (id === 'repo_job') goal = spot(START.u, START.v);        // the Rangers bring it home
-      home.shine_riders = spot(END.u, END.v);
+      home.shine_riders = spot(END.u, id === 'repo_job' ? 3 : END.v);   // the hideout is a long way off
 
       // the other factions wait along the sides and the far end of the road
       const others = state.factions.filter(f => f.id !== RANGERS && !f.isMonster).map(f => f.id);
@@ -83,7 +83,7 @@
       if (id === 'live_cargo') caged = true;
 
       // Rangers
-      if (id === 'repo_job') lineUp(RANGERS, 22, 10, 38);    // waiting up the road
+      if (id === 'repo_job') lineUp(RANGERS, 18, 18, 30);    // a roadblock between the thief and the hideout
       else if (where === START) lineUp(RANGERS, 45, 16, 32);
       else lineUp(RANGERS, 34, 16, 32);          // they were riding with it when it stopped
 
@@ -226,7 +226,7 @@
         truck.carrier = f.key;
         truck.controlled_by = null;
         g.simLog(f.unit.name + ' climbs into the truck.', 'event');
-        if (f.fid === RANGERS) truck.speed = Math.max(truck.speed, rule.speed);
+        if (f.fid === RANGERS) truck.speed = Math.max(truck.speed, def.home_speed || rule.speed);
         if (f.fid === RANGERS && !recovered) { recovered = true; score(RANGERS, 'recover', 'the truck is back'); }
         return true;
       }

@@ -1148,6 +1148,14 @@ console.log("🎮 Game Simulator loaded");
       sim.scatter.sort((a, b) => a.y - b.y);
     }
 
+    // Flat see-through shadow under a crate or can, falling down and right (light is upper left)
+    function itemShadow(ctx, x, y, w) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(44,20,14,0.4)';
+      ctx.beginPath(); ctx.ellipse(x + w * 0.18, y, w * 0.55, w * 0.2, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function drawScatter(ctx) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
@@ -1155,7 +1163,10 @@ console.log("🎮 Game Simulator loaded");
         const img = scatterImages[o.name];
         const size = (img?.naturalWidth || 32) * SCATTER_PX;                     // one art pixel = one table pixel
         // the art sits about 2 pixels above the bottom of its frame
-        if (img?.complete && img.naturalWidth) ctx.drawImage(img, o.x - size / 2, o.y - size * 0.92, size, size);
+        if (img?.complete && img.naturalWidth) {
+          if (/crate|barrel/i.test(o.name)) itemShadow(ctx, o.x, o.y - size * 0.16, size * 0.8);
+          ctx.drawImage(img, o.x - size / 2, o.y - size * 0.92, size, size);
+        }
       });
       ctx.restore();
     }
@@ -1215,13 +1226,7 @@ console.log("🎮 Game Simulator loaded");
         canvas.height = wrap.clientHeight || 600;
         // SVG viewBox is 2000x1060. Diamond spans ~3932w x 3772h in map coords.
         // Fit the full diamond into the viewport.
-        const diamondW = 3932, diamondH = 2300;   // the board plus room for tall mountains
-        const scaleW   = canvas.width  * 0.92 / diamondW;
-        const scaleH   = canvas.height * 0.92 / diamondH;
-        sim.viewScale  = Math.min(scaleW, scaleH);
-        // Center on the board (2048, 2000)
-        sim.viewX = canvas.width  / 2 - 2048 * sim.viewScale;
-        sim.viewY = Math.min(canvas.height / 2 - 2000 * sim.viewScale, 24 - 850 * sim.viewScale);
+        fitTable();
       }
       resizeCanvas();
       window.addEventListener('resize', resizeCanvas);
@@ -1241,12 +1246,13 @@ console.log("🎮 Game Simulator loaded");
         const rect   = canvas.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
-        const factor = e.deltaY < 0 ? 1.1 : 0.9;
-        // Zoom around mouse position
-        sim.viewX = mouseX - (mouseX - sim.viewX) * factor;
-        sim.viewY = mouseY - (mouseY - sim.viewY) * factor;
-        sim.viewScale = Math.max(0.05, Math.min(2, sim.viewScale * factor));
+        // a little zoom for a little scroll (trackpads send many small ones)
+        zoomAt(mouseX, mouseY, Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.0022));
       }, { passive: false });
+
+      // Double-click empty ground: whole table, centred
+      canvas.addEventListener('dblclick', () => window.CC_SIM.zoomFit());
+      window.addEventListener('mouseup', () => { sim.isDragging = false; wrap.classList.remove('is-dragging'); });
 
       // Touch: pinch to zoom only (no pan)
 
@@ -1281,6 +1287,7 @@ console.log("🎮 Game Simulator loaded");
         }
 
         // Otherwise pan
+        sim.panning = sim._justDragged = false;
         sim.isDragging = true;
         sim.dragLast   = { x: e.clientX, y: e.clientY };
         wrap.classList.add('is-dragging');
@@ -1321,6 +1328,15 @@ console.log("🎮 Game Simulator loaded");
             }
           }
           return;
+        }
+
+        if (sim.isDragging && sim.dragLast && e.buttons === 1) {       // slide the table
+          const dx = e.clientX - sim.dragLast.x, dy = e.clientY - sim.dragLast.y;
+          if (!sim.panning && Math.hypot(dx, dy) < 5) return;          // a shaky click is still a click
+          sim.panning = sim._justDragged = true;
+          sim.viewX += dx; sim.viewY += dy;
+          sim.dragLast = { x: e.clientX, y: e.clientY };
+          keepTableInView();
         }
       }, true);
 
@@ -1528,6 +1544,7 @@ console.log("🎮 Game Simulator loaded");
           if (drawTokenArt(ctx, 'cargo_truck', cx, cy, 1, obj.facing)) { ctx.restore(); return; }
         }
         const art = itemArt(obj);
+        if (art && !holder) itemShadow(ctx, cx, cy + SPRITE_DRAW_SIZE * mapSpriteScale * 0.34, SPRITE_DRAW_SIZE * mapSpriteScale * 0.8);
         if (art && (holder || drawTokenArt(ctx, art[0], cx, cy))) { ctx.restore(); return; }
         // Flag pole
         ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2;
@@ -1957,6 +1974,8 @@ console.log("🎮 Game Simulator loaded");
           const size = SPRITE_DRAW_SIZE * FX_SIZE;
           ctx.save();
           ctx.imageSmoothingEnabled = false;
+          ctx.globalCompositeOperation = 'hard-light';
+          ctx.globalAlpha = 0.5;
           ctx.drawImage(img, frame * 48, 0, 48, 48, pos.x - size / 2, pos.y - size / 2, size, size);
           ctx.restore();
         }
@@ -4378,8 +4397,8 @@ console.log("🎮 Game Simulator loaded");
                   '<button class="cc-btn cc-btn-sm cc-btn-secondary" id="cc-sim-auto-btn" onclick="window.CC_SIM.toggleAuto()">' +
                     '<i class="fa fa-play"></i> Auto' +
                   '</button>' +
-                  '<button class="cc-btn cc-btn-sm cc-btn-secondary" onclick="window.CC_SIM.zoomFit()">' +
-                    '<i class="fa fa-compress"></i>' +
+                  '<button class="cc-btn cc-btn-sm cc-btn-secondary" title="Centre the table" onclick="window.CC_SIM.zoomFit()">' +
+                    '<i class="fa fa-compress"></i> Center' +
                   '</button>' +
                   '<div style="flex:1;text-align:center;font-family:var(--cc-font-display,serif);font-size:1rem;font-weight:800;color:#d4822a;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
                     (state.scenarioName || '') +
@@ -4574,7 +4593,11 @@ console.log("🎮 Game Simulator loaded");
           const frame = Math.floor(elapsed / (SWING * 2) * FX_FRAMES);
           ctx.save();
           ctx.imageSmoothingEnabled = false;
+          ctx.save();
+          ctx.globalCompositeOperation = 'hard-light';
+          ctx.globalAlpha = 0.5;
           ctx.drawImage(fx, frame * 48, 0, 48, 48, rightX - r * 1.3, H / 2 - r * 1.3, r * 2.6, r * 2.6);
+          ctx.restore();
           ctx.restore();
         }
 
@@ -5554,23 +5577,49 @@ console.log("🎮 Game Simulator loaded");
       sim.viewY = sim.canvas.height / 2 - cy * sim.viewScale;
     };
 
+    // ── CAMERA ───────────────────────────────────────────────────────────
+    // The table's middle is (2048, 2000): a touch above centre so tall things fit.
+    function fitScale() {
+      return Math.min(sim.canvas.width / 4100, sim.canvas.height / 2300);
+    }
+    function fitTable() {
+      sim.viewScale = fitScale();
+      sim.viewX = sim.canvas.width  / 2 - 2048 * sim.viewScale;
+      sim.viewY = sim.canvas.height / 2 - 2000 * sim.viewScale;
+    }
+    // The middle of the screen always stays over the table, so it can't get lost
+    function keepTableInView() {
+      const k = sim.viewScale, w = sim.canvas.width / 2, h = sim.canvas.height / 2;
+      const x = Math.max(600, Math.min(3500, (w - sim.viewX) / k));
+      const y = Math.max(1300, Math.min(2800, (h - sim.viewY) / k));
+      sim.viewX = w - x * k;
+      sim.viewY = h - y * k;
+    }
+    // Zoom toward a spot. Zooming out glides back to the centred whole-table view.
+    function zoomAt(px, py, factor) {
+      const fit = fitScale();
+      const next = Math.max(fit, Math.min(2, sim.viewScale * factor));
+      const k = next / sim.viewScale;
+      sim.viewX = px - (px - sim.viewX) * k;
+      sim.viewY = py - (py - sim.viewY) * k;
+      sim.viewScale = next;
+      if (factor < 1) {
+        const pull = Math.min(1, (1 - factor) * (next < fit * 1.5 ? 6 : 1));
+        sim.viewX += (sim.canvas.width / 2 - 2048 * next - sim.viewX) * pull;
+        sim.viewY += (sim.canvas.height / 2 - 2000 * next - sim.viewY) * pull;
+        if (next === fit) fitTable();
+      }
+      keepTableInView();
+    }
+
     window.CC_SIM.zoom = function(factor) {
       if (!sim.canvas) return;
-      const cx = sim.canvas.width  / 2;
-      const cy = sim.canvas.height / 2;
-      sim.viewX = cx - (cx - sim.viewX) * factor;
-      sim.viewY = cy - (cy - sim.viewY) * factor;
-      sim.viewScale = Math.max(0.05, Math.min(2, sim.viewScale * factor));
+      zoomAt(sim.canvas.width / 2, sim.canvas.height / 2, factor);
     };
 
     window.CC_SIM.zoomFit = function() {
       if (!sim.canvas) return;
-      const diamondW = 3932, diamondH = 2300;   // the board plus room for tall mountains
-      const scaleW   = sim.canvas.width  * 0.92 / diamondW;
-      const scaleH   = sim.canvas.height * 0.92 / diamondH;
-      sim.viewScale  = Math.min(scaleW, scaleH);
-      sim.viewX      = sim.canvas.width  / 2 - 2048 * sim.viewScale;
-      sim.viewY      = Math.min(sim.canvas.height / 2 - 2000 * sim.viewScale, 24 - 850 * sim.viewScale);
+      fitTable();
       sim.camTargetX = null;
       sim.camTargetY = null;
     };
