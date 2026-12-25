@@ -4155,7 +4155,7 @@ console.log("🎮 Game Simulator loaded");
                 </select>
               </div>
               <div class="cc-sim-solo-faction-select">
-                <label>Random army size (optional)</label>
+                <label>Random army size (optional, replaces "best match" saved armies)</label>
                 <select id="cc-sim-army-size">
                   <option value="">Default (the scenario's points)</option>
                   ${ARMY_SIZES.map(n => '<option value="' + n + '"' + (state.armySize === n ? ' selected' : '') + '>' + n + ' points</option>').join('')}
@@ -5219,7 +5219,9 @@ console.log("🎮 Game Simulator loaded");
           // Match saved roster by faction id — prefer one matching the scenario point value
           const pts = payload.pts || 0;
           const pick = state.rosterPick?.[fid] || '';
-          const matches = pick === 'random' ? [] : factionSaveDocs.filter(d => d._factionId === fid);
+          // Choosing an army size means a new random army, unless you pick a saved one by name.
+          const skipSaved = pick === 'random' || (!!state.armySize && !pick);
+          const matches = skipSaved ? [] : factionSaveDocs.filter(d => d._factionId === fid);
           let matchDoc = matches.find(d => String(d.id) === pick) || null;
           if (matchDoc) {
             // you chose this one
@@ -5241,7 +5243,11 @@ console.log("🎮 Game Simulator loaded");
           if (!faction) {
             const data = await loadFactionData(fid);
             if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), state.armySize || pts || 500, data, !!state.armySize);
-            if (faction) simLog(faction.name + (pick === 'random' ? ': a random army was picked.' : ': no saved roster, so a random army was picked.'), 'deploy');
+            if (faction) {
+              const total = faction.allUnits.reduce((sum, u) => sum + (u.cost || 0), 0);
+              const why = skipSaved ? ': a random army was picked' : ': no saved roster, so a random army was picked';
+              simLog(faction.name + why + ' (' + faction.allUnits.length + ' models, ' + total + ' points).', 'deploy');
+            }
           }
 
           if (faction) {
