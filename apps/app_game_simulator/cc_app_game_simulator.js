@@ -1853,6 +1853,7 @@ console.log("🎮 Game Simulator loaded");
     // ── UNIT SPRITE SHEETS (assets/sprites/<unit_name>.png) ─────────────────
     // 64 x 224 px: 16 px boxes, 4 frames per row. Rows: stand 0-3, walk 4-7,
     // attack 8-11 (each right, left, front, back), fall down 12-13.
+    // Optional: 4 more rows (14-17) for firing a gun. Then 8-11 is used up close only.
     const SHEET_BASE = RAW_BASE + 'assets/sprites/';
     const SHEET_ROW  = { idle: 0, walk: 4, attack: 8 };
     const SHEET_DIR  = { right: 0, left: 1, front: 2, back: 3 };
@@ -1870,7 +1871,7 @@ console.log("🎮 Game Simulator loaded");
       if (!sheets[name]) {
         const img = new Image();
         sheets[name] = { img, ready: false };
-        img.onload = () => { sheets[name].ready = img.naturalWidth % 4 === 0 && img.naturalHeight === img.naturalWidth / 4 * 14; };
+        img.onload = () => { sheets[name].ready = img.naturalWidth % 4 === 0 && [14, 18].includes(img.naturalHeight / (img.naturalWidth / 4)); };
         img.onerror = () => { sheets[name].missing = true; };
         img.src = SHEET_BASE + name + '.png';
       }
@@ -1887,7 +1888,7 @@ console.log("🎮 Game Simulator loaded");
         if (Math.hypot(dx, dy) > 4) pos.face = facing(dx, dy);
         return 'walk';
       }
-      return now < (pos.attackUntil || 0) ? 'attack' : 'idle';
+      return now < (pos.attackUntil || 0) ? (pos.gun ? 'shoot' : 'attack') : 'idle';
     }
 
     // How big a sprite-sheet model is on the map. Change 0.7 to resize them all.
@@ -1902,8 +1903,11 @@ console.log("🎮 Game Simulator loaded");
         row = 12 + (dir === 'left' ? 1 : 0);
         col = Math.max(0, Math.min(3, Math.floor(now / SHEET_MS.fall)));   // now = time since it fell
       } else {
-        row = SHEET_ROW[action] + SHEET_DIR[dir || 'front'];
-        col = Math.floor(now / SHEET_MS[action]) % 4;
+        const rows = sheet.height / (sheet.width / 4);
+        const gun = action === 'shoot' && rows >= 18;
+        const move = action === 'shoot' ? 'attack' : action;
+        row = (gun ? 14 : SHEET_ROW[move]) + SHEET_DIR[dir || 'front'];
+        col = Math.floor(now / SHEET_MS[move]) % 4;
       }
       ctx.save();
       ctx.imageSmoothingEnabled = false;                        // keep pixel art crisp
@@ -2760,6 +2764,8 @@ console.log("🎮 Game Simulator loaded");
       a.pos.face = facing(to.x - from.x, to.y - from.y);
       d.pos.face = facing(from.x - to.x, from.y - to.y);
       a.pos.attackUntil = performance.now() + 1100;
+      a.pos.gun = !!o.ranged;
+      d.pos.gun = false;
       if (!o.ranged) d.pos.attackUntil = a.pos.attackUntil;   // up close, both swing
       if (r.dodged) setUnitState(d.fid, d.uid, { dodged: true });
       if (showDialog !== false) showRollDialog(a.unit, d.unit, r.dice, r.successes, r.defense, r.damage, r.critFail, r.luckyBreak);
@@ -4468,6 +4474,7 @@ console.log("🎮 Game Simulator loaded");
       const dIdle = dSet && sim.spriteData[dSet.idle]   ? sim.spriteData[dSet.idle]   : null;
       const aSheet = getSheet(fighter(unitKey(aFaction.id, aUid))?.unit);
       const dSheet = getSheet(fighter(unitKey(dFaction.id, dUid))?.unit);
+      const gunFight = !!fighter(attackerKey)?.pos?.gun;   // shooting, not stabbing
 
       // Use attack anim if available, else fall back to idle
       const aDraw = aAnim || aIdle;
@@ -4552,7 +4559,7 @@ console.log("🎮 Game Simulator loaded");
           ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
         };
         if (aSheet) {
-          drawSheetFrame(ctx, aSheet, !over && aTurn ? 'attack' : 'idle', 'right', over ? 0 : ts, leftX + (aTurn ? lunge : 0), aY, r * 2 * aS);
+          drawSheetFrame(ctx, aSheet, !over && aTurn ? (gunFight ? 'shoot' : 'attack') : 'idle', 'right', over ? 0 : ts, leftX + (aTurn ? lunge : 0), aY, r * 2 * aS);
           ring(leftX, aColor, aY, aS);
         } else drawFighter(ctx, aDraw, aFrame, leftX + (aTurn ? lunge : 0), aY, r * aS, aColor, false);
         if (dSheet) {
