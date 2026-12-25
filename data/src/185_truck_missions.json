@@ -1,0 +1,407 @@
+{
+  "file": "185_truck_missions.json",
+  "version": "0.1",
+  "design_note": "The Cargo Tiger Truck only appears in these missions. Monster Rangers always play. Only a Cargo Tiger model drives for the Rangers. Crow Queen and Monsters cannot drive.",
+  "truck": {
+    "speed": 10,
+    "crates": 3,
+    "cargo_tigers": 3,
+    "can_hijack": [
+      "shine_riders",
+      "liberty_corps",
+      "monsterology",
+      "eaters_of_thyr"
+    ],
+    "cab_armor": 4,
+    "riders": 2
+  },
+  "cargo_d6": [
+    "Medicine",
+    "Food",
+    "Clean Water",
+    "Spare Parts",
+    "Thyr Pearls",
+    "Doomshine"
+  ],
+  "faction_scoring": {
+    "monster_rangers": {
+      "goal": "Get the truck across.",
+      "scores": {
+        "arrive": 6,
+        "box_delivered": 1
+      }
+    },
+    "shine_riders": {
+      "goal": "Lift a crate, or steal the whole truck.",
+      "scores": {
+        "box_out": 3,
+        "hijack": 6
+      }
+    },
+    "liberty_corps": {
+      "goal": "Impound it. Sit in the driver seat.",
+      "scores": {
+        "box_out": 2,
+        "impound_round": 2,
+        "hijack": 4
+      }
+    },
+    "monsterology": {
+      "goal": "Take samples of the cargo.",
+      "scores": {
+        "box_out": 3,
+        "hijack": 4
+      }
+    },
+    "monsters": {
+      "goal": "Smash the cargo. Stop the noisy machine.",
+      "scores": {
+        "box_smashed": 2,
+        "never_arrives": 4
+      }
+    },
+    "crow_queen": {
+      "goal": "Nobody here can drive. Take tribute and hold the ground.",
+      "scores": {
+        "box_out": 3,
+        "hold_round": 2
+      }
+    },
+    "eaters_of_thyr": {
+      "goal": "Take the drivers. Take the truck.",
+      "scores": {
+        "tiger_out": 2,
+        "box_out": 2,
+        "hijack": 5
+      }
+    }
+  },
+  "missions": [
+    {
+      "id": "special_delivery",
+      "name": "Special Delivery",
+      "map": "diablo",
+      "story": "A town up the canyon has been waiting three weeks. The truck is loaded, the engine is warm, and word has already got out.",
+      "rules": [
+        "The truck starts on the Rangers side.",
+        "A Cargo Tiger climbs in and drives to the far side.",
+        "Anyone else can pull a crate off (1 action) and run for a table edge.",
+        "A Cargo Tiger starts at the wheel, with a spare in the back.",
+        "The cab soaks the first 4 damage aimed at the driver.",
+        "An enemy next to the truck does not stop it."
+      ]
+    },
+    {
+      "id": "sand_trap",
+      "name": "Sand Trap",
+      "map": "diablo",
+      "story": "The truck is up to its axles in the middle of nowhere, and everyone can see the dust.",
+      "rules": [
+        "The truck starts stuck in the middle.",
+        "It takes 3 good digs to free it. A Ranger next to the truck spends 1 action and passes a Quality test.",
+        "No digging while an enemy is right next to the truck.",
+        "Then drive it off the far side.",
+        "The cab soaks the first 4 damage aimed at the driver.",
+        "An enemy next to the truck does not stop it."
+      ],
+      "override": {
+        "monster_rangers": {
+          "goal": "Dig it out, then drive it off.",
+          "scores": {
+            "dug_out": 3,
+            "arrive": 6,
+            "box_delivered": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "dead_battery",
+      "name": "Dead End",
+      "map": "diablo",
+      "story": "The truck coughed twice and died. The parts to fix it are lying around the old breaker yard, and scavengers know what parts are worth.",
+      "rules": [
+        "5 spare parts are scattered around the table.",
+        "Rangers only need to carry 2 of them back to the truck.",
+        "Anyone else can carry a part off the table. It is gone for good.",
+        "An enemy next to the truck does not stop it."
+      ],
+      "override": {
+        "monster_rangers": {
+          "goal": "Find 2 parts, then drive.",
+          "scores": {
+            "part_fitted": 2,
+            "arrive": 8,
+            "box_delivered": 1
+          }
+        },
+        "shine_riders": {
+          "goal": "Parts sell. So do crates.",
+          "scores": {
+            "part_out": 2,
+            "box_out": 2,
+            "hijack": 6
+          }
+        },
+        "monsterology": {
+          "goal": "Take the parts, take the samples.",
+          "scores": {
+            "part_out": 2,
+            "box_out": 2,
+            "hijack": 4
+          }
+        },
+        "liberty_corps": {
+          "goal": "Seize the parts as evidence.",
+          "scores": {
+            "part_out": 2,
+            "box_out": 2,
+            "impound_round": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "bridge_run",
+      "name": "Bridge Run",
+      "map": "river-city",
+      "needs_river": true,
+      "story": "There is one sensible way across the river, and everyone knows it.",
+      "rules": [
+        "The truck starts on one bank and must reach the other.",
+        "The truck cannot enter the water, so it must cross at a bridge.",
+        "Whoever holds the bridge holds the job.",
+        "A Cargo Tiger starts at the wheel, with a spare in the back.",
+        "The cab soaks the first 4 damage aimed at the driver.",
+        "An enemy next to the truck does not stop it."
+      ]
+    },
+    {
+      "id": "repo_job",
+      "name": "Repo Job",
+      "map": "diablo",
+      "required": [
+        "shine_riders"
+      ],
+      "story": "The Shine Riders drove off with the truck at breakfast. Cargo Tiger wants it back by supper.",
+      "rules": [
+        "A Shine Rider starts at the wheel, heading for the hideout (their side).",
+        "The thief doesn't know the gears: the truck only goes 6\" until the Rangers get it back.",
+        "Knock out the driver. A Cargo Tiger climbs in and takes it home (Rangers side).",
+        "An enemy next to the truck does not stop it.",
+        "Rangers shoot at the thief first."
+      ],
+      "override": {
+        "monster_rangers": {
+          "goal": "Take it back, then drive it home.",
+          "scores": {
+            "recover": 4,
+            "arrive": 6,
+            "box_delivered": 1
+          }
+        },
+        "shine_riders": {
+          "goal": "Keep it. Get it to the hideout.",
+          "scores": {
+            "hijack": 8,
+            "box_out": 2
+          }
+        }
+      },
+      "cab_armor": 0,
+      "thief_speed": 6
+    },
+    {
+      "id": "milk_run",
+      "name": "Milk Run",
+      "map": "river-city",
+      "story": "Three stops on the Cargo Tiger route. Each one pays the Rangers back in its own way, and each one is worth raiding.",
+      "rules": [
+        "Park within 2\" of a stop and spend 1 action to unload.",
+        "Rangers can visit the stops in any order.",
+        "3 crates ride on the back. Anyone else can pull one off.",
+        "A Cargo Tiger starts at the wheel, with a spare in the back.",
+        "The cab soaks the first 4 damage aimed at the driver.",
+        "An enemy next to the truck does not stop it."
+      ],
+      "stops": [
+        {
+          "name": "Doc's Sick Tent",
+          "drop": "Medicine",
+          "story": "A traveling doctor with twelve coughing miners.",
+          "gift": "heal",
+          "gift_text": "Doc patches up every Ranger (+1 Quality)."
+        },
+        {
+          "name": "Mama Jo's Chow Line",
+          "drop": "Canyon Dan's Food",
+          "story": "A camp kitchen feeding half the valley.",
+          "gift": "quiet",
+          "gift_text": "The camp keeps lookout: noise drops to zero and Rangers shake off fear."
+        },
+        {
+          "name": "Grease Pit Garage",
+          "drop": "Spare Parts",
+          "story": "A one-armed mechanic who owes Cargo Tiger a favor.",
+          "gift": "tune",
+          "gift_text": "She tunes the engine: the truck moves 3\" farther."
+        }
+      ],
+      "override": {
+        "monster_rangers": {
+          "goal": "Make all 3 drops.",
+          "scores": {
+            "drop": 4,
+            "all_drops": 4
+          }
+        },
+        "shine_riders": {
+          "goal": "Get to the customers first.",
+          "scores": {
+            "stop_held": 1,
+            "box_out": 3,
+            "hijack": 6
+          }
+        },
+        "liberty_corps": {
+          "goal": "Nothing gets delivered without papers.",
+          "scores": {
+            "stop_held": 1,
+            "box_out": 2,
+            "impound_round": 2
+          }
+        },
+        "monsterology": {
+          "goal": "Stake out the stops.",
+          "scores": {
+            "stop_held": 1,
+            "box_out": 3,
+            "hijack": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "live_cargo",
+      "name": "Live Cargo",
+      "map": "diablo",
+      "story": "The crate on the back is breathing. The paperwork says \"DO NOT BUMP\".",
+      "rules": [
+        "A frightened monster rides in a cage on the truck.",
+        "Every attack on the driver shakes the cage: roll a die, 1-3 rattles it.",
+        "On the 3rd rattle it breaks loose.",
+        "A Ranger next to a loose monster can coax it back in (1 action, Quality test).",
+        "A Cargo Tiger starts at the wheel, with a spare in the back.",
+        "The cab soaks the first 4 damage aimed at the driver.",
+        "An enemy next to the truck does not stop it."
+      ],
+      "override": {
+        "monster_rangers": {
+          "goal": "Deliver the monster alive.",
+          "scores": {
+            "arrive": 6,
+            "live_delivered": 6
+          }
+        },
+        "monsters": {
+          "goal": "Open the cage.",
+          "scores": {
+            "freed": 3,
+            "never_arrives": 3
+          }
+        },
+        "monsterology": {
+          "goal": "Bag the specimen.",
+          "scores": {
+            "freed": 3,
+            "hijack": 6
+          }
+        },
+        "shine_riders": {
+          "goal": "Steal the whole truck.",
+          "scores": {
+            "hijack": 6
+          }
+        },
+        "liberty_corps": {
+          "goal": "Impound the specimen.",
+          "scores": {
+            "impound_round": 2,
+            "hijack": 4
+          }
+        },
+        "crow_queen": {
+          "goal": "Claim the creature’s ground.",
+          "scores": {
+            "hold_round": 2
+          }
+        },
+        "eaters_of_thyr": {
+          "goal": "Take the drivers. Take the truck.",
+          "scores": {
+            "tiger_out": 2,
+            "hijack": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "the_chase",
+      "name": "The Chase",
+      "map": "diablo",
+      "required": [
+        "monsterology"
+      ],
+      "chase": {
+        "bikes": 2,
+        "riders": 4
+      },
+      "story": "One truck. One crate of Vitabrew for a town that is out of time. Two velocipedes and a very bad attitude. Do not stop.",
+      "rules": [
+        "Rangers ride in the back of the truck and shoot from it.",
+        "2 Plugugly Velocipedes start behind and give chase.",
+        "A velocipede that catches up can grab a crate.",
+        "The cab soaks the first 6 damage aimed at the driver.",
+        "An enemy next to the truck does not stop it."
+      ],
+      "override": {
+        "monster_rangers": {
+          "goal": "Do not stop. Get across.",
+          "scores": {
+            "arrive": 8,
+            "box_delivered": 2
+          }
+        },
+        "monsterology": {
+          "goal": "Run it down.",
+          "scores": {
+            "box_out": 3,
+            "hijack": 6,
+            "never_arrives": 4
+          }
+        }
+      },
+      "cab_armor": 6
+    }
+  ],
+  "score_words": {
+    "arrive": "the truck gets where it is going",
+    "box_delivered": "for each crate still on board when it arrives",
+    "box_out": "for each crate carried off the table",
+    "hijack": "for driving the truck off the table",
+    "impound_round": "each round your model is at the wheel",
+    "hold_round": "each round you hold the ground by the empty truck",
+    "box_smashed": "for each crate smashed",
+    "never_arrives": "if the truck never arrives",
+    "tiger_out": "for each Cargo Tiger knocked out",
+    "dug_out": "for digging the truck out",
+    "part_fitted": "for each part fitted",
+    "part_out": "for each part carried off the table",
+    "recover": "for getting back behind the wheel",
+    "drop": "for each delivery",
+    "all_drops": "for making every delivery",
+    "stop_held": "each round you lurk by an undelivered stop (once a round)",
+    "live_delivered": "if the monster arrives still caged",
+    "freed": "for opening the cage"
+  }
+}

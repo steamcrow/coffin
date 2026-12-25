@@ -291,6 +291,50 @@ console.log("🎮 Game Simulator loaded");
       sim.groundLayer = window.CC_RANDOM_MAP.paint(sim.mapData);
     }
 
+    // ── CARGO TIGER TRUCK MISSIONS (data/src/185_truck_missions.json) ─────
+    async function loadTruckData() {
+      if (!window.CC_TRUCK) {
+        const res = await fetch(RAW_BASE + 'apps/app_game_simulator/cc_truck_missions.js?t=' + Date.now());
+        if (!res.ok) throw new Error('truck missions: HTTP ' + res.status);
+        new Function(await res.text())();
+      }
+      if (!state.truckData) {
+        const res = await fetch(RAW_BASE + 'data/src/185_truck_missions.json?t=' + Date.now());
+        if (res.ok) state.truckData = safeParseJson(await res.text());
+      }
+      return state.truckData;
+    }
+
+    // A truck mission needs Cargo Tigers to drive, and The Chase needs its velocipedes.
+    async function crewUp(faction, def) {
+      if (faction.id !== 'monster_rangers' && !(def.chase && faction.id === 'monsterology')) return;
+      const data = await loadFactionData(faction.id);
+      const all = buildFactionEntry(faction.id, data, faction.isNPC, null).allUnits;
+      const add = (unit, n) => faction.allUnits.push({ ...unit, id: unit.id + '_crew' + n });
+      if (faction.id === 'monsterology') {
+        const bike = all.find(u => /velocipede/i.test(u.name));
+        faction.allUnits = [];
+        for (let i = 0; i < def.chase.bikes; i++) add(bike, i);
+        return;
+      }
+      const tiger = all.find(u => /cargo tiger/i.test(u.name));
+      for (let i = faction.allUnits.filter(u => /cargo tiger/i.test(u.name)).length; i < state.truckData.truck.cargo_tigers; i++) add(tiger, i);
+    }
+
+    function truckTools() {
+      return { state, sim, MAP_SIZE, FEET_PX, simLog, award, fighter, unitKey, setUnitState, getFactionById,
+        rollQualityDice, dicePool, gridDist, P, inchesBetween, freeSpot, d6, nearestExit, edgeness,
+        leaveTable, refreshScore, onBoard: onTable,
+        spawnMonster(at) {
+          const def = pickEncounterMonster();
+          return def ? placeMonster(def, at) : null;
+        },
+        removeMonster(m) {
+          setUnitState(m.fid, m.uid, { out: true, exited: true });
+          m.pos.status = 'routed';
+        } };
+    }
+
     // 'water' cannot be walked into, 'ford' is slow going. x, y = where the feet are.
     const groundAt = (x, y) => sim.mapData?.waterAt?.(x, y) || null;
     const isDeep = (gx, gy) => groundAt(gx * GRID_PX + GRID_PX / 2, gy * GRID_PX + GRID_PX / 2 + FEET_PX) === 'water';
@@ -991,9 +1035,16 @@ console.log("🎮 Game Simulator loaded");
       state.noiseLevel = 0; // reset fully after trigger to prevent chained encounters
       simLog(`🔥 Encounter! ${monsterDef.name} approaches!`, 'monster');
 
-      const instanceId = `${monsterDef.id}_enc${state.monstersTriggered}`;
-      const unit = Object.assign({}, monsterDef, { id: instanceId });
+      const mGX = Math.round((MONSTER_ZONE.xMin + MONSTER_ZONE.xMax) / 2 / GRID_PX) + Math.floor(Math.random() * 4) - 2;
+      const mGY = Math.round((MONSTER_ZONE.yMin + MONSTER_ZONE.yMax) / 2 / GRID_PX) + Math.floor(Math.random() * 4) - 2;
+      placeMonster(monsterDef, freeSpot(mGX * GRID_PX + GRID_PX / 2, mGY * GRID_PX + GRID_PX / 2));
+      showMonsterAlert(monsterDef);
+    }
 
+    function placeMonster(monsterDef, at) {
+      state.monstersSpawned = (state.monstersSpawned || 0) + 1;
+      const instanceId = `${monsterDef.id}_enc${state.monstersSpawned}`;
+      const unit = Object.assign({}, monsterDef, { id: instanceId });
       let monsterFaction = state.factions.find(f => f.isMonster);
       if (!monsterFaction) {
         monsterFaction = {
@@ -1007,10 +1058,6 @@ console.log("🎮 Game Simulator loaded");
       monsterFaction.allUnits.push(unit);
       state.unitState[unitKey(monsterFaction.id, unit.id)] = { quality: unit.quality, out: false, activated: false, lastRoll: null };
 
-      // Place immediately in center
-      const mGX = Math.round((MONSTER_ZONE.xMin + MONSTER_ZONE.xMax) / 2 / GRID_PX) + Math.floor(Math.random() * 4) - 2;
-      const mGY = Math.round((MONSTER_ZONE.yMin + MONSTER_ZONE.yMax) / 2 / GRID_PX) + Math.floor(Math.random() * 4) - 2;
-      const at = freeSpot(mGX * GRID_PX + GRID_PX / 2, mGY * GRID_PX + GRID_PX / 2);
       sim.unitPositions[unitKey(monsterFaction.id, unit.id)] = {
         x: at.x,
         y: at.y,
@@ -1021,7 +1068,7 @@ console.log("🎮 Game Simulator loaded");
       // Insert into queue after current unit
       state.queue.splice(state.queueIndex + 1, 0, { factionId: monsterFaction.id, unitId: unit.id });
       playFx('arcane_portal', unitKey(monsterFaction.id, unit.id));
-      showMonsterAlert(monsterDef);
+      return unitKey(monsterFaction.id, unit.id);
     }
 
     // ── SKY: a caustic storm or nightfall changes how the table looks ──────
@@ -2492,6 +2539,8 @@ console.log("🎮 Game Simulator loaded");
     function damageUnit(key, amount) {
       const f = fighter(key);
       if (!f || f.st.out || amount <= 0) return;
+      if (state.mission) amount = state.mission.absorb(key, amount);
+      if (amount <= 0) return;
       const newQ = Math.max(0, f.st.quality - amount);
       setUnitState(f.fid, f.uid, { quality: newQ, hurt: true });
       playFx(newQ > 0 ? 'hit_sparks' : 'dash_dust', key);
@@ -2525,6 +2574,7 @@ console.log("🎮 Game Simulator loaded");
         if (f.pos) { dropped.x = P(f.pos).x; dropped.y = MAP_SIZE - P(f.pos).y; }
         dropped.carrier = null; simLog(dropped.label + ' is dropped!', 'event');
       }
+      state.mission?.fell(key);
       if (f.pos) {
         const p = P(f.pos);
         f.pos.x = p.x; f.pos.y = p.y; f.pos.targetX = undefined; f.pos.targetY = undefined;
@@ -2648,6 +2698,7 @@ console.log("🎮 Game Simulator loaded");
 
     // Resolve a full attack on the map.
     function resolveEngagement(attackerKey, defenderKey, showDialog, opts) {
+      state.mission?.attacked(defenderKey);
       const a = fighter(attackerKey), d = fighter(defenderKey);
       if (!a || !d || a.st.out || d.st.out || !a.pos || !d.pos) return;
       const o = Object.assign({ moved: 0 }, opts);
@@ -2660,7 +2711,7 @@ console.log("🎮 Game Simulator loaded");
       if (o.ranged) { cutAndRun(d); o.distance = inchesBetween(a.pos, d.pos); }
       // Stuck in a fight: worse at shooting, and no hiding behind terrain
       o.engaged    = o.ranged && unitsNear(a, 1, false).length > 0;
-      o.cover      = inCover(d.pos) && unitsNear(d, 1, false).length === 0;
+      o.cover      = state.mission?.inCab(d.key) || (inCover(d.pos) && unitsNear(d, 1, false).length === 0);
       o.shieldAura = shielded(d);
       o.yokaiAttack  = yokaiVs(a, d);
       o.yokaiDefense = yokaiVs(d, a);
@@ -2902,6 +2953,7 @@ console.log("🎮 Game Simulator loaded");
       const pos = sim.unitPositions[key];
       if (!pos) return 0;
       const flying = fighter(key)?.skills.has('flying');
+      const trucking = !!(carriedBy(key)?.truck && state.mission?.truckWalls());
       const start = P(pos);
       const size = Math.floor(MAP_SIZE / GRID_PX);
       const clamp = v => Math.max(0, Math.min(size - 1, v));
@@ -2909,7 +2961,8 @@ console.log("🎮 Game Simulator loaded");
       const tx = clamp(Math.floor(targetX / GRID_PX)), ty = clamp(Math.floor(targetY / GRID_PX));
       // nobody may leave the table, flyers included; flyers ignore buildings
       const wall = (x, y) => isOffBoard(x * GRID_PX + GRID_PX / 2, y * GRID_PX + GRID_PX / 2) ||
-        (!flying && ((!!sim.blockedSquares && sim.blockedSquares.has(x + ',' + y)) || isDeep(x, y)));
+        (!flying && ((!!sim.blockedSquares && sim.blockedSquares.has(x + ',' + y)) || isDeep(x, y) ||
+          (trucking && groundAt(mid(x), mid(y) + FEET_PX) === 'ford')));
       const mid  = v => v * GRID_PX + GRID_PX / 2;
       const far  = (x, y) => tableInches(mid(x), mid(y), mid(tx), mid(ty));
       // Neighbour squares, plus "knight" hops so straight table lines cost their true length
@@ -2999,7 +3052,7 @@ console.log("🎮 Game Simulator loaded");
       const slowIfCarrying = () => {
         const t = carriedBy(key);
         const heavy = t && /artifact|relic|engine/i.test(t.type + ' ' + t.label) && !f.skills.has('load_and_carry');
-        speed = t?.truck ? TRUCK_SPEED : heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
+        speed = t?.truck ? (t.speed ?? TRUCK_SPEED) : state.mission?.isRider(key) ? 0 : heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
       };
       slowIfCarrying();
       if (f.st.blinded) speed = Math.ceil(speed / 2);
@@ -3054,16 +3107,17 @@ console.log("🎮 Game Simulator loaded");
         const got = greatReady(f);
         if (got && actions >= 1) { greatWorking(f, got); actions = 0; continue; }   // Full Action
         if (greatAction(f, used)) { slowIfCarrying(); continue; }
-        if (!f.st.turned && doGoalAction(f, used)) { slowIfCarrying(); continue; }
-        const errand = greatErrand(f) || lodgeErrand(f) ||
+        if (!f.st.turned && (state.mission ? state.mission.action(f, used) : doGoalAction(f, used))) { slowIfCarrying(); continue; }
+        let errand = state.mission ? (!f.st.turned ? state.mission.errand(f) : null) : greatErrand(f) || lodgeErrand(f) ||
           (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null);
+        if (errand?.once && moved) errand = null;
         const wheel = carriedBy(key)?.truck ? carriedBy(key) : null;
-        if (errand && (wheel ? !used.has('drive') && !f.st.pinned : canMove()) && !(foe && inchesBetween(f.pos, foe.pos) <= 1)) {
+        if (errand && (wheel ? !used.has('drive') && !f.st.pinned : canMove()) && (wheel || !(foe && inchesBetween(f.pos, foe.pos) <= 1))) {
           const step = moveUnitToward(key, errand.x, errand.y, speed);
           if (step) {
             moved += step;
             updateControl();
-            if (wheel) { used.add('drive'); driveTruck(f, wheel, step); simLog(f.unit.name + ' drives ' + step + '".', 'move'); }
+            if (wheel) { used.add('drive'); if (state.mission) state.mission.drove(f); else driveTruck(f, wheel, step); simLog(f.unit.name + ' drives ' + step + '".', 'move'); }
             if (errand.exit && tryExit(fighter(key))) break;
             continue;
           }
@@ -3093,7 +3147,8 @@ console.log("🎮 Game Simulator loaded");
         const gun = f.st.blinded ? 0 : f.unit.range || 0;
         const inRange = foe && gun > 1 && dist > 1
           ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1)
-              .sort((x, y) => inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))
+              .sort((x, y) => (state.mission?.prefers(f, y.key) ? 1 : 0) - (state.mission?.prefers(f, x.key) ? 1 : 0) ||
+                inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))
           : [];
         const shot = inRange.find(x => canSee(f.pos, x.pos) && safeThrow(f, x));
 
@@ -3626,6 +3681,7 @@ console.log("🎮 Game Simulator loaded");
     function tokensFor(scn) {
       const list = [];
       (scn.objectives || []).forEach((o, group) => {
+        if (o.type === 'cargo_vehicle') o = { ...o, type: 'scattered_crates', name: 'Cargo Crates' };
         const marker = (scn.objective_markers || []).find(m => m.type === o.type);
         const count = Math.min(3, parseInt(marker?.count) || 1);
         for (let i = 0; i < count; i++) list.push({ group, i, type: o.type, haul: o.haul, name: (o.name || 'Objective') + (count > 1 ? ' ' + (i + 1) : '') });
@@ -3680,7 +3736,7 @@ console.log("🎮 Game Simulator loaded");
       return list;
     }
 
-    const hasGoals = () => !!state.scenarioSave?.victory_conditions;
+    const hasGoals = () => !!(state.scenarioSave?.victory_conditions || state.mission);
 
     function award(fid, vp, why) {
       state.vp[fid] = (state.vp[fid] || 0) + vp;
@@ -3691,6 +3747,7 @@ console.log("🎮 Game Simulator loaded");
 
     // Called at the end of every round; `last` is true for the final round.
     function scoreRound(last) {
+      if (state.mission) return state.mission.endRound(last);
       // A fuel can still in someone's hands when the game ends is worth a little.
       if (last) (state.objectives || []).filter(o => o.carrier && !o.gone && isOil(o)).forEach(o => {
         const holder = fighter(o.carrier);
@@ -3762,7 +3819,7 @@ console.log("🎮 Game Simulator loaded");
     // ── THE CARGO TIGER TRUCK (data/src/240_objective_vault.json, cargo_vehicle) ──
     // Parked, it is an Objective anyone can fight over. A Cargo Tiger can get in and
     // drive it to the far side: speed 6", 1 VP per 6" driven, +5 VP if it arrives.
-    const isTruck = o => /cargo_vehicle|truck/i.test(o.type + ' ' + o.label);
+    const isTruck = () => false;   // the truck is only in truck missions
     const canDrive = f => /cargo tiger/i.test(f.unit.name);
     const freeTruck = () => (state.objectives || []).find(o => o.truck && !o.gone && !o.carrier);
     const TRUCK_SPEED = 8, TRUCK_MILE = 6, TRUCK_VP = 1, TRUCK_ARRIVES_VP = 5;
@@ -3808,6 +3865,7 @@ console.log("🎮 Game Simulator loaded");
     // Has this unit (carrier or befriended monster) reached the edge?
     function tryExit(f) {
       if (!f.pos || f.st.out) return false;
+      if (state.mission) return state.mission.tryExit(f);
       const token = carriedBy(f.key);
       // the truck has arrived once it is near its spot on the far side; anyone else must reach an edge
       const p = P(f.pos);
@@ -3959,6 +4017,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     function uncountedGoals() {
+      if (state.mission) return [];
       return state.factions.filter(canWin).flatMap(fa =>
         (goalsFor(fa.id) || []).filter(g => !readGoal(g.text)).map(g => fa.name + ': ' + g.text));
     }
@@ -4055,7 +4114,7 @@ console.log("🎮 Game Simulator loaded");
       const sides = state.factions.filter(canWin);
       if (!sides.some(fa => getActiveUnits(fa).length)) return finishGame('Every faction was wiped out. Nobody wins.');
       if (!isRoundComplete()) return false;
-      const last = state.round >= LAST_ROUND;
+      const last = state.round >= LAST_ROUND || !!state.mission?.done;
       if (hasGoals()) scoreRound(last);
       simLog('End of Round ' + state.round + '. ' + scoreText(), 'round');
       if (!last) return false;
@@ -4189,6 +4248,18 @@ console.log("🎮 Game Simulator loaded");
             </div>` : ''}
 
           ${scenarioItems}
+
+          <div style="margin:18px 0 8px;font-size:.78rem;color:var(--cc-text-dim);text-transform:uppercase;letter-spacing:.07em;">
+            🚚 Cargo Tiger Truck Missions
+          </div>
+          ${(state.truckData?.missions || []).map(m => `
+            <div class="cc-sim-scenario-card ${state.selectedScenarioId === 'truck:' + m.id ? 'selected' : ''}"
+                 onclick="window.CC_SIM.selectScenario('truck:${m.id}')">
+              <div style="font-weight:700;color:var(--cc-text);">${m.name}</div>
+              <div style="font-size:.75rem;color:var(--cc-text-dim);margin-top:3px;">${m.story}</div>
+              ${state.selectedScenarioId === 'truck:' + m.id ? '<ul style="font-size:.75rem;margin:6px 0 0;padding-left:18px;">' +
+                m.rules.map(r => '<li>' + r + '</li>').join('') + '</ul>' : ''}
+            </div>`).join('')}
 
           ${state.selectedScenarioId ? `
             <div style="margin-top:20px;">
@@ -5147,11 +5218,21 @@ console.log("🎮 Game Simulator loaded");
       if (!ev) simLog('[Event] Nothing happens this round.', 'event');
     };
 
+    const truckMission = id => String(id).startsWith('truck:') &&
+      (state.truckData?.missions || []).find(m => 'truck:' + m.id === id);
+
     window.CC_SIM.selectScenario = async function(id) {
       state.selectedScenarioId = id;
       state.scenarioFactions = [];
       render();
       loadRosterList();
+      const mission = truckMission(id);
+      if (mission) {                                    // built in: Rangers always play
+        const rival = mission.required?.[0] || 'shine_riders';
+        state.scenarioFactions = ['monster_rangers', rival];
+        document.querySelectorAll('.cc-sim-faction-check').forEach(cb => { cb.checked = state.scenarioFactions.includes(cb.value); });
+        return;
+      }
       // Look inside the scenario so the right boxes start ticked
       try {
         const data = docToJson(await safeLoadDocument(id));
@@ -5197,6 +5278,11 @@ console.log("🎮 Game Simulator loaded");
       const enabledFactions = new Set();
       factionChecks.forEach(cb => { if (cb.checked) enabledFactions.add(cb.value); });
       if (enabledFactions.size === 1) { alert('Tick at least two factions so there is someone to fight.'); return; }
+      const mission = truckMission(state.selectedScenarioId);
+      if (mission) {
+        ['monster_rangers', ...(mission.required || [])].forEach(id => enabledFactions.add(id));
+        if (enabledFactions.size < 2) enabledFactions.add('shine_riders');
+      }
       state.scenarioFactions = [...enabledFactions];
       state.rosterPick = {};
       document.querySelectorAll('.cc-sim-roster-pick').forEach(sel => { state.rosterPick[sel.dataset.faction] = sel.value; });
@@ -5208,8 +5294,10 @@ console.log("🎮 Game Simulator loaded");
 
       try {
         // 1. Load scenario
-        const rawScenario = await safeLoadDocument(state.selectedScenarioId);
-        const scenario    = docToJson(rawScenario);
+        // A truck mission comes from the built-in list, or a saved scenario that names one
+        const scenario = mission
+          ? { name: mission.name, danger: 3, factions: [], scenario: { truck_mission: mission.id } }
+          : docToJson(await safeLoadDocument(state.selectedScenarioId));
         if (!scenario) throw new Error('Scenario data empty');
         // Scenario builder wraps data as { scenario: {...}, factions: [...], name, danger, ... }
         // Turn counter uses: payload.scenario for the actual scenario, payload.factions for faction list
@@ -5229,6 +5317,10 @@ console.log("🎮 Game Simulator loaded");
             label: (o.label || o.name || o.title || ('Obj ' + (i + 1))).toString().slice(0, 16),
             controlled_by: null,
           }));
+        const truckId = state.scenarioSave.truck_mission;
+        const truckDef = truckId && (await loadTruckData())?.missions.find(m => m.id === truckId);
+        if (truckDef) ['monster_rangers', ...(truckDef.required || [])].forEach(id => sim.enabledFactions?.add(id));
+        state.mission        = null;
         state.round          = 1;
         root.querySelectorAll('.cc-sim-result').forEach(e => e.remove());
         state.over           = false;
@@ -5320,6 +5412,7 @@ console.log("🎮 Game Simulator loaded");
           }
 
           if (faction) {
+            if (truckDef) await crewUp(faction, truckDef);
             initUnitStates(faction);
             loadedFactions.push(faction);
           } else {
@@ -5348,7 +5441,8 @@ console.log("🎮 Game Simulator loaded");
         // No map chosen? Use the one named after the scenario's place, if there is one.
         const place = String(payload.location || state.scenarioSave?.location?.name || '')
           .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        const mapId = mapIdValue || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
+        let mapId = mapIdValue || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
+        if (truckDef && !mapId) mapId = 'random:' + truckDef.map;
         sim.mapData = null;
         sim.groundLayer = null;
         if (mapId.startsWith('random:')) {
@@ -5382,7 +5476,7 @@ console.log("🎮 Game Simulator loaded");
 
         // 6. Deploy and build queue
         // Saved scenarios have no Objective positions, so place the standard 3
-        if (!state.objectives.length) {
+        if (!state.objectives.length && !truckDef) {
           state.objectives = placeObjectives(tokensFor(_scn));
         }
         placeMaterials();
@@ -5391,6 +5485,10 @@ console.log("🎮 Game Simulator loaded");
         simLog('📍 ' + state.objectives.length + ' objectives placed. The game lasts ' + LAST_ROUND + ' rounds.', 'event');
         fxList = [];
         try { deployAllFactions(); } catch(e) { throw new Error('deployAllFactions failed: ' + e.message); }
+        if (truckDef) {
+          state.mission = window.CC_TRUCK.create(state.truckData, truckId, truckTools());
+          state.mission.setup();
+        }
         try { buildQueue(); }        catch(e) { throw new Error('buildQueue failed: ' + e.message); }
 
         state.phase = 'playing';
@@ -5485,6 +5583,7 @@ console.log("🎮 Game Simulator loaded");
       window.CC_SIM.fetchScenarios();
     }
     fetchMapList().then(() => { if (state.phase === 'setup') render(); });
+    loadTruckData().then(() => { if (state.phase === 'setup') render(); }).catch(e => console.warn(safeErr(e)));
 
   } // end mount()
 

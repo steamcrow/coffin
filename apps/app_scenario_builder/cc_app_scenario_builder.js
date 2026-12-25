@@ -731,10 +731,10 @@ console.log("🎲 Scenario Builder app loaded");
       lead:             ['land_marker', 'wrecked_engine'],
       mechanical_parts: ['wrecked_engine', 'unstable_structure', 'royal_oil'],
       spare_parts:      ['wrecked_engine', 'unstable_structure'],
-      livestock:        ['pack_animals', 'cargo_vehicle'],
+      livestock:        ['pack_animals'],
       medicine:         ['stored_supplies', 'scattered_crates'],
       weapons:          ['fortified_position', 'command_structure', 'barricades'],
-      doomshine:        ['scattered_crates', 'cargo_vehicle', 'royal_oil'],
+      doomshine:        ['scattered_crates', 'royal_oil'],
       rotgut:           ['fouled_resource', 'scattered_crates'],
       gildren:          ['land_marker', 'command_structure']
     };
@@ -757,7 +757,7 @@ console.log("🎲 Scenario Builder app loaded");
 
     const ALL_OBJECTIVE_TYPES = [
       'wrecked_engine', 'scattered_crates', 'derailed_cars',
-      'cargo_vehicle', 'pack_animals', 'ritual_components',
+      'pack_animals', 'ritual_components',
       'ritual_site', 'land_marker', 'command_structure',
       'thyr_cache', 'artifact', 'captive_entity',
       'fortified_position', 'barricades', 'stored_supplies',
@@ -3386,8 +3386,60 @@ console.log("🎲 Scenario Builder app loaded");
 
     // ── renderStep1_GameSetup ────────────────────────────────────────────────────
     // Step 1a: mode buttons always visible. Step 1b: settings fade in after mode chosen.
+    // ── CARGO TIGER TRUCK MISSIONS (data/src/185_truck_missions.json) ───────
+    // The truck only appears in these. The Game Simulator plays them by their id.
+    let truckData = null, truckPick = '';
+    fetch('https://raw.githubusercontent.com/steamcrow/coffin/main/data/src/185_truck_missions.json?t=' + Date.now())
+      .then(r => r.json()).then(d => { truckData = d; render(); })
+      .catch(e => console.warn('Truck missions did not load', e));
+
+    const FACTION_TITLES = { monster_rangers: 'Monster Rangers', liberty_corps: 'Liberty Corps', monsterology: 'Monsterology',
+      monsters: 'Monsters', shine_riders: 'Shine Riders', crow_queen: 'Crow Queen', eaters_of_thyr: 'Eaters of Thyr' };
+
+    function renderTruckMissions() {
+      if (!truckData) return '';
+      const m = truckData.missions.find(x => x.id === truckPick);
+      const cards = m ? Object.keys(truckData.faction_scoring).map(fid => {
+        const c = m.override?.[fid] || truckData.faction_scoring[fid];
+        return '<div style="margin-top:.5rem;"><strong>' + FACTION_TITLES[fid] + '</strong>: ' + c.goal + '<br>' +
+          Object.entries(c.scores).map(([k, vp]) => vp + ' VP ' + truckData.score_words[k]).join('. ') + '.</div>';
+      }).join('') : '';
+      return `
+        <div class="cc-form-section">
+          <label class="cc-label">🚚 Cargo Tiger Truck Mission (ready made)</label>
+          <select class="cc-input" onchange="pickTruckMission(this.value)">
+            <option value="">No truck: build a scenario below</option>
+            ${truckData.missions.map(x => `<option value="${x.id}" ${x.id === truckPick ? 'selected' : ''}>${x.name}</option>`).join('')}
+          </select>
+          ${m ? `<div style="font-size:.82rem;margin-top:.6rem;">
+            <p><em>${m.story}</em></p>
+            <ul>${m.rules.map(r => '<li>' + r + '</li>').join('')}</ul>
+            <p>6 rounds. Most Victory Points wins. Monster Rangers always play.</p>
+            ${cards}
+            <button class="cc-btn cc-btn-primary" style="margin-top:.8rem;" onclick="saveTruckMission()">
+              <i class="fa fa-cloud-upload"></i> Save for the Game Simulator</button>
+          </div>` : ''}
+        </div>`;
+    }
+
+    window.pickTruckMission = id => { truckPick = id; render(); };
+
+    window.saveTruckMission = async function() {
+      const m = truckData?.missions.find(x => x.id === truckPick);
+      if (!m) return;
+      if (!window.CC_STORAGE) { alert('Storage helper not loaded yet. Please wait a moment.'); return; }
+      const factions = ['monster_rangers', ...(m.required || ['shine_riders'])].map(id => ({ id, npc: false }));
+      const data = JSON.stringify({ version: '1.0', name: m.name, danger: 3, factions, pts: state.pointValue || 500,
+        scenario: { name: m.name, truck_mission: m.id }, timestamp: new Date().toISOString() });
+      try {
+        await window.CC_STORAGE.saveDocument(`SCN_${m.name.replace(/\s+/g, '_')}_${Date.now()}`, data, SCENARIO_FOLDER);
+        alert(m.name + ' is saved. Open the Game Simulator to play it.');
+      } catch (err) { alert('Save failed: ' + err.message); }
+    };
+
     function renderStep1_GameSetup() {
       return `
+        ${renderTruckMissions()}
         <!-- 1a: Game Mode — always visible -->
         <div class="cc-form-section">
           <label class="cc-label">Game Mode</label>
@@ -5061,6 +5113,17 @@ ${s.aftermath ? `<div class="print-section"><h4>Aftermath</h4><p>${s.aftermath}<
       try {
         const { json } = await window.CC_STORAGE.loadDocument(docId);
         const saved = JSON.parse(json);
+
+        if (saved.scenario?.truck_mission) {          // a ready-made truck mission
+          truckPick = saved.scenario.truck_mission;
+          state.scenario = null;
+          state.generated = false;
+          state.gameMode = state.gameMode || 'multiplayer';
+          state.currentStep = 1;
+          window.closeScenarioPanel();
+          render();
+          return;
+        }
 
         // Handle both v1.0 compact format and any older verbose saves.
         state.scenario         = saved.scenario;
