@@ -26,7 +26,7 @@
       name: 'Diablo', river: { v: 37, wide: 6 }, crossings: [[13, 'plank'], [35, 'ford']],
       big: [['building_town_hotel_like', 24, 15], ['building_town_civic_01', 14, 28],
             ['westbuild_brothel', 34, 27], ['feature_water_tower_wooden', 8, 14]],
-      rows: [[12, 8, 42], [29, 8, 42]], houses: 7, clutter: 10,
+      rows: [[12, 8, 42], [29, 8, 42]], houses: 3, clutter: 10,
     },
     'yults-arch': {
       name: "Yult's Arch", river: { v: 24, wide: 8 }, rail: 24, crossings: [[24, 'rail'], [8, 'ford']],

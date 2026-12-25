@@ -98,7 +98,7 @@
       if (id === 'dead_battery') {
         truck.speed = 0;
         parts = [[12, 30], [36, 30], [14, 18], [34, 16], [27, 33]].map(([u, v], i) =>
-          token(spot(u, v), { type: 'spare_parts', part: true, label: 'Spare Part ' + (i + 1) }));
+          token(spot(u, v), { type: 'spare_parts', part: true, label: 'Fuel Can ' + (i + 1) }));
       }
       if (id === 'sand_trap') truck.speed = 0;
       if (def.thief_speed) truck.speed = def.thief_speed;

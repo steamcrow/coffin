@@ -119,16 +119,16 @@
       "id": "dead_battery",
       "name": "Dead End",
       "map": "diablo",
-      "story": "The truck coughed twice and died. The parts to fix it are lying around the old breaker yard, and scavengers know what parts are worth.",
+      "story": "The truck coughed twice and died. The tank is bone dry. Fuel cans are lying around the old breaker yard, and scavengers know what fuel is worth.",
       "rules": [
-        "5 spare parts are scattered around the table.",
+        "5 fuel cans are scattered around the table.",
         "Rangers only need to carry 2 of them back to the truck.",
-        "Anyone else can carry a part off the table. It is gone for good.",
+        "Anyone else can carry a fuel can off the table. It is gone for good.",
         "An enemy next to the truck does not stop it."
       ],
       "override": {
         "monster_rangers": {
-          "goal": "Find 2 parts, then drive.",
+          "goal": "Find 2 fuel cans, then drive.",
           "scores": {
             "part_fitted": 2,
             "arrive": 8,
@@ -136,7 +136,7 @@
           }
         },
         "shine_riders": {
-          "goal": "Parts sell. So do crates.",
+          "goal": "Fuel sells. So do crates.",
           "scores": {
             "part_out": 2,
             "box_out": 2,
@@ -144,7 +144,7 @@
           }
         },
         "monsterology": {
-          "goal": "Take the parts, take the samples.",
+          "goal": "Take the fuel, take the samples.",
           "scores": {
             "part_out": 2,
             "box_out": 2,
@@ -152,7 +152,7 @@
           }
         },
         "liberty_corps": {
-          "goal": "Seize the parts as evidence.",
+          "goal": "Seize the fuel as evidence.",
           "scores": {
             "part_out": 2,
             "box_out": 2,
@@ -395,8 +395,8 @@
     "never_arrives": "if the truck never arrives",
     "tiger_out": "for each Cargo Tiger knocked out",
     "dug_out": "for digging the truck out",
-    "part_fitted": "for each part fitted",
-    "part_out": "for each part carried off the table",
+    "part_fitted": "for each fuel can poured in",
+    "part_out": "for each fuel can carried off the table",
     "recover": "for getting back behind the wheel",
     "drop": "for each delivery",
     "all_drops": "for making every delivery",

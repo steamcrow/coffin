@@ -1463,6 +1463,7 @@ console.log("🎮 Game Simulator loaded");
       drawUnits(ctx, timestamp);
       if (sim.groundLayer) drawRiverPart(ctx, sim.groundLayer.front);
       drawCarried(ctx);
+      drawGlows(ctx);
       drawSky(ctx, timestamp);
       drawFx(ctx, performance.now());
 
@@ -1476,7 +1477,7 @@ console.log("🎮 Game Simulator loaded");
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         state.objectives.forEach(obj => {
-          if (obj.gone || obj.carrier) return;
+          if (obj.gone || obj.carrier || obj.truck || itemArt(obj)) return;
           const scx = obj.x * sim.viewScale + sim.viewX;
           const scy = (MAP_SIZE - obj.y) * sim.viewScale + sim.viewY;
           const label = (obj.label || '').slice(0, 12);
@@ -1509,7 +1510,9 @@ console.log("🎮 Game Simulator loaded");
         const cy = MAP_SIZE - obj.y;
         const r  = GRID_PX * 1.2;
         ctx.save();
-        // Glow ring
+        // Things with a picture glow instead of wearing a ring and a name
+        if (!holder && (obj.truck || itemArt(obj))) drawGlow(ctx, obj, 1);
+        else {
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
         const owner = obj.controlled_by || (obj.truck && obj.carrier ? obj.carrier.split('::')[0] : null);
         ctx.strokeStyle = owner ? ((getFactionById(owner) || {}).color || '#ffd600') : 'rgba(255,214,0,0.6)';
@@ -1517,6 +1520,7 @@ console.log("🎮 Game Simulator loaded");
         ctx.setLineDash([6, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
+        }
         if (obj.truck) {
           const s = SPRITE_DRAW_SIZE * mapSpriteScale;
           ctx.fillStyle = 'rgba(44,20,14,0.4)';
@@ -1541,6 +1545,31 @@ console.log("🎮 Game Simulator loaded");
         // Label drawn in screen space so it's always readable
         // (must be outside the save/restore to use setTransform)
       });
+    }
+
+    // Soft pulsing light. Gold, or the owner's colour once someone holds it.
+    function drawGlow(ctx, obj, strength) {
+      const owner = obj.controlled_by || (obj.truck && obj.carrier ? obj.carrier.split('::')[0] : null);
+      const hex = (owner && (getFactionById(owner) || {}).color) || '#ffd600';
+      const clear = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#ffd600';
+      const pulse = 0.75 + 0.25 * Math.sin(performance.now() / 380);
+      const r = GRID_PX * (obj.truck ? 2.6 : 1.5);
+      const x = obj.x, y = MAP_SIZE - obj.y;
+      const light = ctx.createRadialGradient(x, y, 0, x, y, r);
+      light.addColorStop(0, clear);
+      light.addColorStop(1, clear + '00');
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = pulse * strength;
+      ctx.fillStyle = light;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Drawn again over the models, so a crowd can't hide the truck or a fuel can
+    function drawGlows(ctx) {
+      (state.objectives || []).filter(o => !o.gone && !o.carrier && itemArt(o)).concat(
+        (state.objectives || []).filter(o => !o.gone && o.truck)).forEach(o => drawGlow(ctx, o, 0.3));
     }
 
     function drawRuler(ctx) {
@@ -3578,7 +3607,7 @@ console.log("🎮 Game Simulator loaded");
     // Which picture an Objective uses: [on the ground, when carried]
     function itemArt(obj) {
       const t = obj.type + ' ' + obj.label;
-      if (/\b(oil|fuel)\b/i.test(t)) return ['fuel_can', 'fuel_can'];
+      if (obj.part || /\b(oil|fuel)\b/i.test(t)) return ['fuel_can', 'fuel_can'];
       if (!obj.carriable) return null;
       if (/doomshine/i.test(t)) return ['doomshine_barrel', 'doomshine_barrel'];
       if (/thyr/i.test(t)) return ['thyr_large', 'thyr_carried'];
