@@ -106,7 +106,7 @@
       "name": "Claim Salting",
       "cost": 0,
       "required": false,
-      "effect": "Bootboomers may place Claim Markers on Thyr or Buildings instead of extracting them. Claim Markers trigger on first enemy contact: 1 automatic hit + Suppressed.",
+      "effect": "Blast Jack may place Claim Markers on Thyr or Buildings instead of extracting them. Claim Markers trigger on first enemy contact: 1 automatic hit + Suppressed.",
       "keywords": ["trap", "claim", "sabotage", "denial"]
     },
     {
@@ -251,64 +251,6 @@
       ]
     },
     {
-      "name": "Bootboomers",
-      "faction": "Shine Riders",
-      "type": "Grunt",
-      "cost": 135,
-      "quality": 5,
-      "defense": 0,
-      "move": 6,
-      "range": 6,
-      "weapon": "Hidden Charges & Boot Pistol",
-      "weapon_properties": [
-        "blast"
-      ],
-      "composition": {
-        "per_points": 200
-      },
-      "abilities": [
-        "interact",
-        "demolition",
-        "gas_mask"
-      ],
-      "lore": "They 'mine' claims the old-fashioned way: by hiding charges in them and walking away. The Bootboomer's favourite phrase is 'their problem now.'",
-      "tactics": "Go forward early, salt as many objectives as possible, then abandon them. The traps do the rest. Salted Thyr or a salted building forces the enemy to either trigger the trap or give up contesting it — both outcomes work in your favour. Demolition can blow cover and open extraction paths for your Glowhands. Mounted lets them reach and salt objectives a round sooner.",
-      "unit_tags": ["trap", "interact", "denial", "sabotage", "grunt"],
-      "terrain_preferences": ["thyr_outcroppings", "buildings", "chokepoints", "ruins"],
-      "objective_keywords": ["claim_salt", "trap", "denial", "sabotage"],
-      "state_advantages": {
-        "good_in": ["Lawless", "Extracted", "Booming"],
-        "bad_in": ["Liberated"]
-      },
-      "special_scenarios": ["denial_mission", "sabotage", "claim_disruption"],
-      "special_mechanics": {
-        "salted_claim": "When this unit successfully Interacts with Thyr or a Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Bootboomer in play at a time."
-      },
-      "optional_upgrades": [
-        {
-          "name": "Sixguns",
-          "cost": 10,
-          "type": "Weapon",
-          "desc_short": "Replace sidearm with a brace of revolvers. Gain +1 die on ranged attacks up to 8\"."
-        },
-        {
-          "name": "Mounted",
-          "cost": 30,
-          "type": "Upgrade",
-          "desc_short": "Gain mounted: +4\" Move, Disengage after any attack. Cannot enter Tight Interior or Dense Rubble. Lost if dismounted.",
-          "stat_modifiers": { "move": 4 },
-          "grants_abilities": ["mounted"]
-        },
-        {
-          "name": "Doomshine Drunk",
-          "cost": 20,
-          "type": "Upgrade",
-          "desc_short": "Immune to Fear; auto-pass Morale. On any natural 1 during activation, stumble 1\" toward nearest enemy.",
-          "grants_abilities": ["doomshine_drunk"]
-        }
-      ]
-    },
-    {
       "name": "Scrapjack Looters",
       "faction": "Shine Riders",
       "type": "Specialist",
@@ -413,7 +355,7 @@
       "name": "Blast Jack",
       "faction": "Shine Riders",
       "type": "Specialist",
-      "cost": 145,
+      "cost": 160,
       "quality": 4,
       "defense": 1,
       "move": 6,
@@ -424,21 +366,23 @@
         "per_points": 300
       },
       "abilities": [
+        "interact",
         "demolition",
         "fearless",
         "gas_mask"
       ],
-      "lore": "Blast Jack carries more dynamite than sense. The Shine Riders love him for it. Everyone else has learned to keep their distance when he starts smiling.",
-      "tactics": "Use Demolition to destroy cover and open walls for extraction routes. Dynamite Blast panics nearby Monsters — a well-placed throw can redirect a monster away from your Glowhands entirely. Keep him behind cover; Volatile Cargo makes his death a danger to both sides, which most enemies will factor into their decisions. Mounted lets him reach demolition targets faster and escape before things get bad.",
-      "unit_tags": ["demolition", "explosive", "anti_terrain", "scare", "specialist"],
+      "lore": "Blast Jack carries more dynamite than sense. The Shine Riders love him for it. Everyone else has learned to keep their distance when he starts smiling. He also 'mines' claims the old-fashioned way: by hiding charges in them and walking away. His favourite phrase is 'their problem now.'",
+      "tactics": "Use Demolition to destroy cover and open walls for extraction routes. Dynamite Blast panics nearby Monsters — a well-placed throw can redirect a monster away from your Glowhands entirely. Keep him behind cover; Volatile Cargo makes his death a danger to both sides, which most enemies will factor into their decisions. He can also Interact: salt Thyr or a building with a Claim Marker so the enemy must trigger the trap or give it up. Mounted lets him reach targets faster and escape before things get bad.",
+      "unit_tags": ["demolition", "explosive", "anti_terrain", "scare", "specialist", "trap", "interact", "denial", "sabotage"],
       "terrain_preferences": ["buildings", "barricades", "ruins", "chokepoints"],
-      "objective_keywords": ["demolition", "path_clearing", "monster_disruption"],
+      "objective_keywords": ["demolition", "path_clearing", "monster_disruption", "claim_salt", "trap", "denial"],
       "state_advantages": {
         "good_in": ["Booming", "Extracted", "Lawless"],
         "bad_in": ["Strangewild"]
       },
       "special_scenarios": ["demolition_mission", "path_clearing", "monster_disruption"],
       "special_mechanics": {
+        "salted_claim": "When this unit successfully Interacts with Thyr or a Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Blast Jack in play at a time.",
         "scare_tactics": "When Blast Jack successfully hits with dynamite, all Monster units within 6\" of the blast must test Morale at -1 die. Failed tests cause those Monsters to move away from the blast center.",
         "volatile_cargo": "If Blast Jack is destroyed, roll 1d6. On 5-6, all units within 3\" take 1 automatic damage from exploding dynamite. Affects all factions including Shine Riders."
       },

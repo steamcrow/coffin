@@ -103,7 +103,7 @@
       "_id": "R-ABIL-G-SALTED-CLAIM",
       "timing": "main_action",
       "desc_short": "Trap Thyr or a Building.",
-      "desc_long": "When this unit successfully Interacts with Thyr or a Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Bootboomer in play at a time."
+      "desc_long": "When this unit successfully Interacts with Thyr or a Building, it may place a Claim Marker on it instead of extracting. The first non-Shine Rider unit to contact the marked feature suffers 1 automatic hit and becomes Suppressed until end of its next activation. Remove the marker after triggering. Limit: 1 Claim Marker per Blast Jack in play at a time."
     },
     "trojan_tower": {
       "group": "signature",

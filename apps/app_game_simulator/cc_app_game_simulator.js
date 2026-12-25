@@ -1879,12 +1879,19 @@ console.log("🎮 Game Simulator loaded");
     const sheets = {};
 
     // The unit's own sheet, or null (not there, or still loading).
+    // A model on horseback has its own sheet: <unit_name>_mounted.png
+    const isMounted = unit => !!unit && skillsOf(unit).has('mounted');
+
     function getSheet(unit) {
-      const name = skillKey(unit?.look || unit?.name || '');
+      let name = skillKey(unit?.look || unit?.name || '');
       if (!name) return null;
+      if (isMounted(unit)) {
+        const horse = name + '_mounted';
+        if (!sheets[horse]?.missing) name = horse;      // no rider art: use the walking one
+      }
       // A renamed version (Doomshine Thrallo) borrows the basic unit's picture.
       const base = skillKey(unit?.base || '');
-      if (base && base !== name && sheets[name]?.missing) return getSheet({ name: unit.base });
+      if (base && base !== name && sheets[name]?.missing) return getSheet({ name: unit.base, special: unit.special });
       if (!sheets[name]) {
         const img = new Image();
         sheets[name] = { img, ready: false };
@@ -1893,6 +1900,13 @@ console.log("🎮 Game Simulator loaded");
         img.src = SHEET_BASE + name + '.png';
       }
       return sheets[name].ready ? sheets[name].img : null;
+    }
+
+    // True while a picture for this unit may still arrive.
+    function stillLoading(unit) {
+      getSheet(unit);
+      return [skillKey(unit.look || unit.name), skillKey(unit.look || unit.name) + '_mounted', skillKey(unit.base || '')]
+        .some(n => sheets[n] && !sheets[n].ready && !sheets[n].missing);
     }
 
     const facing = (dx, dy) => Math.abs(dx) >= Math.abs(dy)
@@ -2113,13 +2127,14 @@ console.log("🎮 Game Simulator loaded");
         const frame = animName ? getSpriteFrame(animName, pos.frameIdx) : null;
         const sheet = getSheet(fighter(key).unit);
         if (sheet) {
+          const ringSize = isMounted(fighter(key).unit) ? half * 0.8 : half;
           ctx.beginPath();
-          ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.fillStyle = color + '33';
           ctx.fill();
           drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, half * 2);
           ctx.beginPath();
-          ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.strokeStyle = color;
           ctx.lineWidth   = 2;
           ctx.stroke();
@@ -4646,7 +4661,7 @@ console.log("🎮 Game Simulator loaded");
 
       const unit = fighter(unitKey(fid, uid))?.unit || getUnitById(getFactionById(fid), uid);
       getSheet(unit);   // start loading
-      if (skillKey(unit?.name || '') && sheets[skillKey(unit.name)]) {
+      if (skillKey(unit?.name || '')) {
         const draw = ts => {
           const el = document.getElementById('cc-sim-unit-preview');
           if (el !== previewCanvas) return;
@@ -4655,7 +4670,7 @@ console.log("🎮 Game Simulator loaded");
             const c = el.getContext('2d');
             c.clearRect(0, 0, el.width, el.height);
             drawSheetFrame(c, sheet, status === 'fighting' ? 'attack' : 'idle', 'front', ts, el.width / 2, el.height / 2, el.width);
-          } else if (!sheets[skillKey(unit.name)].missing) {
+          } else if (stillLoading(unit)) {
             _previewAnimId = requestAnimationFrame(draw);
             return;
           } else {
@@ -4664,7 +4679,7 @@ console.log("🎮 Game Simulator loaded");
           }
           _previewAnimId = requestAnimationFrame(draw);
         };
-        if (getSheet(unit) || !sheets[skillKey(unit.name)].missing) { _previewAnimId = requestAnimationFrame(draw); return; }
+        if (getSheet(unit) || stillLoading(unit)) { _previewAnimId = requestAnimationFrame(draw); return; }
       }
       if (!sim.spriteSheet || !sim.spriteData) return;
 
