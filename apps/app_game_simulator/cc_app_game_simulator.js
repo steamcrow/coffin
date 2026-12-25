@@ -1792,7 +1792,7 @@ console.log("🎮 Game Simulator loaded");
     // Draw a fighter, cutting away the parts hidden by anything standing in front of them.
     // A faint copy is left so you never lose track of who is back there.
     let hideCanvas = null;
-    function drawBehindTerrain(ctx, pos, half, covers, paint) {
+    function drawBehindTerrain(ctx, pos, half, covers, paint, ghost = 0.3) {
       const box = { x: pos.x - half - 70, y: pos.y - half - 70, w: (half + 70) * 2, h: (half + 70) * 2 };
       const k = Math.max(0.1, sim.viewScale);
       hideCanvas = hideCanvas || document.createElement('canvas');
@@ -1801,7 +1801,7 @@ console.log("🎮 Game Simulator loaded");
       off.setTransform(k, 0, 0, k, -box.x * k, -box.y * k);
       paint(off);
       ctx.save();
-      ctx.globalAlpha = 0.3;
+      ctx.globalAlpha = ghost;        // the faint copy that shows through (0 = none)
       ctx.drawImage(hideCanvas, box.x, box.y, box.w, box.h);
       ctx.restore();
       off.globalCompositeOperation = 'destination-out';
@@ -2615,7 +2615,8 @@ console.log("🎮 Game Simulator loaded");
         if (fallen) { m.x = fallen.x; m.y = MAP_SIZE - fallen.y; }
       });
       if (fallen && getFactionById(f.fid)?.isMonster) {
-        addMaterial('mort', fallen.x, fallen.y);
+        const ground = freeSpot(fallen.x, fallen.y);
+        addMaterial('mort', ground.x, ground.y);
         Object.assign(state.materials[state.materials.length - 1], {
           big: skillKey(f.unit.type) === 'titan',   // Titans leave more gore
           uses: MORT_TAKINGS, born: performance.now(),
@@ -3674,11 +3675,19 @@ console.log("🎮 Game Simulator loaded");
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'bold ' + Math.round(GRID_PX * 0.8) + 'px sans-serif';
+      const standing = (sim.mapData?.instances || []).map(terrainBox).filter(t => t && !t.flat);
       (state.materials || []).filter(m => !m.spent).forEach(m => {
         const carrier = m.holder && sim.unitPositions[m.holder];
         if (carrier) { m.x = carrier.x; m.y = MAP_SIZE - carrier.y; return; }
         const x = m.x, y = MAP_SIZE - m.y;
-        if (m.kind === 'mort' ? drawMortPool(ctx, m, x, y) : drawTokenArt(ctx, 'thyr_small', x, y)) return;
+        if (m.kind === 'mort') {                  // gore lies on the ground, never on a roof
+          const half = SPRITE_DRAW_SIZE * mapSpriteScale * (m.big ? 0.75 : 0.5);
+          const covers = coversFor(standing, { x, y }, half);
+          let drawn = true;
+          const paint = c => { drawn = drawMortPool(c, m, x, y); };
+          if (covers.length) drawBehindTerrain(ctx, { x, y }, half, covers, paint, 0); else paint(ctx);
+          if (drawn) return;
+        } else if (drawTokenArt(ctx, 'thyr_small', x, y)) return;
         ctx.fillStyle = m.kind === 'mort' ? '#e9dcc0' : m.kind === 'thyr' ? '#8cff4f' : '#4de3d0';
         ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#222';

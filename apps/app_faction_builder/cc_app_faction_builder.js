@@ -1552,6 +1552,80 @@ _loadNamesData();
       render();
     };
 
+    // ── RULES FOR THE PRINTED SHEET ─────────────────────────────────────
+    // Weapon words (Pierce, Blast...) and the key numbers live outside the ability dictionaries.
+    let _weaponRules = {}, _quickRef = '';
+    Promise.all(['100_weapon_properties.json', '05_quickstart.json'].map(f =>
+      fetch(ABILITY_BASE + f + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+    )).then(([weapons, quick]) => {
+      _weaponRules = weapons || {};
+      _quickRef = quick?.sections?.quick_reference?.desc_long || '';
+    });
+
+    const ruleSlug = name => String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    const wordOf = a => typeof a === 'string' ? a : (a?.name || '');
+
+    // The full unit from the faction file (the roster only keeps part of it)
+    const fullUnit = item => (state.factionData?.[state.currentFaction]?.units || [])
+      .find(u => u.name === item.unitName) || {};
+
+    // Exact matches only: a near-miss would print the wrong rule
+    function printEntry(name) {
+      const slug = ruleSlug(name), base = slug.replace(/_\d+(in)?$/, ''), flat = base.replace(/_/g, '');
+      return _abilityCache[slug] || _abilityCache[base] || _weaponRules[base] ||
+        _abilityCache[Object.keys(_abilityCache).find(k => k.replace(/_/g, '') === flat)] || null;
+    }
+
+    const upgradesOf = item => (item.config?.optionalUpgrades || []).concat(item.config?.supplemental || []);
+
+    function weaponWords(item) {
+      const u = fullUnit(item);
+      return (u.weapon_properties || []).concat(...(u.weapon_profiles || []).map(w => w.weapon_properties || []))
+        .map(wordOf).filter(w => w && !/^(melee|ranged)$/i.test(w));   // those two are just labels
+    }
+
+    function unitExtras(item) {
+      const u = fullUnit(item), line = (label, text) => '<div class="upgrades"><strong>' + esc(label) + ':</strong> ' + esc(text) + '</div>';
+      let html = '';
+      const weapon = item.weapon || u.weapon;
+      if (weapon) html += line('Weapon', weapon + (u.weapon_properties?.length ? ' (' + u.weapon_properties.map(p => displayName(wordOf(p))).join(', ') + ')' : ''));
+      upgradesOf(item).forEach(up => {
+        html += line(up.name, up.desc_long || up.desc_short || up.effect || up.desc || (up.grants_abilities || []).map(displayName).join(', '));
+      });
+      Object.entries(u.special_mechanics || {}).forEach(([key, text]) => {
+        if (typeof text === 'string') html += line(displayName(key), text);
+      });
+      return html + (u.weapon_profiles || u.awakening || u.communion ? '<div class="upgrades">' + renderExtraRules(u) + '</div>' : '');
+    }
+
+    // Every rule word used by the chosen units, each explained once
+    function printRules(roster) {
+      const words = new Map();
+      roster.forEach(item => {
+        const own = (item.abilities || []).concat(...upgradesOf(item).map(up => up.grants_abilities || []));
+        own.forEach(a => { const n = wordOf(a); if (n && !words.has(ruleSlug(n))) words.set(ruleSlug(n), { name: n, own: a }); });
+        weaponWords(item).forEach(n => { if (!words.has(ruleSlug(n))) words.set(ruleSlug(n), { name: n }); });
+      });
+      const defs = [], missing = [];
+      [...words.values()].sort((a, b) => a.name.localeCompare(b.name)).forEach(w => {
+        const entry = printEntry(w.name) || (w.own?.desc_short || w.own?.effect ? { desc_long: w.own.desc_short || w.own.effect } : null);
+        if (entry && (entry.desc_long || entry.desc_short)) defs.push({ name: w.name, entry }); else missing.push(displayName(w.name));
+      });
+      const features = (state.factionData?.[state.currentFaction]?.faction_features || []).filter(f => f.name && f.effect);
+      const faction = features.length ? '<div class="ability-defs-section"><h2>Faction rules</h2>' + features.map(f =>
+        '<div class="ability-def"><div class="ability-def-name">' + esc(f.name) + (f.required === false ? ' (optional)' : '') +
+        '</div><div class="ability-def-long">' + esc(f.effect) + '</div></div>').join('') + '</div>' : '';
+      return faction + '<div class="ability-defs-section"><h2>Rules for these units</h2><div class="ability-defs-grid">' +
+        defs.map(({ name, entry }) =>
+          '<div class="ability-def"><div class="ability-def-name">' +
+          (entry.timing ? '<span class="ability-def-timing">' + esc(entry.timing.replace(/_/g, ' ')) + '</span> ' : '') +
+          esc(displayName(name)) + '</div><div class="ability-def-long">' + esc(entry.desc_long || entry.desc_short) + '</div></div>'
+        ).join('') + '</div>' +
+        (missing.length ? '<div class="upgrades"><strong>No written rule yet:</strong> ' + esc(missing.join(', ')) + '</div>' : '') +
+        (_quickRef ? '<h2 style="margin-top:12px;">Key numbers</h2><div class="ability-def-long">' + esc(_quickRef) + '</div>' : '') +
+        '</div>';
+    }
+
     window.printRoster = function() {
       if (state.roster.length === 0) { alert('No units in roster to print!'); return; }
       const total       = calculateTotalCost();
@@ -1618,47 +1692,20 @@ _loadNamesData();
           '<div class="unit-type">' + esc(item.type) + '</div>' +
           (item.lore ? '<div class="lore">"' + esc(item.lore) + '"</div>' : '') +
           '<div class="stat-badges">' +
-            '<span class="stat-badge">Q ' + ps.quality + '+</span> ' +
-            '<span class="stat-badge">D ' + ps.defense + '+</span> ' +
+            '<span class="stat-badge">Q ' + ps.quality + '</span> ' +
+            '<span class="stat-badge">D ' + ps.defense + '</span> ' +
             '<span class="stat-badge">M ' + ps.move + '"</span> ' +
             '<span class="stat-badge">R ' + (ps.range === 0 ? '\u2013' : ps.range + '"') + '</span>' +
           '</div>' +
           (abilities.length > 0 ? '<div class="abilities">' + abilities.map(function(a){ var raw = typeof a === 'string' ? a : (a.name || ''); return '<span class="ability-tag">' + esc(displayName(raw)) + '</span>'; }).join('') + '</div>' : '') +
-          ((item.config && item.config.optionalUpgrades && item.config.optionalUpgrades.length > 0) ? '<div class="abilities">' + item.config.optionalUpgrades.map(function(u){ var n = esc(u.name); return '<span class="ability-tag" style="cursor:pointer;" onmouseover="showAbilityTooltip(\'' + n + '\', event)" onmouseout="hideAbilityTooltip()" onclick="event.stopPropagation(); showAbilityPanel(\'' + n + '\')">' + n + '</span>'; }).join('') + '</div>' : '') +
+          unitExtras(item) +
         '</div>' +
         '<div class="unit-right"><span class="unit-cost">' + item.totalCost + ' ₤</span></div>' +
       '</div>';
     }).join('')}
   </div>
 
-  ${(function() {
-    var seen = {};
-    var allAbilityNames = [];
-    state.roster.forEach(function(item) {
-      (item.abilities || []).forEach(function(a) {
-        var name = typeof a === 'string' ? a : (a.name || '');
-        if (name && !seen[name]) { seen[name] = true; allAbilityNames.push(name); }
-      });
-    });
-    var defs = [];
-    allAbilityNames.forEach(function(name) {
-      var entry = lookupAbility(name);
-      if (entry && (entry.desc_long || entry.desc_short)) defs.push({ name: name, entry: entry });
-    });
-    if (!defs.length) return '';
-    defs.sort(function(a, b) { return a.name.localeCompare(b.name); });
-    return '<div class="ability-defs-section"><h2>Ability Definitions</h2>' +
-      '<div class="ability-defs-grid">' +
-      defs.map(function(d) {
-        var timing = d.entry.timing ? '<span class="ability-def-timing">' + esc(d.entry.timing.replace(/_/g,' ')) + '</span> ' : '';
-        var friendlyName = esc(displayName(d.name));
-        return '<div class="ability-def">' +
-          '<div class="ability-def-name">' + timing + friendlyName + '</div>' +
-          (d.entry.desc_short ? '<div class="ability-def-short">' + esc(d.entry.desc_short) + '</div>' : '') +
-          (d.entry.desc_long  ? '<div class="ability-def-long">'  + esc(d.entry.desc_long)  + '</div>' : '') +
-        '</div>';
-      }).join('') + '</div></div>';
-  }())}
+  ${printRules(state.roster)}
 </body>
 </html>`;
 
