@@ -1793,10 +1793,14 @@ console.log("🎮 Game Simulator loaded");
     // A faint copy is left so you never lose track of who is back there.
     let hideCanvas = null;
     function drawBehindTerrain(ctx, pos, half, covers, paint, ghost = 0.3) {
-      const box = { x: pos.x - half - 70, y: pos.y - half - 70, w: (half + 70) * 2, h: (half + 70) * 2 };
       const k = Math.max(0.1, sim.viewScale);
+      // This spare canvas must line up exactly with the screen's own pixels.
+      // If it is off by part of a pixel, the model comes out blurry.
+      const left = Math.floor((pos.x - half - 70) * k + sim.viewX), top = Math.floor((pos.y - half - 70) * k + sim.viewY);
+      const size = Math.ceil((half + 70) * 2 * k) + 1;
+      const box = { x: (left - sim.viewX) / k, y: (top - sim.viewY) / k, w: size / k, h: size / k };
       hideCanvas = hideCanvas || document.createElement('canvas');
-      hideCanvas.width = Math.ceil(box.w * k); hideCanvas.height = Math.ceil(box.h * k);
+      hideCanvas.width = size; hideCanvas.height = size;
       const off = hideCanvas.getContext('2d');
       off.setTransform(k, 0, 0, k, -box.x * k, -box.y * k);
       paint(off);
@@ -3664,7 +3668,8 @@ console.log("🎮 Game Simulator loaded");
         const pos = sim.unitPositions[key];
         if (!pos) return;
         const n = count[key] = (count[key] || 0) + 1;   // a second item goes on the other side
-        const x = pos.x + (n % 2 ? 1 : -1) * size * 0.4, y = pos.y + size * 0.15;
+        const horse = isMounted(fighter(key)?.unit);    // horses are big: hang things lower and wider
+        const x = pos.x + (n % 2 ? 1 : -1) * size * (horse ? 0.6 : 0.4), y = pos.y + size * (horse ? 0.45 : 0.15);
         if (drawTokenArt(ctx, name, x, y, 0.6)) return;
         ctx.fillStyle = colour;
         ctx.beginPath(); ctx.arc(x, y, GRID_PX * 0.4, 0, Math.PI * 2); ctx.fill();
