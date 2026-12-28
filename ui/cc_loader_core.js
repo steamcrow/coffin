@@ -15,124 +15,24 @@ console.log('[FIRE] cc_loader_core.js EXECUTING \u2014 LAYER 3');
   }
   window.CC_MASTER_BOOTED = true;
 
-  //
-  (function patchBootstrapDropdownAutoClose() {
-    if (window._ccDropdownPatchInstalled) return;
-    window._ccDropdownPatchInstalled = true;
-
-    function coerceConfig(config) {
-      if (config && config.autoClose == null) config.autoClose = true;
-      return config;
-    }
-
-    function fixEl(el) {
-      if (!el || !el.getAttribute) return;
-      var v = el.getAttribute('data-bs-auto-close');
-      if (v === 'null' || v === null || v === '') {
-        el.setAttribute('data-bs-auto-close', 'true');
-      }
-    }
-
-    function fixDOM() {
-      document.querySelectorAll('[data-bs-toggle="dropdown"],[data-bs-auto-close]').forEach(fixEl);
-    }
-
-    function patchPrototype() {
-      var BS = window.bootstrap;
-      if (!BS || !BS.Dropdown || !BS.Dropdown.prototype) return false;
-      var proto = BS.Dropdown.prototype;
-      if (proto._ccAutoClosePatch) return true;
-      proto._ccAutoClosePatch = true;
-
-      var origGetConfig = proto._getConfig;
-      proto._getConfig = function (config) {
-        if (this._element) fixEl(this._element);
-        coerceConfig(config);
-        return origGetConfig.call(this, config);
+  // Odoo's menu can crash on hover: Bootstrap gets autoClose "null".
+  // Odoo calls it window.Dropdown, so look there as well as window.bootstrap.
+  (function fixOdooMenuHover() {
+    function patch() {
+      var D = (window.bootstrap && window.bootstrap.Dropdown) || window.Dropdown;
+      var proto = D && D.prototype;
+      if (!proto || !proto._typeCheckConfig || proto._ccPatched) return;
+      var check = proto._typeCheckConfig;
+      proto._typeCheckConfig = function (config) {
+        if (config && config.autoClose == null) config.autoClose = true;
+        return check.apply(this, arguments);
       };
-
-      if (typeof proto._typeCheckConfig === 'function' && !proto._ccTypeCheckOwnPatch) {
-        proto._ccTypeCheckOwnPatch = true;
-        var origOwnTypeCheck = proto._typeCheckConfig;
-        proto._typeCheckConfig = function (config) {
-          coerceConfig(config);
-          return origOwnTypeCheck.call(this, config);
-        };
-      }
-
-      var BaseProto = Object.getPrototypeOf(proto);
-      if (BaseProto && typeof BaseProto._typeCheckConfig === 'function' && !BaseProto._ccTypeCheckPatch) {
-        BaseProto._ccTypeCheckPatch = true;
-        var origBaseTypeCheck = BaseProto._typeCheckConfig;
-        BaseProto._typeCheckConfig = function (config) {
-          coerceConfig(config);
-          return origBaseTypeCheck.call(this, config);
-        };
-      }
-
-      if (typeof BS.Dropdown.getOrCreateInstance === 'function' && !BS.Dropdown._ccGoCI) {
-        BS.Dropdown._ccGoCI = true;
-        var origGoCI = BS.Dropdown.getOrCreateInstance;
-        BS.Dropdown.getOrCreateInstance = function (el, config) {
-          if (el) fixEl(el);
-          coerceConfig(config);
-          return origGoCI.call(this, el, config);
-        };
-      }
-
-      return true;
+      proto._ccPatched = true;
     }
-
-    fixDOM();
-
-    if (!patchPrototype()) {
-      var _att = 0;
-      var _iv = setInterval(function () {
-        _att++;
-        fixDOM();
-        if (patchPrototype() || _att > 40) clearInterval(_iv);
-      }, 150);
-    }
-
-    if (window.MutationObserver) {
-      new MutationObserver(function (mutations) {
-        mutations.forEach(function (m) {
-          m.addedNodes.forEach(function (node) {
-            if (node.nodeType !== 1) return;
-            fixEl(node);
-            if (node.querySelectorAll) node.querySelectorAll('[data-bs-toggle="dropdown"],[data-bs-auto-close]').forEach(fixEl);
-          });
-        });
-        patchPrototype();
-      }).observe(document.documentElement, { childList: true, subtree: true });
-    }
-
-    setInterval(function () {
-      fixDOM();
-      var BS = window.bootstrap;
-      if (BS && BS.Dropdown && BS.Dropdown.prototype && !BS.Dropdown.prototype._ccAutoClosePatch) {
-        console.log('[CC] Bootstrap replaced \u2014 re-patching Dropdown');
-        patchPrototype();
-      }
-    }, 30000);
-  }());
-
-  window.addEventListener('unhandledrejection', function (e) {
-    var msg = e.reason && (e.reason.message || String(e.reason));
-    if (msg && msg.indexOf('autoClose') !== -1) {
-      e.preventDefault();
-      console.warn('[CC] Suppressed Bootstrap autoClose conflict:', msg);
-    }
-  });
-
-  window.addEventListener('error', function (e) {
-    var msg = e.message || '';
-    if (msg.indexOf('autoClose') !== -1) {
-      e.preventDefault();
-      console.warn('[CC] Suppressed Bootstrap autoClose conflict:', msg);
-      return true;
-    }
-  }, true);
+    patch();
+    // Odoo may load Bootstrap after us, so try again the moment the mouse moves over anything.
+    document.addEventListener('mouseover', patch, true);
+  })();
 
   //
   var UI_CSS_URL    = 'https://raw.githubusercontent.com/steamcrow/coffin/main/ui/cc_ui.css';
