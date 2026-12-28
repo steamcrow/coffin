@@ -36,7 +36,7 @@
   //                    Lower  = lens looks more like the BG (less magnification).
   //
   var BG_ZOOM_OFFSET  = -0.2;  // ── TUNE 1: BG overview zoom (-0.5 = very zoomed out, 0 = fill)
-  var LENS_ZOOM_EXTRA =  1.9;  // ── TUNE 2: Lens detail zoom offset (1.0 = mild, 3.0 = strong)
+  var LENS_ZOOM_EXTRA =  1.2;  // ── TUNE 2: Lens detail zoom offset (1.0 = mild, 3.0 = strong)
 
   var MIN_LOADER_MS = 1500;    // ── TUNE 3: Loader minimum display time in milliseconds
 
@@ -1084,6 +1084,23 @@
       });
     }
 
+    // Names on the black and white background map, read from the places file.
+    function buildOverviewNames() {
+      (locationsDoc.locations || []).forEach(function (loc) {
+        var b = HITBOXES[loc.id];
+        if (!b) return;
+        window.L.marker([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], {
+          icon: window.L.divIcon({
+            className: "",
+            html: '<div style="transform:translate(-50%,-50%);white-space:nowrap;font:800 11px sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000">' + (loc.name || loc.id) + "</div>",
+            iconSize: [0, 0]
+          }),
+          interactive: false,
+          keyboard: false
+        }).addTo(bgMap);
+      });
+    }
+
     // ── Init / load ───────────────────────────────────────────────────────
     function init() {
       // Re-hide everything synchronously before any async work.
@@ -1211,6 +1228,7 @@
           // Build hitboxes AFTER applyView — Leaflet positions permanent tooltips
           // at bind time, so the map must have a view set or they all stack at [0,0].
           buildHitboxes();
+          buildOverviewNames();
 
           // ── Wait for all images to actually finish downloading ────────
           // Leaflet fires a 'load' event on the imageOverlay once its <img>
