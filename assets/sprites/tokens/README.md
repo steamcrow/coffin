@@ -13,3 +13,8 @@ Square frames side by side (1 or 4), see-through background.
 | fuel_can.png | Royal Oil objective |
 | crate_pile.png / crate.png | Supply objective / carried crate |
 | doomshine_barrel.png | Doomshine Barrels objective |
+| ingot_pile.png / silver_ingot.png | Silver objective / carried (4 frames) |
+| coal_bin.png | Coal and train objectives |
+| spare_parts.png | Machines and wrecks |
+| cask.png | Water and fouled stores |
+| magic_circle.png | Ritual sites and artifacts (32 px) |

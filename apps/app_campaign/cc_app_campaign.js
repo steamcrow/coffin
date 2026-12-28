@@ -373,7 +373,7 @@
 
     const budget = id => id === RABBLE.id ? 400 : Math.min(800, camp.factions.find(f => f.id === id).money);   // army limit
     battleApp.mount(battleBox.lastChild, { campaign: {
-      place: Object.keys(places).find(id => places[id] === placeName), placeName, attacker: atk, defender: def,
+      place: Object.keys(places).find(id => places[id] === placeName), placeName, attacker: atk, defender: def, kind: region(regionId).type,
       points: { [atk]: budget(atk), [def]: budget(def) },
       onResult(winner) {
         closeBattle();

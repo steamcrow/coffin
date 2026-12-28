@@ -1532,7 +1532,7 @@ console.log("🎮 Game Simulator loaded");
         const r  = GRID_PX * 1.2;
         ctx.save();
         // Things with a picture glow instead of wearing a ring and a name
-        if (!holder && (obj.truck || itemArt(obj))) drawGlow(ctx, obj, 1);
+        if (!holder && (obj.truck || itemArt(obj))) drawGlow(ctx, obj, isQuiet(obj) ? 0.3 : 1);
         else {
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
         const owner = obj.controlled_by || (obj.truck && obj.carrier ? obj.carrier.split('::')[0] : null);
@@ -1549,7 +1549,11 @@ console.log("🎮 Game Simulator loaded");
           if (drawTokenArt(ctx, 'cargo_truck', cx, cy, 1, obj.facing)) { ctx.restore(); return; }
         }
         const art = itemArt(obj);
-        if (art && !holder) itemShadow(ctx, cx, cy + SPRITE_DRAW_SIZE * mapSpriteScale * 0.34, SPRITE_DRAW_SIZE * mapSpriteScale * 0.8);
+        if (art && !holder && art[0] !== 'magic_circle') {
+          const s = SPRITE_DRAW_SIZE * mapSpriteScale, px = s / 16, feet = ART_FEET[art[0]];
+          if (feet) itemShadow(ctx, cx - feet[1] * px * 0.1, cy + (feet[0] - 9.5) * px, feet[1] * px * 0.8);
+          else itemShadow(ctx, cx, cy + s * 0.34, s * 0.8);
+        }
         if (art && (holder || drawTokenArt(ctx, art[0], cx, cy))) { ctx.restore(); return; }
         // Flag pole
         ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 2;
@@ -1590,7 +1594,7 @@ console.log("🎮 Game Simulator loaded");
 
     // Drawn again over the models, so a crowd can't hide the truck or a fuel can
     function drawGlows(ctx) {
-      (state.objectives || []).filter(o => !o.gone && !o.carrier && itemArt(o)).concat(
+      (state.objectives || []).filter(o => !o.gone && !o.carrier && itemArt(o) && !isQuiet(o)).concat(
         (state.objectives || []).filter(o => !o.gone && o.truck)).forEach(o => drawGlow(ctx, o, 0.3));
     }
 
@@ -3614,12 +3618,23 @@ console.log("🎮 Game Simulator loaded");
     // Square frames side by side (1 or 4). 16 px = the size of a normal model.
     // Until a picture loads, the plain lettered circle shows.
     const tokenArt = {};
+    const ART_BOOST = 6;
+    // Where each new picture touches the ground: [bottom row, width] in art pixels.
+    const ART_FEET = { ingot_pile: [13, 13], cask: [15, 11], coal_bin: [14, 15], spare_parts: [13, 15] };
     function drawTokenArt(ctx, name, x, y, shrink, frame) {
       let a = tokenArt[name];
       if (!a) {
         const img = new Image();
         a = tokenArt[name] = { img, ready: false };
-        img.onload = () => { a.ready = img.naturalWidth % img.naturalHeight === 0; };
+        img.onload = () => {
+          a.ready = img.naturalWidth % img.naturalHeight === 0;
+          // A big sharp copy, so pixels stay even when the table is zoomed out.
+          a.big = document.createElement('canvas');
+          a.big.width = img.naturalWidth * ART_BOOST; a.big.height = img.naturalHeight * ART_BOOST;
+          const g = a.big.getContext('2d');
+          g.imageSmoothingEnabled = false;
+          g.drawImage(img, 0, 0, a.big.width, a.big.height);
+        };
         img.src = SHEET_BASE + 'tokens/' + name + '.png';
       }
       if (!a.ready) return false;
@@ -3627,8 +3642,10 @@ console.log("🎮 Game Simulator loaded");
       const n = frame === undefined ? Math.floor(performance.now() / 220) : frame;
       const size = SPRITE_DRAW_SIZE * mapSpriteScale * c / 16 * (shrink || 1);
       ctx.save();
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(a.img, (n % frames) * c, 0, c, c, x - size / 2, y - size / 2, size, size);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      const b = c * ART_BOOST;
+      ctx.drawImage(a.big, (n % frames) * b, 0, b, b, x - size / 2, y - size / 2, size, size);
       ctx.restore();
       return true;
     }
@@ -3654,15 +3671,39 @@ console.log("🎮 Game Simulator loaded");
       return drawTokenArt(ctx, 'mort_shimmer_' + look, x, y, size);
     }
 
-    // Which picture an Objective uses: [on the ground, when carried]
+    // Which picture an Objective uses: [on the ground, when carried].
+    // First match wins. Only people keep the flag and name.
+    const ITEM_LOOKS = [
+      [/\b(oil|fuel)\b/i,                             'fuel_can'],
+      [/doomshine/i,                                  'doomshine_barrel'],
+      [/thyr/i,                                       'thyr_large', 'thyr_carried'],
+      [/silver|ingot|\blead\b|\bore\b|loot/i,           'ingot_pile', 'silver_ingot'],
+      [/crate|suppl|cargo/i,                          'crate_pile', 'crate'],
+      [/coal|train/i,                                 'coal_bin'],
+      [/engine|machin|generator|derail|wreck|parts/i, 'spare_parts'],
+      [/cask|contamin|foul|water/i,                   'cask'],
+      [/ritual|sanctuary|altar|artifact|circle/i,     'magic_circle'],
+    ];
+    const PEOPLE = /informant|civilian|hostage|captive|prisoner|prison|ally|animal/i;
+    // Objectives with no telling name. In a campaign battle they match the region.
+    const REGION_LOOKS = {
+      Mine: ['ingot_pile'], Town: ['crate_pile', 'cask', 'coal_bin'], Thyr: ['thyr_large'],
+      Ruin: ['magic_circle'], Wilds: ['spare_parts', 'cask', 'crate_pile'],
+    };
+    const ANY_LOOKS = ['crate_pile', 'ingot_pile', 'spare_parts', 'coal_bin', 'cask'];
+    // These get only a soft glow underneath, so the picture stays easy to see.
+    const QUIET_LOOKS = ['ingot_pile', 'coal_bin', 'spare_parts', 'cask', 'magic_circle'];
+    const isQuiet = obj => !obj.truck && QUIET_LOOKS.includes((itemArt(obj) || [])[0]);
+
     function itemArt(obj) {
       const t = obj.type + ' ' + obj.label;
-      if (obj.part || /\b(oil|fuel)\b/i.test(t)) return ['fuel_can', 'fuel_can'];
-      if (!obj.carriable) return null;
-      if (/doomshine/i.test(t)) return ['doomshine_barrel', 'doomshine_barrel'];
-      if (/thyr/i.test(t)) return ['thyr_large', 'thyr_carried'];
-      if (/crate|suppl/i.test(t)) return ['crate_pile', 'crate'];
-      return null;
+      if (obj.part) return ['fuel_can', 'fuel_can'];
+      if (obj.truck || PEOPLE.test(t)) return null;
+      const found = ITEM_LOOKS.find(([words]) => words.test(t));
+      if (found) return [found[1], found[2] || found[1]];
+      const looks = REGION_LOOKS[battle?.kind] || ANY_LOOKS;
+      const look = looks[(Number(String(obj.id).replace(/\D/g, '')) || 0) % looks.length];
+      return [look, look === 'ingot_pile' ? 'silver_ingot' : look === 'crate_pile' ? 'crate' : look];
     }
 
     // Things being carried are drawn on top of the model that has them.
