@@ -241,6 +241,14 @@
       "desc_short": "Breathed the storm. Immune to it.",
       "desc_long": "Passive. This unit breathed in the Corruption Storm. It ignores Coffin Cough, storm gas and all other effects of the storm. It never needs goggles or a gas mask."
     },
+    "blotto_burst": {
+      "group": "signature",
+      "word": "Blast",
+      "_id": "R-ABIL-D-BLOTTO-BURST",
+      "timing": "passive",
+      "desc_short": "Runs at crowds and bursts.",
+      "desc_long": "Passive. This unit must move at the biggest group of enemies. When it touches an enemy, or is taken out, it bursts. Roll a die for every other model within 3\": on 3+ it takes 1 damage. It leaves caustic sludge 2\" around the spot for the rest of the game. Roll a die for any model that ends its turn in the sludge: on 1 to 3 it takes 1 damage. Flying models ignore sludge."
+    },
     "gas_mask": {
       "group": "shared",
       "word": "Immune (type)",

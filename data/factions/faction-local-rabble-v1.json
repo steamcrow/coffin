@@ -56,6 +56,25 @@
       "composition": {
         "per_points": 400
       }
+    },
+    {
+      "id": "blotto_burster",
+      "name": "Blotto Burster",
+      "type": "standard",
+      "quality": 2,
+      "defense": 1,
+      "move": 7,
+      "range": 0,
+      "cost": 85,
+      "abilities": [
+        "blotto_burst",
+        "fearless",
+        "storm_breathed"
+      ],
+      "lore": "A Poisonfolk gone far past Stormed. Hates monsters, humans and everyone else.",
+      "composition": {
+        "per_points": 200
+      }
     }
   ],
   "lore": "The Corruption Storm did not take the Canyon Folk's wits or their work. It turned up their worst impulses: suspicion, greed, cruelty, territorialism, paranoia and aggression. The Poisonfolk still farm, mine, run saloons, rob trains, collect taxes and govern towns. They have families and ambitions. Kindness, patience and reason are losing. They are not one side: their towns fight each other as readily as they fight Liberty, Monsters or Monster Rangers."

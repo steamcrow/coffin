@@ -43,7 +43,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Not a player: they only defend regions nobody owns.
   const RABBLE = { id: 'local_rabble', name: 'Poisonfolk', color: '#a1887f' };
-  const RABBLE_UNITS = 'Poisonfolk Rabble Ł25: Quality 1, Defense 1, Move 5, Range 6.<br>Poisonfolk Soured Ł65: Quality 2, Defense 2, Move 6, Range 12.<br>Poisonfolk Stormed Ł110: Quality 3, Defense 2, Move 6, Range 12, Pierce.<br>All are Storm-Breathed: the storm cannot hurt them.';
+  const RABBLE_UNITS = 'Poisonfolk Rabble Ł25: Quality 1, Defense 1, Move 5, Range 6.<br>Poisonfolk Soured Ł65: Quality 2, Defense 2, Move 6, Range 12.<br>Poisonfolk Stormed Ł110: Quality 3, Defense 2, Move 6, Range 12, Pierce.<br>Blotto Burster Ł85: Quality 2, Defense 1, Move 7. Runs at crowds and bursts, leaving caustic sludge.<br>All are Storm-Breathed: the storm cannot hurt them.';
   const faction = id => id === RABBLE.id ? RABBLE : FACTIONS.find(f => f.id === id);
   const region = id => regions.find(r => r.id === id);
   const inPlay = id => !!camp.regions[id];

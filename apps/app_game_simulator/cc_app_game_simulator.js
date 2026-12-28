@@ -1480,6 +1480,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.restore();
       drawRuler(ctx);
       drawObjectives(ctx);
+      drawSludge(ctx);
       drawMaterials(ctx);
       drawUnits(ctx, timestamp);
       if (sim.groundLayer) drawRiverPart(ctx, sim.groundLayer.front);
@@ -2061,6 +2062,7 @@ console.log("🎮 Game Simulator loaded");
         if (!f || !f.st.out) return;
         const sheet = getSheet(f.unit);
         const size = SPRITE_DRAW_SIZE * mapSpriteScale * sheetScale(sheet);
+        if (isBurster(f.unit)) { drawBoom(ctx, pos, timestamp - pos.fellAt); return; }
         const paint = c => {
           if (sheet) drawSheetFrame(c, faded(sheet), 'fall', pos.face, timestamp - pos.fellAt, pos.x, pos.y, size);
           else drawBody(c, key.split('::')[0], pos, size);
@@ -2636,6 +2638,11 @@ console.log("🎮 Game Simulator loaded");
           near.forEach(x => damageUnit(x.key, 1));
         }, 0);
       }
+      // A Blotto Burster goes off however it is taken out
+      if (f.skills.has('blotto_burst') && f.pos) {
+        f.pos.byChoice = sim.actor === sideOf(key);
+        setTimeout(() => burst(f), 0);
+      }
       scoreKill(f.st.ghoul ? f.st.turned : f.fid, f.st.ghoul);
       const fallen = f.pos && P(f.pos);
       (state.materials || []).filter(m => m.holder === key).forEach(m => {
@@ -3122,7 +3129,82 @@ console.log("🎮 Game Simulator loaded");
 
     // One unit's turn: two actions.
     // spent = what was already used (walking onto the table is one Move).
+    // ── BLOTTO BURSTER ──────────────────────────────────────────────────────
+    // Runs at the biggest crowd of enemies and bursts. Also bursts when taken out.
+    const BURST_INCHES = 3, SLUDGE_INCHES = 2;
+    const isBurster = unit => !!unit && skillsOf(unit).has('blotto_burst');
+
+    function burst(f) {
+      const near = inBlast(f, BURST_INCHES);
+      const at = P(f.pos);
+      (state.sludge = state.sludge || []).push({ x: at.x, y: at.y });
+      simLog('💥 ' + f.unit.name + ' bursts!', 'combat');
+      near.forEach(x => { if (d6() >= 3) damageUnit(x.key, 1); });
+    }
+
+    function bursterTurn(f) {
+      const speed = (f.unit.move || 0);
+      for (let action = 0; action < 2 && !getUnitState(f.fid, f.uid).out; action++) {
+        const foes = onTable().filter(x => !x.st.out && sideOf(x.key) !== sideOf(f.key));
+        if (!foes.length) break;
+        // most enemies packed together; the nearest one if it is a tie
+        const crowd = x => foes.filter(y => inchesBetween(x.pos, y.pos) <= BURST_INCHES).length;
+        const goal = foes.sort((a, b) => crowd(b) - crowd(a) || inchesBetween(f.pos, a.pos) - inchesBetween(f.pos, b.pos))[0];
+        const touching = () => foes.some(x => inchesBetween(f.pos, x.pos) <= 1);
+        if (!touching() && !f.st.pinned) {
+          const step = moveUnitToward(f.key, P(goal.pos).x, P(goal.pos).y, speed);
+          if (step) simLog(f.unit.name + ' charges the crowd (' + step + '").', 'move');
+        }
+        if (touching()) damageUnit(f.key, getUnitState(f.fid, f.uid).quality);
+      }
+      updateControl();
+      setTimeout(() => { if (f.pos.status !== 'routed') f.pos.status = 'idle'; }, 500);
+    }
+
+    // Ending a turn in sludge can hurt.
+    function sludgeCheck(key) {
+      const f = fighter(key);
+      if (!f || !f.pos || f.st.out || f.skills.has('flying')) return;
+      const inside = (state.sludge || []).some(s => inchesBetween(f.pos, s) <= SLUDGE_INCHES);
+      if (inside && d6() <= 3) { simLog(f.unit.name + ' is burned by the sludge!', 'combat'); damageUnit(key, 1); }
+    }
+
+    function drawSludge(ctx) {
+      (state.sludge || []).forEach(s => {
+        ctx.save();
+        ctx.fillStyle = 'rgba(40, 190, 110, .45)';
+        ctx.strokeStyle = 'rgba(20, 90, 55, .9)'; ctx.lineWidth = 6;
+        ctx.beginPath();   // a 2" circle looks squashed on the slanted table
+        ctx.ellipse(s.x, s.y, SLUDGE_INCHES * INCH_X * Math.SQRT2, SLUDGE_INCHES * INCH_Y * Math.SQRT2, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // The burst: a strip of 9 pictures, 32 px each (top row right, bottom row left).
+    // It plays once and the last picture, the splat, stays.
+    const boomImages = {};
+    function drawBoom(ctx, pos, since) {
+      const name = pos.byChoice ? 'blotto_burster_attack_boom' : 'blotto_burster_death_boom';
+      if (!boomImages[name]) { boomImages[name] = new Image(); boomImages[name].src = SHEET_BASE + name + '.png'; }
+      const img = boomImages[name];
+      if (!img.complete || !img.naturalWidth) return;
+      const frame = Math.max(0, Math.min(8, Math.floor(since / 140)));
+      const size = SPRITE_DRAW_SIZE * mapSpriteScale * 2;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, frame * 32, pos.face === 'left' ? 32 : 0, 32, 32, pos.x - size / 2, pos.y - size / 2, size, size);
+      ctx.restore();
+    }
+
     function simulateActivation(fid, uid, spent) {
+      const f = fighter(unitKey(fid, uid));
+      if (f && f.pos && !f.st.out && isBurster(f.unit)) { sim.actor = sideOf(f.key); bursterTurn(f); }
+      else normalActivation(fid, uid, spent);
+      sludgeCheck(unitKey(fid, uid));
+    }
+
+    function normalActivation(fid, uid, spent) {
       const key = unitKey(fid, uid);
       const f   = fighter(key);
       if (!f || !f.pos || f.st.out) return;
@@ -3320,6 +3402,7 @@ console.log("🎮 Game Simulator loaded");
     // Scenario caches: 2 Mort and 2 Pearls near the middle of the table.
     function placeMaterials() {
       state.materials = [];
+      state.sludge = [];
       // The Great Working needs THYR. If the Scenario placed none, drop one at random.
       if (bishopOn() && !(state.objectives || []).some(o => o.carriable && /thyr/i.test(o.type + ' ' + o.label))) {
         const s = freeSpot(MAP_SIZE / 2 + (Math.random() * 16 - 8) * GRID_PX, MAP_SIZE / 2 + (Math.random() * 10 - 5) * GRID_PX);
