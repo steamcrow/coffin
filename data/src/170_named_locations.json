@@ -75,12 +75,7 @@
       "notes": [
         "The biggest boomtown in the Canyon. Every vile soul passes through Diablo, if they're lucky."
       ],
-      "hitbox": [
-        505,
-        1652,
-        716,
-        1918
-      ],
+      "hitbox": [532, 1491, 682, 1671],
       "region": "devils-tail"
     },
     {
@@ -138,12 +133,7 @@
       "notes": [
         "Hidden Monster Rangers headquarters. Liberty does not know where it is."
       ],
-      "hitbox": [
-        2727,
-        2051,
-        2822,
-        2142
-      ],
+      "hitbox": [2788, 1981, 2938, 2161],
       "region": "coffin-reach"
     },
     {
@@ -200,12 +190,7 @@
       "notes": [
         "Liberty Corps stronghold. High weapons density. Combat-ready location."
       ],
-      "hitbox": [
-        3380,
-        1203,
-        3601,
-        1411
-      ],
+      "hitbox": [3277, 1191, 3427, 1371],
       "region": "plunder-gate"
     },
     {
@@ -269,12 +254,7 @@
       "notes": [
         "Silver boom town going bust. Claim-jumping and extraction conflict."
       ],
-      "hitbox": [
-        2887,
-        1284,
-        3121,
-        1567
-      ],
+      "hitbox": [2955, 1196, 3105, 1376],
       "region": "plunder-gate"
     },
     {
@@ -340,12 +320,7 @@
       "notes": [
         "Trade hub. Water and food drive objectives here."
       ],
-      "hitbox": [
-        1102,
-        1782,
-        1280,
-        2029
-      ],
+      "hitbox": [1074, 1617, 1224, 1797],
       "region": "the-riverlands"
     },
     {
@@ -408,12 +383,7 @@
       "notes": [
         "Doomshine trade node. Wet terrain. Crocodile pressure."
       ],
-      "hitbox": [
-        1175,
-        2501,
-        1386,
-        2767
-      ],
+      "hitbox": [1192, 2546, 1342, 2726],
       "region": null
     },
     {
@@ -474,12 +444,7 @@
       "notes": [
         "Primary livestock location. Pack animal objectives natural here."
       ],
-      "hitbox": [
-        2172,
-        2112,
-        2332,
-        2396
-      ],
+      "hitbox": [2242, 2171, 2392, 2351],
       "region": "cattle-flats"
     },
     {
@@ -540,12 +505,7 @@
       "notes": [
         "Finance and gambling hub. Gildren and covert objectives."
       ],
-      "hitbox": [
-        1185,
-        1898,
-        1396,
-        2176
-      ],
+      "hitbox": [1319, 1997, 1469, 2177],
       "region": "the-riverlands"
     },
     {
@@ -594,12 +554,7 @@
       "notes": [
         "Landmark. Violent history."
       ],
-      "hitbox": [
-        934,
-        1504,
-        1026,
-        1592
-      ],
+      "hitbox": [934, 1413, 1084, 1593],
       "region": "devils-tail"
     },
     {
@@ -660,12 +615,7 @@
       "notes": [
         "Lawless zone. Contraband and ammunition objectives."
       ],
-      "hitbox": [
-        1452,
-        1968,
-        1644,
-        2194
-      ],
+      "hitbox": [1446, 1962, 1596, 2142],
       "region": "the-riverlands"
     },
     {
@@ -730,12 +680,7 @@
       "notes": [
         "Salvage and repair node. Spare parts objectives."
       ],
-      "hitbox": [
-        1694,
-        1071,
-        1852,
-        1427
-      ],
+      "hitbox": [1663, 1009, 1813, 1189],
       "region": "dome-mesa"
     },
     {
@@ -791,12 +736,7 @@
       "notes": [
         "Declining farm town with an unreliable well."
       ],
-      "hitbox": [
-        1986,
-        2286,
-        2156,
-        2522
-      ],
+      "hitbox": [1830, 2083, 1980, 2263],
       "region": "cattle-flats"
     },
     {
@@ -850,12 +790,7 @@
       "notes": [
         "Kidnapping and ransom objectives."
       ],
-      "hitbox": [
-        2408,
-        1132,
-        2512,
-        1224
-      ],
+      "hitbox": [2352, 1100, 2502, 1280],
       "region": "plata-diggings"
     },
     {
@@ -916,12 +851,7 @@
       "notes": [
         "Frontier farmland. Livestock and food-driven scenarios."
       ],
-      "hitbox": [
-        3112,
-        2130,
-        3329,
-        2412
-      ],
+      "hitbox": [3083, 2158, 3233, 2338],
       "region": "witch-heights"
     },
     {
@@ -982,12 +912,7 @@
       "notes": [
         "Small outpost with Thyr discovery. Extraction conflict potential."
       ],
-      "hitbox": [
-        3353,
-        2562,
-        3523,
-        2739
-      ],
+      "hitbox": [3271, 2504, 3421, 2684],
       "region": "witch-heights"
     },
     {
@@ -1051,12 +976,7 @@
       "notes": [
         "High-value extraction target. Silver and Thyr objectives."
       ],
-      "hitbox": [
-        2964,
-        500,
-        3182,
-        784
-      ],
+      "hitbox": [3008, 537, 3158, 717],
       "region": "the-needles"
     },
     {
@@ -1120,12 +1040,7 @@
       "notes": [
         "Silver trade town. High-value extraction and control objectives."
       ],
-      "hitbox": [
-        2513,
-        916,
-        2765,
-        1089
-      ],
+      "hitbox": [2526, 915, 2676, 1095],
       "region": "plata-diggings"
     },
     {
@@ -1186,12 +1101,7 @@
       "notes": [
         "Working mine. Salvage and mechanical objectives."
       ],
-      "hitbox": [
-        2128,
-        1548,
-        2294,
-        1762
-      ],
+      "hitbox": [2095, 1485, 2245, 1665],
       "region": "silver-basin"
     },
     {
@@ -1258,12 +1168,7 @@
       "notes": [
         "Dangerous deep mine. Thyr-heavy. Ritual and horror objectives."
       ],
-      "hitbox": [
-        3230,
-        804,
-        3387,
-        1162
-      ],
+      "hitbox": [3242, 901, 3392, 1081],
       "region": "the-needles"
     },
     {
@@ -1328,12 +1233,7 @@
       "notes": [
         "Highly dangerous. Thyr and ritual objectives dominate here."
       ],
-      "hitbox": [
-        2628,
-        1628,
-        2816,
-        1968
-      ],
+      "hitbox": [2713, 1721, 2863, 1901],
       "region": "coffin-reach"
     },
     {
@@ -1394,12 +1294,7 @@
       "notes": [
         "Travel choke point. Escalation-ready ambush terrain."
       ],
-      "hitbox": [
-        2872,
-        1600,
-        3092,
-        2076
-      ],
+      "hitbox": [3008, 1694, 3158, 1874],
       "region": "plunder-gate"
     },
     {
@@ -1460,12 +1355,7 @@
       "notes": [
         "Scenario ignition point. Timed arrivals, heists, and standoffs."
       ],
-      "hitbox": [
-        1486,
-        1005,
-        1605,
-        1206
-      ],
+      "hitbox": [1502, 885, 1652, 1065],
       "region": "bullet-gulch"
     },
     {
@@ -1521,12 +1411,7 @@
       "notes": [
         "Critical infrastructure. Sabotage and control objectives."
       ],
-      "hitbox": [
-        2486,
-        1432,
-        2598,
-        1548
-      ],
+      "hitbox": [2537, 1402, 2687, 1582],
       "region": "tzulto-ruins"
     },
     {
@@ -1588,12 +1473,7 @@
       "notes": [
         "High-danger occult location. Ritual and artifact objectives."
       ],
-      "hitbox": [
-        2597,
-        205,
-        2849,
-        489
-      ],
+      "hitbox": [2544, 223, 2694, 403],
       "region": "the-haunts"
     },
     {
@@ -1656,12 +1536,7 @@
       "notes": [
         "Cursed scrub hiding fresh water."
       ],
-      "hitbox": [
-        2312,
-        1824,
-        2440,
-        1944
-      ],
+      "hitbox": [2862, 1097, 3012, 1277],
       "region": "the-needles"
     },
     {
@@ -1724,12 +1599,7 @@
       "notes": [
         "Legal conflict zone. Claim jumping and debt scenarios."
       ],
-      "hitbox": [
-        1995,
-        1270,
-        2193,
-        1527
-      ],
+      "hitbox": [2128, 1218, 2278, 1398],
       "region": "silver-basin"
     },
     {
@@ -1790,12 +1660,7 @@
       "notes": [
         "Haunted mesa"
       ],
-      "hitbox": [
-        1576,
-        1266,
-        1958,
-        1586
-      ],
+      "hitbox": [1556, 1276, 1706, 1456],
       "region": "pale-crossing"
     },
     {
@@ -1863,12 +1728,7 @@
       "notes": [
         "Contested sacred site. Ritual and faction ownership objectives."
       ],
-      "hitbox": [
-        2392,
-        1620,
-        2520,
-        1748
-      ],
+      "hitbox": [2488, 1598, 2638, 1778],
       "region": "tzulto-ruins"
     },
     {
@@ -1933,12 +1793,7 @@
       "notes": [
         "Desolation zone. Fouled resource and survival scenarios."
       ],
-      "hitbox": [
-        1616,
-        1824,
-        1996,
-        1924
-      ],
+      "hitbox": [1779, 1756, 1929, 1936],
       "region": "pale-crossing"
     },
     {
@@ -1997,12 +1852,7 @@
       "notes": [
         "Remote location. Isolation and escalation scenarios."
       ],
-      "hitbox": [
-        34,
-        1899,
-        163,
-        2028
-      ],
+      "hitbox": [160, 1842, 310, 2022],
       "region": "brines-edge"
     },
     {
@@ -2067,12 +1917,7 @@
       "notes": [
         "Extreme danger occult site. Ritual and sacrificial focus objectives."
       ],
-      "hitbox": [
-        1086,
-        1219,
-        1257,
-        1527
-      ],
+      "hitbox": [1152, 1193, 1302, 1373],
       "region": "bullet-gulch"
     },
     {
@@ -2130,12 +1975,7 @@
       "notes": [
         "Deserted town. The Crow Queen's subjects are moving in."
       ],
-      "hitbox": [
-        1609,
-        492,
-        1841,
-        701
-      ],
+      "hitbox": [1717, 473, 1867, 653],
       "region": "the-haunts"
     },
     {
@@ -2196,12 +2036,7 @@
       "notes": [
         "Ambush terrain. Echo and sound mechanics encouraged."
       ],
-      "hitbox": [
-        2605,
-        1138,
-        2859,
-        1427
-      ],
+      "hitbox": [2360, 1282, 2510, 1462],
       "region": "plata-diggings"
     },
     {
@@ -2262,12 +2097,7 @@
       "notes": [
         "Rustjaw territory. Salvage and wrecked engine objectives."
       ],
-      "hitbox": [
-        1374,
-        1258,
-        1512,
-        1608
-      ],
+      "hitbox": [1433, 1319, 1583, 1499],
       "region": "bullet-gulch"
     },
     {
@@ -2352,12 +2182,7 @@
       "notes": [
         "High danger Tzul landmark. Lore anchor. Ritual and artifact objectives."
       ],
-      "hitbox": [
-        2229,
-        1334,
-        2447,
-        1526
-      ],
+      "hitbox": [2259, 1392, 2409, 1572],
       "region": "tzulto-ruins"
     },
     {
@@ -2418,12 +2243,7 @@
       "notes": [
         "River crossing hazard. Water and fouled resource objectives."
       ],
-      "hitbox": [
-        1316,
-        1630,
-        2078,
-        1798
-      ],
+      "hitbox": [1675, 1689, 1825, 1869],
       "region": "pale-crossing"
     },
     {
@@ -2488,12 +2308,7 @@
       "notes": [
         "Extreme danger. Small but unusual Thyr deposits. Hard to hold."
       ],
-      "hitbox": [
-        3767,
-        2130,
-        3965,
-        2495
-      ],
+      "hitbox": [3797, 2225, 3947, 2405],
       "region": "witch-heights"
     },
     {
@@ -2541,12 +2356,7 @@
       "notes": [
         "A very bad place."
       ],
-      "hitbox": [
-        3002,
-        831,
-        3189,
-        1233
-      ],
+      "hitbox": [3042, 853, 3192, 1033],
       "region": "the-needles"
     },
     {
@@ -2674,12 +2484,7 @@
       "notes": [
         "HQ of Monsterology in the Canyon"
       ],
-      "hitbox": [
-        1952,
-        1135,
-        2055,
-        1230
-      ],
+      "hitbox": [1891, 1362, 2041, 1542],
       "region": "dome-mesa"
     },
     {
@@ -2862,12 +2667,7 @@
       "notes": [
         "Monster nesting caves."
       ],
-      "hitbox": [
-        1001,
-        1904,
-        1131,
-        2034
-      ],
+      "hitbox": [991, 1879, 1141, 2059],
       "region": "the-boneyard"
     },
     {
@@ -2920,12 +2720,7 @@
       "notes": [
         "Sacred to monsters."
       ],
-      "hitbox": [
-        1135,
-        1985,
-        1265,
-        2115
-      ],
+      "hitbox": [1128, 1960, 1278, 2140],
       "region": "the-boneyard"
     },
     {
@@ -2970,12 +2765,7 @@
       "notes": [
         "Unstable ground hazard."
       ],
-      "hitbox": [
-        2220,
-        1843,
-        2350,
-        1973
-      ],
+      "hitbox": [2210, 1818, 2360, 1998],
       "region": "silver-basin"
     },
     {
@@ -3020,12 +2810,7 @@
       "notes": [
         "Lookout high ground."
       ],
-      "hitbox": [
-        452,
-        1789,
-        582,
-        1919
-      ],
+      "hitbox": [442, 1764, 592, 1944],
       "region": "brines-edge"
     },
     {
@@ -3076,12 +2861,7 @@
       "notes": [
         "Smuggling and cargo objectives."
       ],
-      "hitbox": [
-        492,
-        2127,
-        622,
-        2257
-      ],
+      "hitbox": [482, 2102, 632, 2282],
       "region": "brines-edge"
     },
     {
@@ -3134,12 +2914,7 @@
       "notes": [
         "Salvage objectives."
       ],
-      "hitbox": [
-        184,
-        2137,
-        314,
-        2267
-      ],
+      "hitbox": [174, 2112, 324, 2292],
       "region": "brines-edge"
     }
   ],

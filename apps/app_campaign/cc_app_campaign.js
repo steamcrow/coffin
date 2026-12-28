@@ -42,9 +42,8 @@
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Not a player: they only defend regions nobody owns.
-  const RABBLE = { id: 'local_rabble', name: 'Local Rabble', color: '#a1887f' };
-  const RABBLE_UNITS = 'Townsfolk Ł15: Quality 1, Defense 1, Move 5, Range 6, Skittish.<br>' +
-    'Farmhand with a Rifle Ł25: Quality 1, Defense 1, Move 6, Range 8.<br>Hothead Ł45: Quality 2, Defense 1, Move 6, no Range, Runner.';
+  const RABBLE = { id: 'local_rabble', name: 'Poisonfolk', color: '#a1887f' };
+  const RABBLE_UNITS = 'Poisonfolk Rabble Ł25: Quality 1, Defense 1, Move 5, Range 6.<br>Poisonfolk Soured Ł65: Quality 2, Defense 2, Move 6, Range 12.<br>Poisonfolk Stormed Ł110: Quality 3, Defense 2, Move 6, Range 12, Pierce.<br>All are Storm-Breathed: the storm cannot hurt them.';
   const faction = id => id === RABBLE.id ? RABBLE : FACTIONS.find(f => f.id === id);
   const region = id => regions.find(r => r.id === id);
   const inPlay = id => !!camp.regions[id];
@@ -320,7 +319,7 @@
     return panel(head, (picked === camp.hroth ? '<p style="color:#ffd27a">Hrothville is here! Win to shop at its Monster Market.</p>' : '') +
       (help ? '<p>' + help + '</p>' : '') + '<p style="margin-bottom:.3rem"><strong>Attacking ' + esc(r.name) + '</strong> (pays ' + GIVES[r.type] + ')</p>' +
       '<p>Defender: ' + dot(def) + def.name + (t.shaken ? ' (shaken: win and it’s yours)' : held ? ' (two wins to take it)' : ' (one win to take it)') + '</p>' +
-      (held ? '' : '<p style="font-size:.85em">Local Rabble have Ł400 and never take a region.<br>' + RABBLE_UNITS + '</p>') +
+      (held ? '' : '<p style="font-size:.85em">Poisonfolk have Ł400 and never take a region.<br>' + RABBLE_UNITS + '</p>') +
       '<p><strong>Step 2.</strong> Where is the fight?<br><select id="cmp-place" class="cc-input">' +
       names.map(id => option(places[id], places[id] + (ownMap(id) ? ' ★' : ''), id === first)).join('') + '</select><br><small>★ has its own battle map</small></p>' +
       '<p><strong>Step 3.</strong> Fight.<br>' + button('fight', 'Fight it in the simulator') +
@@ -370,7 +369,7 @@
       '<li>Hrothville visits one region each session. Win a fight there and buy one thing: a Storm Jar for ' + L + JAR_PRICE + ', or a monster for your next fight (' +
       HIRES.map(h => h[0] + ' ' + L + h[1]).join(', ') + ').</li>' +
       '<li>Roll one die for each soldier taken out. On a 1 or 2, they miss the next game.</li></ol>' +
-      '<h2>Local Rabble</h2><p>They defend any region nobody owns, with ' + L + '400. They never take a region.<br>' + RABBLE_UNITS + '</p></body></html>';
+      '<h2>Poisonfolk</h2><p>They defend any region nobody owns, with ' + L + '400. They never take a region.<br>' + RABBLE_UNITS + '</p></body></html>';
   }
 
   function print() {

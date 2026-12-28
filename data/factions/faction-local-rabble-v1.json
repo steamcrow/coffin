@@ -1,55 +1,62 @@
 {
   "type": "faction",
-  "faction": "Local Rabble",
-  "name": "Local Rabble",
-  "version": "1.0",
-  "desc_short": "Townsfolk who defend land nobody owns. A campaign-only side.",
+  "faction": "Poisonfolk",
+  "name": "Poisonfolk",
+  "version": "2.0",
+  "desc_short": "Canyon Folk soured by the Corruption Storm. A campaign-only side.",
   "units": [
     {
       "id": "rabble_townsfolk",
-      "name": "Townsfolk",
+      "name": "Poisonfolk Rabble",
       "type": "grunt",
       "quality": 1,
       "defense": 1,
       "move": 5,
       "range": 6,
-      "cost": 15,
-      "abilities": [
-        "skittish"
-      ],
-      "composition": {
-        "allow_duplicates": true
-      }
-    },
-    {
-      "id": "rabble_farmhand",
-      "name": "Farmhand with a Rifle",
-      "type": "grunt",
-      "quality": 1,
-      "defense": 1,
-      "move": 6,
-      "range": 8,
       "cost": 25,
-      "abilities": [],
+      "abilities": [
+        "storm_breathed"
+      ],
+      "lore": "Farmers, miners, merchants and laborers. Rabble are quick to anger.",
       "composition": {
         "allow_duplicates": true
       }
     },
     {
-      "id": "rabble_hothead",
-      "name": "Hothead",
-      "type": "grunt",
+      "id": "poisonfolk_soured",
+      "name": "Poisonfolk Soured",
+      "type": "standard",
       "quality": 2,
-      "defense": 1,
+      "defense": 2,
       "move": 6,
-      "range": 0,
-      "cost": 45,
+      "range": 12,
+      "cost": 65,
       "abilities": [
-        "runner"
+        "storm_breathed"
       ],
+      "lore": "Soldiers, bandits, hunters, deputies and enforcers. Soured are looking for trouble.",
       "composition": {
         "allow_duplicates": true
+      }
+    },
+    {
+      "id": "poisonfolk_stormed",
+      "name": "Poisonfolk Stormed",
+      "type": "elite",
+      "quality": 3,
+      "defense": 2,
+      "move": 6,
+      "range": 12,
+      "cost": 110,
+      "abilities": [
+        "pierce",
+        "storm_breathed"
+      ],
+      "lore": "Champions, veteran gunslingers and warlords. Stormed are trouble.",
+      "composition": {
+        "per_points": 400
       }
     }
-  ]
+  ],
+  "lore": "The Corruption Storm did not take the Canyon Folk's wits or their work. It turned up their worst impulses: suspicion, greed, cruelty, territorialism, paranoia and aggression. The Poisonfolk still farm, mine, run saloons, rob trains, collect taxes and govern towns. They have families and ambitions. Kindness, patience and reason are losing. They are not one side: their towns fight each other as readily as they fight Liberty, Monsters or Monster Rangers."
 }

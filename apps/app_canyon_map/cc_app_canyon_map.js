@@ -1047,10 +1047,10 @@
         // b[1] (smaller X) = left side.  Top-left = [b[2], b[1]].
         // iconAnchor:[0,18] puts bottom-left of the label at that point,
         // so the label sits flush above the top-left corner of the box.
-        var labelMarker = window.L.marker([b[2], b[1]], {
+        var labelMarker = window.L.marker([b[2] - (loc.icon ? -10 : 25), (b[1] + b[3]) / 2], {   // centred over the art
           icon: window.L.divIcon({
             className:  "",
-            html:       '<div class="cc-map-hitbox-label" data-loc-id="' + loc.id + '">' + (loc.name || loc.id) + "</div>",
+            html:       '<div style="position:absolute;transform:translateX(-50%)"><div class="cc-map-hitbox-label" data-loc-id="' + loc.id + '">' + (loc.name || loc.id) + "</div></div>",
             iconSize:   [0, 0],
             iconAnchor: [0, 18]
           }),

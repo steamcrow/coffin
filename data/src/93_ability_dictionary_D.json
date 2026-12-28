@@ -233,6 +233,14 @@
       "desc_short": "Immune to pressure hazards.",
       "desc_long": "Passive. Immune to pressure, water, and depth-related environmental hazards."
     },
+    "storm_breathed": {
+      "group": "shared",
+      "word": "Immune (type)",
+      "_id": "R-ABIL-D-STORM-BREATHED",
+      "timing": "passive",
+      "desc_short": "Breathed the storm. Immune to it.",
+      "desc_long": "Passive. This unit breathed in the Corruption Storm. It ignores Coffin Cough, storm gas and all other effects of the storm. It never needs goggles or a gas mask."
+    },
     "gas_mask": {
       "group": "shared",
       "word": "Immune (type)",

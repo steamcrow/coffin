@@ -194,7 +194,7 @@ console.log("🎮 Game Simulator loaded");
       crow_queen:      { name: 'Crow Queen',       color: '#00bcd4', isMonster: false, file: 'faction-crow-queen.json'        },
       eaters_of_thyr:  { name: 'Eaters of Thyr',   color: '#c2185b', isMonster: false, file: 'faction-eaters-of-thyr-v1.json' },
       // Defends empty regions in a campaign. Not offered on the setup screen.
-      local_rabble:    { name: 'Local Rabble',    color: '#a1887f', isMonster: false, file: 'faction-local-rabble-v1.json', hidden: true }
+      local_rabble:    { name: 'Poisonfolk',    color: '#a1887f', isMonster: false, file: 'faction-local-rabble-v1.json', hidden: true }
     };
 
     // Which sprite animation to use per faction

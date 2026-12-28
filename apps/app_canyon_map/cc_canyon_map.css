@@ -497,6 +497,9 @@
   filter: brightness(1.25);
 }
 
+/* signs grow from the middle when pointed at */
+.cc-map-hitbox-label.is-active { transform-origin: center !important; }
+
 /* --- PLACE PICTURES: faded to match the painted map and its glass --- */
 .cc-place-icon-lens { filter: saturate(.72) contrast(.9) brightness(1.04) sepia(.12) blur(.8px); }
 .cc-place-icon-bg { filter: grayscale(1) contrast(1.05); }

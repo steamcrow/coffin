@@ -326,6 +326,7 @@
     "thyr sated": 10,
     "thyr lure": 6,
     "_comment_misc": "Miscellaneous & Equipment",
+    "storm_breathed": 5,
     "gas_mask": 5
   },
   "once_per_game": [
