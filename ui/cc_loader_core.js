@@ -193,6 +193,16 @@ console.log('[FIRE] cc_loader_core.js EXECUTING \u2014 LAYER 3');
         '<strong>Tips:</strong> Save your game state at the end of each round using the save button in the header. You can resume a paused session from the setup screen.',
       ]
     },
+    campaign: {
+      title: 'Campaign', icon: 'fa-flag', description: 'Who controls the canyon',
+      file: 'app_campaign/cc_app_campaign.js',
+      helpTitle: 'Campaign',
+      helpBody: [
+        'Run a campaign played with your miniatures. Factions own regions, and regions pay Liberty Bucks for the next session.',
+        'Tap a region on the map, play your game, then say who won. Start the next session to get paid.',
+        '<strong>Tips:</strong> Print the campaign sheet and bring it to the table. The campaign is saved on this computer. Use Save to cloud to keep a copy.',
+      ]
+    },
     game_simulator: {
       title: 'Game Simulator', icon: 'fa-gamepad', description: 'Test a battle',
       file: 'app_game_simulator/cc_app_game_simulator.js',

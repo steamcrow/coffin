@@ -3231,7 +3231,7 @@
       "name": "Witch Heights",
       "area": "North",
       "home_faction": null,
-      "type": "Thyr",
+      "type": "Wilds",
       "rail": true,
       "neighbors": [
         "plunder-gate",

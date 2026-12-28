@@ -1819,7 +1819,7 @@ _loadNamesData();
         if (!auth.loggedIn) { alert("Please sign in to load rosters!"); return; }
         const docs = await window.CC_STORAGE.loadDocumentList();
         if (!(docs && docs.length)) { alert("No saved rosters found."); return; }
-        const rosterDocs = docs.filter(d => !(d.name && d.name.startsWith('SCN_')));
+        const rosterDocs = docs.filter(d => !(d.name && /^(SCN|CMP)_/.test(d.name)));   // not scenarios or campaigns
         if (!rosterDocs.length) { alert("No roster saves found."); return; }
 
         closeAllSlidePanels();

@@ -119,6 +119,8 @@ console.log("🎮 Game Simulator loaded");
     var root = rootEl;
     console.log("🎮 Game Simulator init", ctx);
     window.CC_SIM = {};
+    // A campaign battle: { place, placeName, attacker, defender, points:{factionId:n}, onResult(winnerId) }
+    const battle = ctx?.campaign || null;
 
     // ── CSS ─────────────────────────────────────────────────────────────────
     if (!document.getElementById('cc-core-ui-styles')) {
@@ -190,7 +192,9 @@ console.log("🎮 Game Simulator loaded");
       monsters:        { name: 'Monsters',         color: '#ff7518', isMonster: true,  file: 'faction-monsters-v2.json'       },
       shine_riders:    { name: 'Shine Riders',     color: '#ffd600', isMonster: false, file: 'faction-shine-riders-v2.json'   },
       crow_queen:      { name: 'Crow Queen',       color: '#00bcd4', isMonster: false, file: 'faction-crow-queen.json'        },
-      eaters_of_thyr:  { name: 'Eaters of Thyr',   color: '#c2185b', isMonster: false, file: 'faction-eaters-of-thyr-v1.json' }
+      eaters_of_thyr:  { name: 'Eaters of Thyr',   color: '#c2185b', isMonster: false, file: 'faction-eaters-of-thyr-v1.json' },
+      // Defends empty regions in a campaign. Not offered on the setup screen.
+      local_rabble:    { name: 'Local Rabble',    color: '#a1887f', isMonster: false, file: 'faction-local-rabble-v1.json', hidden: true }
     };
 
     // Which sprite animation to use per faction
@@ -202,6 +206,7 @@ console.log("🎮 Game Simulator loaded");
       shine_riders:    { idle: 'knight_yellow_idle', run: 'knight_yellow_run', attack: 'knight_yellow_attack' },
       crow_queen:      { idle: 'monk_idle',          run: 'monk_run',        attack: 'monk_attack'         },
       eaters_of_thyr:  { idle: 'monk_idle',          run: 'monk_run',        attack: 'monk_attack'         },
+      local_rabble:    { idle: 'basic_bow_idle',     run: 'basic_bow_run',     attack: 'basic_bow_attack'     },
       encounters:      { idle: 'troll_idle',         run: 'troll_run',       attack: 'troll_attack'        },
     };
 
@@ -4161,6 +4166,7 @@ console.log("🎮 Game Simulator loaded");
 
     function finishGame(winnerText, winnerId) {
       state.over = true;
+      state.winnerId = winnerId || null;
       sim.autoRunning = false;
       simLog('🏁 ' + winnerText, 'round');
       const after = winnerId && state.scenarioSave?.victory_conditions?.[winnerId]?.aftermath;
@@ -4187,6 +4193,14 @@ console.log("🎮 Game Simulator loaded");
           skipped.map(x => '<div>• ' + x + '</div>').join('') + '</details>' : '') +
         '<button class="cc-btn">Close</button>';
       el.querySelector('button').onclick = () => el.remove();
+      if (battle) {
+        const send = document.createElement('button');
+        send.className = 'cc-btn cc-sim-send';
+        send.style.marginLeft = '8px';
+        send.textContent = 'Record in the campaign';
+        send.onclick = () => battle.onResult(state.winnerId);
+        el.appendChild(send);
+      }
       root.appendChild(el);
     }
 
@@ -4202,7 +4216,16 @@ console.log("🎮 Game Simulator loaded");
       simLog('End of Round ' + state.round + '. ' + scoreText(), 'round');
       if (!last) return false;
       const best = Math.max(...sides.map(fa => points(fa.id)));
-      const top = sides.filter(fa => points(fa.id) === best);
+      let top = sides.filter(fa => points(fa.id) === best);
+      // Campaign battles play on until somebody is ahead. Round 12 is the hard stop.
+      if (battle && top.length > 1) {
+        const left = fa => getActiveUnits(fa).length;
+        const most = Math.max(...top.map(left));
+        const standing = top.filter(left);
+        if (standing.length > 1 && state.round < 12) { simLog('Tied. Play one more round.', 'round'); return false; }
+        top = state.round < 12 ? standing : top.filter(fa => left(fa) === most);
+        if (top.length === 1) return finishGame(top[0].name + ' wins the tie-break.', top[0].id);
+      }
       const unit = hasGoals() ? ' VP' : (best === 1 ? ' Objective' : ' Objectives');
       return top.length === 1
         ? finishGame(top[0].name + ' wins with ' + best + unit + '.', top[0].id)
@@ -4350,7 +4373,7 @@ console.log("🎮 Game Simulator loaded");
                 Factions Playing (tick any two or more)
               </div>
               <div id="cc-sim-faction-toggles" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
-                ${Object.entries(FACTION_META).map(([id, m]) =>
+                ${Object.entries(FACTION_META).filter(([, m]) => !m.hidden).map(([id, m]) =>
                   '<div style="display:flex;gap:6px;align-items:center;">' +
                   '<label style="flex:1;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;border:1px solid ' + m.color + '33;cursor:pointer;font-size:.78rem;">' +
                   '<input type="checkbox" class="cc-sim-faction-check" value="' + id + '"' + ((state.scenarioFactions || []).includes(id) ? ' checked' : '') + ' style="accent-color:' + m.color + ';"> ' +
@@ -4374,7 +4397,7 @@ console.log("🎮 Game Simulator loaded");
                 <label>Solo Mode (optional)</label>
                 <select id="cc-sim-solo-select">
                   <option value="">-- Auto-simulate all factions --</option>
-                  ${Object.entries(FACTION_META).map(([id, m]) => '<option value="' + id + '">' + m.name + '</option>').join('')}
+                  ${Object.entries(FACTION_META).filter(([, m]) => !m.hidden).map(([id, m]) => '<option value="' + id + '">' + m.name + '</option>').join('')}
                 </select>
               </div>
               <div class="cc-sim-solo-faction-select">
@@ -5383,7 +5406,10 @@ console.log("🎮 Game Simulator loaded");
       try {
         // 1. Load scenario
         // A truck mission comes from the built-in list, or a saved scenario that names one
-        const scenario = mission
+        const scenario = battle
+          ? { name: 'Battle for ' + battle.placeName, danger: 3, location: battle.place, scenario: {},
+              factions: [battle.attacker, battle.defender].map(id => ({ id, npc: false })) }
+          : mission
           ? { name: mission.name, danger: 3, factions: [], scenario: { truck_mission: mission.id } }
           : docToJson(await safeLoadDocument(state.selectedScenarioId));
         if (!scenario) throw new Error('Scenario data empty');
@@ -5466,7 +5492,7 @@ console.log("🎮 Game Simulator loaded");
           let faction = null;
 
           // Match saved roster by faction id — prefer one matching the scenario point value
-          const pts = payload.pts || 0;
+          const pts = battle ? battle.points[fid] : payload.pts || 0;
           const pick = state.rosterPick?.[fid] || '';
           // Choosing an army size means a new random army, unless you pick a saved one by name.
           const skipSaved = pick === 'random' || (!!state.armySize && !pick);
@@ -5483,6 +5509,8 @@ console.log("🎮 Game Simulator loaded");
           } else if (matches.length > 1) {
             matchDoc = matches[0];
           }
+          // In a campaign you can only field what you can pay for.
+          if (battle && matchDoc && !(matchDoc._data?.totalCost <= pts)) matchDoc = null;
           if (matchDoc && matchDoc._data) {
             faction = buildFactionFromSave(fid, matchDoc._data, fDef.npc, await loadFactionData(fid));
             console.log('Loaded saved roster for', fid, ':', matchDoc.name);
@@ -5491,7 +5519,7 @@ console.log("🎮 Game Simulator loaded");
           // Fallback: load default faction data from CDN
           if (!faction) {
             const data = await loadFactionData(fid);
-            if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), state.armySize || pts || 500, data, !!state.armySize);
+            if (data) faction = trimToPoints(buildFactionEntry(fid, data, fDef.npc, null), state.armySize || pts || 500, data, !!state.armySize || fid === 'local_rabble');
             if (faction) {
               const total = faction.allUnits.reduce((sum, u) => sum + (u.cost || 0), 0);
               const why = skipSaved ? ': a random army was picked' : ': no saved roster, so a random army was picked';
@@ -5511,7 +5539,7 @@ console.log("🎮 Game Simulator loaded");
         // Filter to only enabled factions
         const filteredFactions = sim.enabledFactions
           ? loadedFactions.filter(f => sim.enabledFactions.has(f.id))
-          : loadedFactions;
+          : [...loadedFactions];   // a copy: the list is emptied just below
         if (!filteredFactions.length) throw new Error('No factions loaded');
         loadedFactions.length = 0;
         filteredFactions.forEach(f => loadedFactions.push(f));
@@ -5531,6 +5559,7 @@ console.log("🎮 Game Simulator loaded");
           .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         let mapId = mapIdValue || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
         if (truckDef && !mapId) mapId = 'random:' + truckDef.map;
+        if (battle && !mapId && RANDOM_PLACES.some(([id]) => id === place)) mapId = 'random:' + place;
         sim.mapData = null;
         sim.groundLayer = null;
         if (mapId.startsWith('random:')) {
@@ -5691,6 +5720,21 @@ console.log("🎮 Game Simulator loaded");
     // INITIAL BOOT
     // ═════════════════════════════════════════════════════════════════════════
 
+    window.CC_SIM.stop = () => { sim.autoRunning = false; };
+
+    // Campaign battle: skip the setup screen, start at once and play itself.
+    if (battle) {
+      state.selectedScenarioId = 'campaign';
+      state.phase = 'loading';
+      state.loadingMsg = 'Setting up the battle…';
+      render();
+      fetchMapList().then(() => window.CC_SIM.launchSimulator()).then(() => {
+        if (state.phase !== 'playing' || _destroyed) return;
+        window.CC_SIM.toggleAuto();
+      });
+      return;
+    }
+
     // If CC_STORAGE is already present when we mount, fetch scenarios immediately
     // Fetch map list from GitHub, then render setup screen
     if (window.CC_STORAGE) {
@@ -5708,6 +5752,7 @@ console.log("🎮 Game Simulator loaded");
     const canvas = document.getElementById('cc-sim-canvas');
     if (canvas) canvas.remove();
     if (window.CC_SIM) {
+      window.CC_SIM.stop?.();
       if (window.CC_SIM._autoTimer) clearInterval(window.CC_SIM._autoTimer);
       window.CC_SIM = {};
     }

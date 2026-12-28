@@ -1,0 +1,55 @@
+{
+  "type": "faction",
+  "faction": "Local Rabble",
+  "name": "Local Rabble",
+  "version": "1.0",
+  "desc_short": "Townsfolk who defend land nobody owns. A campaign-only side.",
+  "units": [
+    {
+      "id": "rabble_townsfolk",
+      "name": "Townsfolk",
+      "type": "grunt",
+      "quality": 1,
+      "defense": 1,
+      "move": 5,
+      "range": 6,
+      "cost": 15,
+      "abilities": [
+        "skittish"
+      ],
+      "composition": {
+        "allow_duplicates": true
+      }
+    },
+    {
+      "id": "rabble_farmhand",
+      "name": "Farmhand with a Rifle",
+      "type": "grunt",
+      "quality": 1,
+      "defense": 1,
+      "move": 6,
+      "range": 8,
+      "cost": 25,
+      "abilities": [],
+      "composition": {
+        "allow_duplicates": true
+      }
+    },
+    {
+      "id": "rabble_hothead",
+      "name": "Hothead",
+      "type": "grunt",
+      "quality": 2,
+      "defense": 1,
+      "move": 6,
+      "range": 0,
+      "cost": 45,
+      "abilities": [
+        "runner"
+      ],
+      "composition": {
+        "allow_duplicates": true
+      }
+    }
+  ]
+}

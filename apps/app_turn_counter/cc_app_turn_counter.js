@@ -1610,7 +1610,7 @@ console.log("⏱️ Turn Counter loaded");
         state.loadingData = true; render();
         try {
           var allDocs     = await window.CC_STORAGE.loadDocumentList(FACTION_SAVE_FOLDER).catch(() => []);
-          var nonScenario = (allDocs || []).filter(d => d.name && d.name.indexOf('SCN_') !== 0);
+          var nonScenario = (allDocs || []).filter(d => d.name && !/^(SCN|CMP)_/.test(d.name));
           state.factionSaveList = await Promise.all(nonScenario.map(async d => {
             var parsed = await safeLoadDocument(d.id);
             if (parsed) {
