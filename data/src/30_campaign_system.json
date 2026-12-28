@@ -5,6 +5,12 @@
   "title": "Campaigns in Coffin Canyon",
   "type": "campaign",
   "sections": {
+    "forbidden_national_park": {
+      "_id": "R-CAMPAIGN-00",
+      "desc_short": "Liberty has declared Coffin Canyon a Forbidden National Park",
+      "desc_long": "Coffin Canyon is a young frontier that can't agree on what it should become. Liberty has decided that nobody else gets a say.\n\nFor ages, Coffin Canyon belonged to the monsters. Long before the arrival of prospectors, railroads and mining companies, monsters inhabited its caves, waterways, forests and ancient ruins. As human settlements expanded, the monsters were hunted, captured and driven into increasingly remote corners of their own country.\n\nThen came the silver. Then came the Thyr.\n\nMining camps became towns, railways cut through ancient lands, and fortunes were made by people who had arrived with little more than a shovel. Liberty watched the canyon's prosperity with increasing interest.\n\nNow, by decree of Liberty, Coffin Canyon has been designated a Forbidden National Park. All inhabitants have been ordered to leave immediately, abandoning their homes, businesses, mining claims and possessions.\n\nOfficially, the decree protects the canyon's natural wonders and safeguards the public from its dangerous inhabitants. Liberty's own military and industrial operations are, of course, exempt.\n\nFew have obeyed.\n\nThe Monster Rangers continue their work in secret. The Crow Queen intends to establish a kingdom. The Shine Riders refuse to recognize Liberty's authority. Monsterology refuses to abandon its research. The Eaters of Thyr pursue their own ambitions, while the monsters struggle to retain what little remains of their ancestral lands.\n\nBetween them are thousands of ordinary inhabitants who simply want to keep what they have built.\n\nThe Forbidden National Park exists on paper. Who actually owns Coffin Canyon remains to be decided.",
+      "title": "The Forbidden National Park"
+    },
     "green_storm": {
       "_id": "R-CAMPAIGN-01",
       "desc_short": "The Canyon was torn open by reckless mining and Thyr extraction",

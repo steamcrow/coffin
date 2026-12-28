@@ -1,18 +1,18 @@
 {
   "file": "170_named_locations.json",
-  "version": "2.1",
+  "version": "2.2",
   "notes": [
-    "All 36 canonical map locations plus Camp Coffin.",
     "key_resources lists 2-5 resources that define the location and drive scenario objectives.",
     "resources object only contains non-zero values for those key resources.",
     "Sub-locations (Red Lantern Cantina, Automat, Monte Haul) removed — they appear IN locations, not as locations.",
     "glasswind-mesa removed — it is a terrain type template, not a canonical named place.",
-    "doomshine is the canonical spirit resource (v2.1)."
+    "doomshine is the canonical spirit resource (v2.1).",
+    "Each location names its region. The regions list holds the Campaign Setting writeups."
   ],
   "locations": [
     {
       "id": "diablo",
-      "desc_long": "I’ve seen Diablo squatting at the south end of the canyon like a festering wound—smoke, refuse, brothels, Thyr dealers, death-cult preachers and all the rest of it choking the streets—kept alive only because every outlaw and Shine Rider in the canyon needs one place where the law won’t reach, though plenty of fools have bled out trying to claim it.",
+      "desc_long": "A sprawling, smoky outlaw city filled with distilleries, garages, saloons, markets and criminal enterprises. Its inhabitants have built a functioning society around activities considered illegal elsewhere. Liberty officials are particularly unwelcome.",
       "name": "Diablo",
       "emoji": "💀",
       "type_ref": "diablo_booming_hub",
@@ -69,7 +69,8 @@
       "rumors": [
         "The Doomshine here is spiked with an addictive substance.",
         "A sealed auction lot contains something that screams at night.",
-        "The Crass Boys gang is tougher than they sound."
+        "The Crass Boys gang is tougher than they sound.",
+        "Several prominent Liberty officials secretly own businesses in Diablo."
       ],
       "notes": [
         "The biggest boomtown in the Canyon. Every vile soul passes through Diablo, if they're lucky."
@@ -79,11 +80,12 @@
         1432,
         716,
         1698
-      ]
+      ],
+      "region": "devils-tail"
     },
     {
       "id": "camp-coffin",
-      "desc_long": "Camp Coffin sits where some forgotten Tejas town used to be, the Monster Rangers patching together old adobe walls, tents, and watch posts into a stubborn little stronghold where they treat monsters more like neighbors than quarry, though the place is always short on coin and long on trouble, with folks whispering that Thyr acts strange inside the walls, that an old monster gives the Rangers quiet counsel, and that Monsterology’s tried three times to wipe the camp off the canyon and failed every single time.",
+      "desc_long": "The concealed headquarters of the Monster Rangers in Coffin Canyon. Its patched-up buildings, workshops, supply stores and defenses are carefully hidden from outsiders. Even some Rangers are brought there by indirect routes.",
       "name": "Camp Coffin",
       "emoji": "🦅",
       "type_ref": "camp_coffin_hq",
@@ -130,21 +132,23 @@
       "rumors": [
         "A Ranger returned from a patrol changed. Nobody says how.",
         "The corral's newest resident doesn't eat.",
-        "HQ has a locked room nobody asks about."
+        "HQ has a locked room nobody asks about.",
+        "A Liberty surveyor has come dangerously close to discovering Camp Coffin."
       ],
       "notes": [
-        "Monster Rangers faction hub. Medical and supply anchor."
+        "Hidden Monster Rangers headquarters. Liberty does not know where it is."
       ],
       "hitbox": [
         2727,
         2051,
         2822,
         2142
-      ]
+      ],
+      "region": "coffin-reach"
     },
     {
       "id": "fort-plunder",
-      "desc_long": "Liberty Corps holds this fort with force and procedure. Every brick is policy. Every bullet is filed.",
+      "desc_long": "A formidable stone fortress housing Liberty's soldiers, officers, administrators and considerable military supplies. It serves as the headquarters of the National Park occupation.",
       "name": "Fort Plunder",
       "emoji": "🏰",
       "type_ref": "liberty_corps_fortress",
@@ -201,11 +205,12 @@
         1203,
         3601,
         1411
-      ]
+      ],
+      "region": "plunder-gate"
     },
     {
       "id": "fortune",
-      "desc_long": "Fortune was richer once. The veins are thinning and everyone knows it, but nobody will say it first.",
+      "desc_long": "A silver town whose richest deposits have nearly run out. Its inhabitants are particularly bitter about being ordered to abandon what little wealth remains.",
       "name": "Fortune",
       "emoji": "💰",
       "type_ref": "boomtown_mesa",
@@ -258,7 +263,8 @@
       "rumors": [
         "The last good vein is still there — three men died over a map to it.",
         "The assay office is bribing surveyors to underreport.",
-        "Fortune will be a ghost town in a year. Everyone is already stealing everything."
+        "Fortune will be a ghost town in a year. Everyone is already stealing everything.",
+        "Fortune's supposedly exhausted mine contains a lower chamber that was deliberately concealed."
       ],
       "notes": [
         "Silver boom town going bust. Claim-jumping and extraction conflict."
@@ -268,11 +274,12 @@
         1284,
         3121,
         1567
-      ]
+      ],
+      "region": "plunder-gate"
     },
     {
       "id": "river-city",
-      "desc_long": "Where the river runs, trade follows. River City is the biggest market in the canyon and the most dangerous fish market in the world.",
+      "desc_long": "The largest market in Coffin Canyon. Nearly anything can be purchased here, provided one knows the appropriate merchant and possesses sufficient money. Its traders are deeply concerned about Liberty's intentions.",
       "name": "River City",
       "emoji": "🌊",
       "type_ref": "boomtown_riverside",
@@ -327,7 +334,8 @@
       "rumors": [
         "The river Kelpie accepts tribute. The dockmaster keeps track of who hasn't paid.",
         "Three major trade routes converge here. Every faction wants a cut.",
-        "Something is poisoning the upstream water. The town council is ignoring it."
+        "Something is poisoning the upstream water. The town council is ignoring it.",
+        "A respectable charitable lodge in River City is purchasing large quantities of Monster Mort."
       ],
       "notes": [
         "Trade hub. Water and food drive objectives here."
@@ -337,11 +345,12 @@
         1607,
         1280,
         1854
-      ]
+      ],
+      "region": "the-riverlands"
     },
     {
       "id": "bayou-city",
-      "desc_long": "Bayou City stands on crooked stilts over black swamp water where the food’s worth the journey, the rum’s stronger than good sense, and the Voodoo women trade in charms, curses, and quiet talk with the dead—though if you ask me, a man’s just as likely to lose his purse to a gambler or his leg to one of those swamp crocodiles drifting under the boards.",
+      "desc_long": "A sprawling swamp settlement built upon tall stilts, connected by wooden walkways, bridges and waterways. Bayou City is famous for its cooking, music, voodoo practitioners and willingness to trade with unusual customers.",
       "name": "Bayou City",
       "emoji": "🐊",
       "type_ref": "boomtown_riverside",
@@ -391,7 +400,10 @@
       "rumors": [
         "The best Doomshine in the canyon comes from here. Several people have died proving it.",
         "There is a Kelpie in the main channel who has a name and a regular schedule.",
-        "The bayou contains ruins nobody has reached the bottom of."
+        "The bayou contains ruins nobody has reached the bottom of.",
+        "Some buildings stand upon stilts considerably older than the city itself.",
+        "A merchant is offering passage into Coffin Canyon by a route that appears on no map.",
+        "Several wealthy families from Plata have begun moving their possessions into Bayou City."
       ],
       "notes": [
         "Doomshine trade node. Wet terrain. Crocodile pressure."
@@ -401,11 +413,12 @@
         2501,
         1386,
         2767
-      ]
+      ],
+      "region": null
     },
     {
       "id": "cowtown",
-      "desc_long": "The canyon's largest working cattle town. The herds are everything here. Losing cattle is losing the town.",
+      "desc_long": "The largest cattle town in the canyon, filled with stockyards, auction houses, feed stores and establishments catering to exhausted ranch hands.",
       "name": "Cowtown",
       "emoji": "🐄",
       "type_ref": "boomtown_riverbase",
@@ -466,11 +479,12 @@
         2112,
         2332,
         2396
-      ]
+      ],
+      "region": "cattle-flats"
     },
     {
       "id": "santos-grin",
-      "desc_long": "A trade town that runs on money and secrets. Santos Grin smiles because it knows something you don't.",
+      "desc_long": "A gambling town filled with gaming halls, private clubs, expensive drinks and carefully guarded secrets. Respectable citizens come here to engage in decidedly unrespectable activities.",
       "name": "Santos Grin",
       "emoji": "🃏",
       "type_ref": "boomtown_riverbase",
@@ -520,7 +534,8 @@
       "rumors": [
         "Three major faction debts are held by the same lender here.",
         "The private vaults contain one item that every faction would kill for.",
-        "Santos Grin's tax collector is never robbed. Nobody asks why."
+        "Santos Grin's tax collector is never robbed. Nobody asks why.",
+        "A gambler in Santos Grin wagered his mortality and lost."
       ],
       "notes": [
         "Finance and gambling hub. Gildren and covert objectives."
@@ -530,11 +545,12 @@
         1898,
         1396,
         2176
-      ]
+      ],
+      "region": "the-riverlands"
     },
     {
       "id": "yults-arch",
-      "desc_long": "A strange stone arch where the outlaw Yult is believed to have hung 100 men.",
+      "desc_long": "A massive natural stone arch where the infamous Yult hanged one hundred men. It remains a symbol of the region's violent history and a reminder that Devil's Tail has never been a particularly forgiving country.",
       "name": "Yult's Arch",
       "emoji": "",
       "type_ref": "landmark",
@@ -542,22 +558,14 @@
       "state": "haunted",
       "danger": 3,
       "population": 1,
-      "key_resources": [
-        "gildren",
-        "doomshine",
-        "silver"
-      ],
+      "key_resources": [],
       "resources": {
-        "gildren": 4,
-        "silver": 2,
-        "doomshine": 4
+        "supplies": 1
       },
       "features": [
-        "GamblingHalls",
-        "PrivateVaults",
-        "GuardTowers",
-        "TradeYard",
-        "BackAlleyMarket"
+        "StoneArch",
+        "HangingPosts",
+        "RailCrossing"
       ],
       "monster_seeds": [
         {
@@ -576,29 +584,27 @@
       "atmosphere": "It smells like death.",
       "coffinCoughChance": 0.14,
       "terrain_flavor": [
-        "Gambling halls",
-        "Private vaults",
-        "Trade yard",
-        "Back alley market"
+        "Great stone arch",
+        "Old hanging ropes",
+        "Rail crossing"
       ],
       "rumors": [
-        "Three major faction debts are held by the same lender here.",
-        "The private vaults contain one item that every faction would kill for.",
-        "Santos Grin's tax collector is never robbed. Nobody asks why."
+        "Nobody agrees on what happened to Yult after the hundredth hanging."
       ],
       "notes": [
-        "Finance and gambling hub. Gildren and covert objectives."
+        "Landmark. Violent history."
       ],
       "hitbox": [
         934,
         1504,
         1026,
         1592
-      ]
+      ],
+      "region": "devils-tail"
     },
     {
       "id": "ratsville",
-      "desc_long": "The place you end up when everywhere else won't have you. Ratsville doesn't ask questions and doesn't remember answers.",
+      "desc_long": "Widely regarded as the worst settlement in Coffin Canyon. A filthy collection of shacks, crooked buildings, open sewers and dangerous alleys inhabited by thieves, swindlers, cutthroats and the desperately unfortunate. Even hardened criminals from Diablo consider Ratsville unpleasant.",
       "name": "Ratsville",
       "emoji": "🐀",
       "type_ref": "boomtown_dryriver",
@@ -648,7 +654,8 @@
       "rumors": [
         "The Wererats run Ratsville. The human residents just don't admit it.",
         "There are three tons of unregistered lead ammunition stored somewhere under the town.",
-        "Ratsville has no law. It also has no unsolved crimes."
+        "Ratsville has no law. It also has no unsolved crimes.",
+        "There is a street in Ratsville where even the residents refuse to go."
       ],
       "notes": [
         "Lawless zone. Contraband and ammunition objectives."
@@ -658,11 +665,12 @@
         1968,
         1644,
         2194
-      ]
+      ],
+      "region": "the-riverlands"
     },
     {
       "id": "quinine-jimmy",
-      "desc_long": "A frontier repair stop. Nothing glamorous. Everything necessary. They fix machines here and nobody asks where they came from.",
+      "desc_long": "A settlement built around a famously resourceful repair shop. Jimmy repairs machinery, modifies equipment and accepts unusual forms of payment without asking unnecessary questions.",
       "name": "Quinine Jimmy",
       "emoji": "🔧",
       "type_ref": "boomtown_dryriver",
@@ -716,7 +724,8 @@
       "rumors": [
         "The repair shop has a basement room with no official inventory.",
         "Quinne Jimmy was two people. One of them is still here, technically.",
-        "The Rusters that hunt here seem to avoid certain parts of the junkyard."
+        "The Rusters that hunt here seem to avoid certain parts of the junkyard.",
+        "Quinine Jimmy possesses replacement parts for machines that have not yet been invented."
       ],
       "notes": [
         "Salvage and repair node. Spare parts objectives."
@@ -726,11 +735,12 @@
         801,
         1852,
         1157
-      ]
+      ],
+      "region": "dome-mesa"
     },
     {
       "id": "dustbuck",
-      "desc_long": "Dustbuck is dying in real time. The well is foul, the silver is gone, and whoever is left is waiting for permission to leave.",
+      "desc_long": "A declining agricultural settlement dependent upon an unreliable well. Its remaining residents stubbornly refuse to abandon their homes, despite pressure from Liberty officials.",
       "name": "Dustbuck",
       "emoji": "💨",
       "type_ref": "boomtown_dryriver",
@@ -740,18 +750,16 @@
       "population": 2,
       "key_resources": [
         "spare_parts",
-        "silver",
         "water_foul"
       ],
       "resources": {
         "spare_parts": 2,
-        "silver": 1,
         "water_foul": 3
       },
       "features": [
         "EmptyStorefronts",
         "BrokenWell",
-        "AbandonedAssay",
+        "DryFields",
         "CollapsedJail",
         "DustDrifts"
       ],
@@ -774,27 +782,26 @@
       "terrain_flavor": [
         "Empty storefronts",
         "Broken well",
-        "Abandoned assay",
+        "Dry fields",
         "Dust drifts"
       ],
       "rumors": [
-        "The last assay report was falsified. There's still something here.",
-        "Three families refused to leave. They are still here in some form.",
-        "Dustbuck's water turned foul the same week the main mine collapsed."
+        "Something beneath Dustbuck is drinking the town's water."
       ],
       "notes": [
-        "Ruined town. Fouled resource and abandoned objective focus."
+        "Declining farm town with an unreliable well."
       ],
       "hitbox": [
         1986,
         2286,
         2156,
         2522
-      ]
+      ],
+      "region": "cattle-flats"
     },
     {
       "id": "fool-boot",
-      "desc_long": "Nobody plans to stop in Fool Boot. They stop anyway. Something about the town makes it hard to leave before sunrise.",
+      "desc_long": "A seemingly welcoming roadside settlement offering lodging, food, drink and repairs. Travelers are regularly kidnapped here. Some are held for ransom, while others are sold or simply disappear.",
       "name": "Fool Boot",
       "emoji": "👢",
       "type_ref": "boomtown_spire_stilts",
@@ -829,7 +836,7 @@
           "weight": 1
         }
       ],
-      "atmosphere": "Unremarkable by design",
+      "atmosphere": "Friendly until the doors lock",
       "coffinCoughChance": 0.15,
       "terrain_flavor": [
         "Travelers inn",
@@ -838,23 +845,22 @@
         "Stable ruins"
       ],
       "rumors": [
-        "Every person who has stayed more than three nights here has lost something they can't describe.",
-        "The innkeeper doesn't sleep. Has never slept.",
-        "Fool Boot appears in the wrong place on three different maps."
+        "Several people who vanished at Fool Boot have turned up working under armed guard elsewhere in the canyon."
       ],
       "notes": [
-        "Minor waystation. Liminal location with strange reputation."
+        "Kidnapping and ransom objectives."
       ],
       "hitbox": [
         2408,
         1132,
         2512,
         1224
-      ]
+      ],
+      "region": "plata-diggings"
     },
     {
       "id": "deerhoof",
-      "desc_long": "A working settlement at the edge of the canyon's good land. People here grow things. The canyon is always looking at their fences.",
+      "desc_long": "A small agricultural settlement surrounded by fences, scarecrows and warning bells. Hungry things regularly emerge from the surrounding wilderness.",
       "name": "Deerhoof",
       "emoji": "🦌",
       "type_ref": "boomtown_riverbase",
@@ -904,7 +910,8 @@
       "rumors": [
         "The hunting lodge has a guest room that hasn't been rented out in six years.",
         "Something has been following the herd. The tracks are too big for any known predator.",
-        "A new Monsterology team arrived last week claiming to be conducting a census."
+        "A new Monsterology team arrived last week claiming to be conducting a census.",
+        "Something has been knocking politely on the doors of Deerhoof after midnight."
       ],
       "notes": [
         "Frontier farmland. Livestock and food-driven scenarios."
@@ -914,11 +921,12 @@
         2130,
         3329,
         2412
-      ]
+      ],
+      "region": "witch-heights"
     },
     {
       "id": "huck",
-      "desc_long": "Huck is a small outpost that keeps watch on a corner of the canyon nobody else wants to watch. They have found Thyr nearby and told almost nobody.",
+      "desc_long": "A modest frontier outpost whose inhabitants are concealing a local Thyr discovery. They are careful not to attract the attention of prospectors or Liberty officials.",
       "name": "Huck",
       "emoji": "🪨",
       "type_ref": "boomtown_dryriver",
@@ -968,7 +976,8 @@
       "rumors": [
         "The Thyr vein outside Huck goes deeper than any surveyor has mapped.",
         "Huck's garrison has been quietly reinforced. Nobody official will say why.",
-        "There's a body buried under the outpost floor that the current garrison doesn't know about."
+        "There's a body buried under the outpost floor that the current garrison doesn't know about.",
+        "Huck's Thyr deposit has properties unlike those found within the canyon."
       ],
       "notes": [
         "Small outpost with Thyr discovery. Extraction conflict potential."
@@ -978,11 +987,12 @@
         2562,
         3523,
         2739
-      ]
+      ],
+      "region": "witch-heights"
     },
     {
       "id": "little-rica",
-      "desc_long": "Little Rica has the ore. It has always had the ore. The problem is everyone else also knows it has the ore.",
+      "desc_long": "A prosperous independent mining camp built around exceptionally rich ore deposits. Its inhabitants have no intention of surrendering their claims to Liberty.",
       "name": "Little Rica",
       "emoji": "✨",
       "type_ref": "boomtown_dryriver",
@@ -1046,11 +1056,12 @@
         500,
         3182,
         784
-      ]
+      ],
+      "region": "the-needles"
     },
     {
       "id": "plata",
-      "desc_long": "Plata runs on silver. Everything in Plata has a price and that price is in silver. The armed vaults have never been successfully robbed. Yet.",
+      "desc_long": "Once a wealthy silver town with fortified vaults, prosperous merchants and extravagant public buildings. Many of its mines have declined, but its old families retain considerable property and influence.",
       "name": "Plata",
       "emoji": "🥈",
       "type_ref": "boomtown_mesa",
@@ -1103,7 +1114,8 @@
         "Plata's lead supply comes from somewhere that nobody in town will name.",
         "A vault shipment is moving in three days. Multiple parties know the route.",
         "An ex-Shine Rider rules Plata County with a silver fist.",
-        ""
+        "",
+        "One of Plata's oldest families has concealed its fortune somewhere outside the town."
       ],
       "notes": [
         "Silver trade town. High-value extraction and control objectives."
@@ -1113,11 +1125,12 @@
         916,
         2765,
         1089
-      ]
+      ],
+      "region": "plata-diggings"
     },
     {
       "id": "silverpit",
-      "desc_long": "The pit goes deep and the machines are old. Silverpit is productive as long as nothing breaks. Things break constantly.",
+      "desc_long": "The deepest mine in Coffin Canyon. Its immense workings descend through increasingly unstable rock, and machinery regularly breaks down or falls into the depths. Recovering lost equipment is often more dangerous than replacing it.",
       "name": "Silverpit",
       "emoji": "⛏️",
       "type_ref": "boomtown_mesa",
@@ -1167,7 +1180,8 @@
       "rumors": [
         "The hoist mechanism has been 'repaired' seventeen times. It has never actually been fixed.",
         "Three Automats went into the lower pit two months ago. They haven't come back.",
-        "There is silver in the pit walls that doesn't appear on the survey. Someone is mining it privately."
+        "There is silver in the pit walls that doesn't appear on the survey. Someone is mining it privately.",
+        "Something at the bottom of Silverpit has been collecting fallen equipment."
       ],
       "notes": [
         "Working mine. Salvage and mechanical objectives."
@@ -1177,11 +1191,12 @@
         1548,
         2294,
         1762
-      ]
+      ],
+      "region": "silver-basin"
     },
     {
       "id": "mindshaft",
-      "desc_long": "Mindshaft went too deep and found something that wasn't ore. The mine is officially closed. People still go in. Some even come back.",
+      "desc_long": "A deep mine abandoned after its workers uncovered something terrible. The entrance has been sealed several times, though someone keeps reopening it.",
       "name": "Mindshaft",
       "emoji": "🕳️",
       "type_ref": "boomtown_mesa",
@@ -1237,7 +1252,8 @@
         "The collapse at level seven was not structural. Something pushed it from below.",
         "Thyr grows faster in Mindshaft County than anywhere else in the canyon.",
         "The last crew to survey level nine came back all wet and burnt up.",
-        "There are headless dogs about."
+        "There are headless dogs about.",
+        "The shift bell at Mindshaft still rings from somewhere underground."
       ],
       "notes": [
         "Dangerous deep mine. Thyr-heavy. Ritual and horror objectives."
@@ -1247,11 +1263,12 @@
         804,
         3387,
         1162
-      ]
+      ],
+      "region": "the-needles"
     },
     {
       "id": "crackpits",
-      "desc_long": "The ground cracked open here and never closed. Thyr vents make the air shimmer. The pits themselves seem to be getting wider.",
+      "desc_long": "A stretch of fractured ground where Thyr accumulates within deep fissures. Monsters sometimes emerge from openings that appear far too narrow to accommodate them.",
       "name": "Crackpits",
       "emoji": "🪨",
       "type_ref": "region_mesa_thyr",
@@ -1305,7 +1322,8 @@
       "rumors": [
         "The cracks are widening by two feet per week. Someone is measuring them and not reporting.",
         "Monsterology has a collection camp at the edge of the pits. They won't say what they're collecting.",
-        "A sand worm burst through the main fissure last month. The body was gone by morning."
+        "A sand worm burst through the main fissure last month. The body was gone by morning.",
+        "A monster emerging from Crackpits carried a warning intended specifically for the Rangers."
       ],
       "notes": [
         "Highly dangerous. Thyr and ritual objectives dominate here."
@@ -1315,11 +1333,12 @@
         1628,
         2816,
         1968
-      ]
+      ],
+      "region": "coffin-reach"
     },
     {
       "id": "gore-mule-drop",
-      "desc_long": "A steep rail drop where engines scream and brakes turn to prayer. The stones are stained in the shapes of old wrecks.",
+      "desc_long": "A dangerously steep railway descent littered with wrecked locomotives, freight cars and the bones of unfortunate pack animals. Valuable cargo remains scattered among the wreckage.",
       "name": "Gore Mule Drop",
       "emoji": "🩸",
       "type_ref": "region_rail_grade_cursed",
@@ -1369,7 +1388,8 @@
       "rumors": [
         "You can hear a train that never arrives if you stand here at dusk.",
         "Something drags wreckage into the ravine to build a nest.",
-        "Rail crews leave offerings in grease to keep the grade quiet."
+        "Rail crews leave offerings in grease to keep the grade quiet.",
+        "An entire military payroll lies beneath a wreck at Gore Mule Drop."
       ],
       "notes": [
         "Travel choke point. Escalation-ready ambush terrain."
@@ -1379,11 +1399,12 @@
         1600,
         3092,
         2076
-      ]
+      ],
+      "region": "plunder-gate"
     },
     {
       "id": "bandit-buck",
-      "desc_long": "Bandit Buck squats along the crooked trail to Quinine Jimmy’s, a miserable little camp of lean-tos and watchful thieves who like to lighten a traveler’s pockets before he reaches the medicine man, and if you ask me the place ain’t worth the dust it sits on—what with folks whispering about a buried strongbox, a ghost rider passing through some nights, and something in the gulch that occasionally drags a bandit off where no one bothers to follow.",
+      "desc_long": "A thieves' settlement beside the railway, where stolen goods are traded, dismantled and occasionally sold back to their original owners.",
       "name": "Bandit Buck",
       "emoji": "🚂",
       "type_ref": "region_rail_stop_unsafe",
@@ -1433,7 +1454,8 @@
       "rumors": [
         "Some say the bandits buried a strongbox nearby.",
         "Others claim a dead man rides through camp some nights.",
-        "And a few swear something in the gulch occasionally carries a bandit off."
+        "And a few swear something in the gulch occasionally carries a bandit off.",
+        "Someone at Bandit Buck is selling Liberty's confiscated property back to its former owners."
       ],
       "notes": [
         "Scenario ignition point. Timed arrivals, heists, and standoffs."
@@ -1443,11 +1465,12 @@
         1005,
         1605,
         1206
-      ]
+      ],
+      "region": "bullet-gulch"
     },
     {
       "id": "grade-grind",
-      "desc_long": "The maintenance infrastructure the whole rail line depends on. Everything that keeps trains running passes through Grade Grind. So does everything trying to stop them.",
+      "desc_long": "A busy railway yard where locomotives are repaired, freight is reorganized and crews prepare for the canyon's difficult grades. Liberty considers its continued operation essential.",
       "name": "Grade Grind",
       "emoji": "🛤️",
       "type_ref": "region_rail_grade_cursed",
@@ -1503,11 +1526,12 @@
         1432,
         2598,
         1548
-      ]
+      ],
+      "region": "tzulto-ruins"
     },
     {
       "id": "ghost-mountain",
-      "desc_long": "Ghost Mountain is not named poetically. The mountain has ghosts. Dozens of them. They were here before the canyon had a name.",
+      "desc_long": "A lonely mountain inhabited by genuine ghosts. Its slopes conceal entrances to the underground passages used by the Crow Queen and her Court.",
       "name": "Ghost Mountain",
       "emoji": "👻",
       "type_ref": "region_mesa_thyr",
@@ -1569,11 +1593,12 @@
         205,
         2849,
         489
-      ]
+      ],
+      "region": "the-haunts"
     },
     {
       "id": "heckweed",
-      "desc_long": "The scrubland here is wrong. The plants grow in the wrong season, in the wrong direction, toward wrong things. The water tastes like something that died in it.",
+      "desc_long": "An expanse of cursed scrubland where plants grow into unnatural shapes. Hidden somewhere beneath the vegetation is a natural source of fresh water, the location of which is closely guarded.",
       "name": "Heckweed",
       "emoji": "🌿",
       "type_ref": "region_claim_old_name",
@@ -1584,17 +1609,19 @@
       "key_resources": [
         "thyr",
         "water_foul",
-        "food_foul"
+        "food_foul",
+        "water_clean"
       ],
       "resources": {
         "thyr": 3,
         "water_foul": 3,
-        "food_foul": 2
+        "food_foul": 2,
+        "water_clean": 2
       },
       "features": [
         "ThickScrub",
         "ThyrPatches",
-        "FoulWaterhole",
+        "HiddenSpring",
         "TangledPaths",
         "RottenCache"
       ],
@@ -1623,21 +1650,23 @@
       "rumors": [
         "The heckweed itself is mildly toxic if burned. Locals do it anyway.",
         "There's a Thyr cluster under the scrub that nobody can find twice.",
-        "Animals born near Heckweed come out wrong. Not dangerously — just wrong."
+        "Animals born near Heckweed come out wrong. Not dangerously — just wrong.",
+        "Liberty has offered a considerable reward for the location of Heckweed's hidden water."
       ],
       "notes": [
-        "Corrupted terrain. Tainted ground and fouled resource objectives."
+        "Cursed scrub hiding fresh water."
       ],
       "hitbox": [
         2312,
         1824,
         2440,
         1944
-      ]
+      ],
+      "region": "the-needles"
     },
     {
       "id": "kraise",
-      "desc_long": "An old claim district named from a misspelled surname that nobody corrects. Deeds change hands, but the ground doesn't care.",
+      "desc_long": "A mining settlement notorious for bitter family feuds, disputed inheritances and overlapping land claims. Some quarrels have continued for generations, long after anyone remembers what started them.",
       "name": "Kraise",
       "emoji": "📜",
       "type_ref": "region_claim_old_name",
@@ -1689,7 +1718,8 @@
       "rumors": [
         "The original Kraise is buried somewhere in the markers, still holding the first deed.",
         "If you steal here, your footprints appear ahead of you.",
-        "A perfect vein is rumored — always one shovel deeper than anyone digs."
+        "A perfect vein is rumored — always one shovel deeper than anyone digs.",
+        "Two families in Kraise have discovered that their grandfathers secretly exchanged mining claims."
       ],
       "notes": [
         "Legal conflict zone. Claim jumping and debt scenarios."
@@ -1699,11 +1729,12 @@
         1270,
         2193,
         1527
-      ]
+      ],
+      "region": "silver-basin"
     },
     {
       "id": "lost-yots",
-      "desc_long": "Lost Yots is the biggest mesa in the whole canyon, its base riddled with stubborn old mine shafts while the top’s punched full of wind holes where vultures and harpies roost, and prospectors keep crawling back to it like fools because the deeper tunnels turn up strange bones and older stonework that make a man think the mesa’s been swallowing secrets longer than anyone’s been digging.",
+      "desc_long": "An enormous mesa riddled with abandoned mine shafts, caves and harpy nests. Entire expeditions have disappeared within its workings.",
       "name": "Lost Yots",
       "emoji": "💀",
       "type_ref": "region_tzul_ruins",
@@ -1753,7 +1784,8 @@
       "rumors": [
         "The mesa is hollow all the way through.",
         "Harpies drop bones down the summit holes to mark their territory.",
-        "A lost mining crew broke into a cavern full of ancient skeletons and sealed the tunnel behind them."
+        "A lost mining crew broke into a cavern full of ancient skeletons and sealed the tunnel behind them.",
+        "Harpies have been carrying abandoned mining equipment to the summit of Lost Yots."
       ],
       "notes": [
         "Haunted mesa"
@@ -1763,11 +1795,12 @@
         1266,
         1958,
         1586
-      ]
+      ],
+      "region": "pale-crossing"
     },
     {
       "id": "martygrail",
-      "desc_long": "Martygrail’s what you get when somebody digs up a pile of old monster bones beside a missionary church and every preacher, prophet, and candle-waving cultist in the territory comes running to claim the dirt for their own, pitching revival tents around the rail stop and arguing over whose god owns the ground—though if you ask me, that soil’s got its own temper and it don’t much care for folks getting too certain about it.",
+      "desc_long": "A settlement of preachers, relic dealers, pilgrims, gravediggers and competing religious orders. Disputes over ancient bones and burial treasures frequently become violent.",
       "name": "Martygrail",
       "emoji": "⛪",
       "type_ref": "cultist_revival_tents",
@@ -1835,11 +1868,12 @@
         1620,
         2520,
         1748
-      ]
+      ],
+      "region": "tzulto-ruins"
     },
     {
       "id": "pallor",
-      "desc_long": "Pallor is the color of the dust here and the color of the people who stay too long. The springs run foul. The food grows wrong. The land drains everything it touches.",
+      "desc_long": "A stretch of white dust flats where travelers experience weakness, exhaustion and an unnatural loss of vitality.",
       "name": "Pallor",
       "emoji": "🌫️",
       "type_ref": "region_claim_old_name",
@@ -1893,7 +1927,8 @@
       "rumors": [
         "Pallor gets larger every year. The white dust spreads.",
         "Thyr in Pallor is contaminated with something that doesn't show up on tests.",
-        "Animals that drink from Pallor's springs can see things that aren't there. The people who drink twice start to act like those animals."
+        "Animals that drink from Pallor's springs can see things that aren't there. The people who drink twice start to act like those animals.",
+        "Travelers crossing Pallor occasionally lose memories rather than strength."
       ],
       "notes": [
         "Desolation zone. Fouled resource and survival scenarios."
@@ -1903,11 +1938,12 @@
         1824,
         1996,
         1924
-      ]
+      ],
+      "region": "pale-crossing"
     },
     {
       "id": "rey",
-      "desc_long": "At the very edge of the mapped canyon, facing the sun. Whatever Rey is watching for, it has not appeared yet. Its guards keep signal fires ready on the Spire.",
+      "desc_long": "A lonely coastal lookout whose inhabitants maintain a constant watch over the sea. They are reluctant to explain precisely what they are watching for.",
       "name": "Rey",
       "emoji": "🌅",
       "type_ref": "boomtown_dryriver",
@@ -1944,7 +1980,7 @@
           "weight": 2
         }
       ],
-      "atmosphere": "Isolation and something approaching",
+      "atmosphere": "Lonely and watching the sea",
       "coffinCoughChance": 0.29,
       "terrain_flavor": [
         "Sunward ledge",
@@ -1955,7 +1991,8 @@
       "rumors": [
         "The garrison at Rey reports something on the horizon that moves but never gets closer.",
         "The signal fire on the Spire has been seen burning with nobody up there.",
-        "Rey receives no supply shipments and yet has never run short. Nobody explains how."
+        "Rey receives no supply shipments and yet has never run short. Nobody explains how.",
+        "The watchers at Rey have been counting something beneath the waves."
       ],
       "notes": [
         "Remote location. Isolation and escalation scenarios."
@@ -1965,11 +2002,12 @@
         1899,
         163,
         2028
-      ]
+      ],
+      "region": "brines-edge"
     },
     {
       "id": "sangr",
-      "desc_long": "The bedrock here is permanently stained. The pools don't evaporate. Things come to Sangr to complete something they started elsewhere.",
+      "desc_long": "An ancient Tzul ceremonial ground containing dark pools of blood that never dry. Its original purpose remains a subject of considerable speculation.",
       "name": "Sangr",
       "emoji": "🩸",
       "type_ref": "region_tzul_ruins",
@@ -2023,7 +2061,8 @@
       "rumors": [
         "The pools at Sangr refill overnight regardless of rainfall.",
         "Tzul silver deposits here are already partially refined into something nobody can identify.",
-        "The bone ring walls were not built by human hands. The construction method is not known."
+        "The bone ring walls were not built by human hands. The construction method is not known.",
+        "The pools of Sangr have begun rising despite the absence of rain."
       ],
       "notes": [
         "Extreme danger occult site. Ritual and sacrificial focus objectives."
@@ -2033,11 +2072,12 @@
         1219,
         1257,
         1527
-      ]
+      ],
+      "region": "bullet-gulch"
     },
     {
       "id": "skull-water",
-      "desc_long": "The water source that feeds three downstream settlements. It is also thoroughly contaminated and nobody has managed to fix it for six years.",
+      "desc_long": "A deserted town built around a well that eventually ran dry. Its abandoned buildings are gradually being occupied by the Queen's subjects, and the beginnings of a strange new society are taking shape.",
       "name": "Skull Water",
       "emoji": "💀",
       "type_ref": "region_claim_old_name",
@@ -2046,21 +2086,18 @@
       "danger": 5,
       "population": 0,
       "key_resources": [
-        "water_foul",
         "thyr",
         "food_foul"
       ],
       "resources": {
-        "water_foul": 5,
         "thyr": 3,
         "food_foul": 2
       },
       "features": [
-        "MainSource",
+        "DryWell",
         "SkullFormations",
-        "ContaminationField",
-        "DeadZone",
-        "FoulPool"
+        "AbandonedHouses",
+        "DeadZone"
       ],
       "monster_seeds": [
         {
@@ -2080,32 +2117,30 @@
           "weight": 1
         }
       ],
-      "atmosphere": "Malevolent stillness and the sound of something moving in the water",
+      "atmosphere": "Empty streets and something new moving in",
       "coffinCoughChance": 0.42,
       "terrain_flavor": [
-        "Main source",
-        "Skull rock formations",
-        "Contamination field",
-        "Foul pool"
+        "Dry well",
+        "Empty buildings",
+        "Skull rock formations"
       ],
       "rumors": [
-        "Skull Water's contamination is getting worse, not better, despite multiple purge attempts.",
-        "The Thyr here grew through the contamination, not despite it. It seems stronger.",
-        "Something large lives in the main source pool. It has been there for longer than the contamination."
+        "Water has returned to the well at Skull Water, but nobody recognizes the stars reflected in it."
       ],
       "notes": [
-        "Critical contaminated water source. Fouled resource and purge objectives."
+        "Deserted town. The Crow Queen's subjects are moving in."
       ],
       "hitbox": [
         1609,
         492,
         1841,
         701
-      ]
+      ],
+      "region": "the-haunts"
     },
     {
       "id": "splitglass-arroyo",
-      "desc_long": "A canyon whose walls are natural glass, formed by something older than the current geology. Sound carries wrong and returns in pieces.",
+      "desc_long": "A narrow ravine lined with strange glass formations. Sounds travel unpredictably through it, making it an excellent place for ambushes, concealed meetings and eavesdropping.",
       "name": "Splitglass Arroyo",
       "emoji": "🪟",
       "type_ref": "region_rail_grade_cursed",
@@ -2155,7 +2190,8 @@
       "rumors": [
         "Gunshots here come back as different calibers.",
         "A man can whisper at one end and hear it answered from behind him.",
-        "Something nests where the glass shines brightest."
+        "Something nests where the glass shines brightest.",
+        "Voices in Splitglass Arroyo have been overheard discussing the whereabouts of missing travelers."
       ],
       "notes": [
         "Ambush terrain. Echo and sound mechanics encouraged."
@@ -2165,11 +2201,12 @@
         1138,
         2859,
         1427
-      ]
+      ],
+      "region": "plata-diggings"
     },
     {
       "id": "tin-flats",
-      "desc_long": "Flat, featureless, and littered with the abandoned machinery of three failed industries. The Rusters love it here.",
+      "desc_long": "An enormous field of discarded machinery, wrecked vehicles and industrial scrap. Rusters travel from throughout the canyon to search its seemingly endless heaps.",
       "name": "Tin Flats",
       "emoji": "🟫",
       "type_ref": "region_claim_old_name",
@@ -2219,7 +2256,8 @@
       "rumors": [
         "Tin Flats has more abandoned equipment than any other location in the canyon. Salvage teams return with less than they bring.",
         "The Rusters on Tin Flats are organized in a way that doesn't match known Ruster behavior.",
-        "There are three wellheads here that still pump. Nobody knows what they are pumping."
+        "There are three wellheads here that still pump. Nobody knows what they are pumping.",
+        "Rusters have uncovered an enormous machine beneath Tin Flats."
       ],
       "notes": [
         "Ruster territory. Salvage and wrecked engine objectives."
@@ -2229,11 +2267,12 @@
         1258,
         1512,
         1608
-      ]
+      ],
+      "region": "bullet-gulch"
     },
     {
       "id": "tzulto",
-      "desc_long": "The largest Tzul ruin in the Country. The crater wasn't formed by impact — it was removed. The air feels held, as if the place is still listening.",
+      "desc_long": "An enormous stepped pyramid surrounded by ruined obelisks, burial chambers and partially excavated structures. The Dust Kings maintain their ancient authority within it, guarding treasures that have drawn fortune seekers from across Liberty.",
       "name": "Tzulto",
       "emoji": "🏛️",
       "type_ref": "region_tzul_ruins",
@@ -2307,7 +2346,8 @@
         "Certain words spoken here come out in a different voice.",
         "The ruins are tricky. Some say they're all filled with bones.",
         "Some say that the Liberty Corps is slowly mining an entrance into the largest pyramid.",
-        "Prospectors love the black Tzul Silver that comes from this region."
+        "Prospectors love the black Tzul Silver that comes from this region.",
+        "A gravedigger returned from Tzulto with a silver tooth that whispers when he sleeps."
       ],
       "notes": [
         "High danger Tzul landmark. Lore anchor. Ritual and artifact objectives."
@@ -2317,11 +2357,12 @@
         1334,
         2447,
         1526
-      ]
+      ],
+      "region": "tzulto-ruins"
     },
     {
       "id": "widowflow",
-      "desc_long": "The river that gives Widowflow its name runs fast, cold, and foul. The clean channel and the foul channel mix unpredictably. Crossing it is how most people die here.",
+      "desc_long": "A narrow but exceptionally dangerous river crossing. Its cold, fast-moving waters have claimed countless travelers and pack animals.",
       "name": "Widowflow",
       "emoji": "🌊",
       "type_ref": "region_rail_grade_cursed",
@@ -2371,7 +2412,8 @@
       "rumors": [
         "The Kelpies in Widowflow can speak. They use the voices of people who drowned here.",
         "Submerged ruins at low water include structures that predate every known settlement.",
-        "The river runs clean above Widowflow and foul below it. Nobody has found the source of contamination."
+        "The river runs clean above Widowflow and foul below it. Nobody has found the source of contamination.",
+        "An older, forgotten crossing exists somewhere beneath Widowflow."
       ],
       "notes": [
         "River crossing hazard. Water and fouled resource objectives."
@@ -2381,11 +2423,12 @@
         1630,
         2078,
         1798
-      ]
+      ],
+      "region": "pale-crossing"
     },
     {
       "id": "witches-roost",
-      "desc_long": "Nobody calls it that officially. The name comes from who you see on the spires at night. Witches Roost is the most Thyr-dense location in the canyon and nobody can hold it.",
+      "desc_long": "A collection of tall, narrow stone spires where dark figures gather after sunset. Small but unusual Thyr deposits can be found among the rocks, and the site is notoriously difficult to occupy for long.",
       "name": "Witches Roost",
       "emoji": "🦇",
       "type_ref": "region_mesa_thyr",
@@ -2398,15 +2441,14 @@
         "tzul_silver"
       ],
       "resources": {
-        "thyr": 5,
+        "thyr": 2,
         "tzul_silver": 4
       },
       "features": [
         "HighSpires",
         "RitualGrounds",
         "DeepChannels",
-        "OldMagicPosts",
-        "CrystalNests"
+        "OldMagicPosts"
       ],
       "monster_seeds": [
         {
@@ -2436,26 +2478,27 @@
         "High spires",
         "Ritual grounds",
         "Deep channels",
-        "Thyr nests"
+        "Rock ledges"
       ],
       "rumors": [
         "Witches Roost has been claimed by six different factions. Each one lasted less than a week.",
-        "The Thyr nests here are alive in some mechanical sense. They rearrange.",
-        "There is a complete map of the canyon etched into Witches Roost bedrock. It shows things that haven't happened yet."
+        "There is a complete map of the canyon etched into Witches Roost bedrock. It shows things that haven't happened yet.",
+        "The witches of Witches Roost know which trails Liberty's patrols will take before the patrols depart."
       ],
       "notes": [
-        "Extreme danger. Maximum Thyr density. Only the most desperate scenarios run here."
+        "Extreme danger. Small but unusual Thyr deposits. Hard to hold."
       ],
       "hitbox": [
         3767,
         2130,
         3965,
         2495
-      ]
+      ],
+      "region": "witch-heights"
     },
     {
       "id": "needlewood",
-      "desc_long": "The Needlewood’s a cursed forest of saguaros and leaping cholla where every step draws blood and makes enough racket to wake the dead, so if you’re fool enough to cross it you can bet someone—or something—is already waiting for the smell of you.",
+      "desc_long": "A dense forest of enormous cactus. Its tangled passages conceal animals, monsters, fugitives and abandoned prospecting equipment.",
       "name": "Needlewood",
       "type_ref": "debris_field",
       "archetype": "frontier",
@@ -2492,7 +2535,8 @@
         "Horrible maze of cacti living and dead. Horrible to travel through."
       ],
       "rumors": [
-        "Shine Rider gangs hide supplies here, due to the difficulty of the terrain."
+        "Shine Rider gangs hide supplies here, due to the difficulty of the terrain.",
+        "The cactus of Needlewood appear to be growing around something enormous."
       ],
       "notes": [
         "A very bad place."
@@ -2502,11 +2546,12 @@
         831,
         3189,
         1233
-      ]
+      ],
+      "region": "the-needles"
     },
     {
       "id": "hoodoo_maze",
-      "desc_long": "The Hoodoo Maze is a cursed tangle of stone spires folks call the Standing Dead, where the paths lie, the shadows play tricks, and a man can walk all day to end up where he started, which is why smugglers, bandits, and hard-headed prospectors keep fighting over it: some chasing secret trails through the rocks, some hunting a silver vein under the tallest hoodoo, and a few fools swearing the stone giants move when nobody’s watching",
+      "desc_long": "A bewildering labyrinth of stone formations used by smugglers, Rangers and monsters avoiding human settlements. Knowing the correct route through it is a valuable skill.",
       "name": "Hoodoo Maze",
       "type_ref": "rock_outcroppings",
       "archetype": "landmark",
@@ -2550,7 +2595,8 @@
         "Some say there’s a secret trail through the Maze that lets smugglers cross half the canyon unseen.",
         "A rich silver vein runs under the tallest spire.",
         "A few swear the stone figures move when no one’s looking.",
-        ""
+        "",
+        "Someone is painting false Ranger trail signs throughout Hoodoo Maze."
       ],
       "notes": [
         "A great place for fools to get lost."
@@ -2560,11 +2606,12 @@
         2003,
         2712,
         2286
-      ]
+      ],
+      "region": "coffin-reach"
     },
     {
       "id": "laboratorium",
-      "desc_long": "The Laboratorium’s Monsterology’s glass-domed butcher shop out in the canyon—a cursed place of cages, Mort vats, and humming engines where they carve monsters down into power under hexed panes like some mad cathedral, and if you ask me the whole valley would sleep easier if the thing burned to the ground, though folks whisper there’s something thinking down in the lowest level and the place was built atop ruins older than any man.",
+      "desc_long": "A sprawling glass-domed research complex containing laboratories, monster cages, specimen collections and experimental machinery. Its researchers disagree about almost everything except the necessity of continuing their work.",
       "name": "Laboratorium",
       "type_ref": "monsterologist_town_active",
       "archetype": "headquarters",
@@ -2620,7 +2667,9 @@
       "rumors": [
         "The whole complex sits atop ruins older than the canyon itself.",
         "The engines under the dome occasionally start running even when no one’s there to start them.",
-        "They've got an entire monster zoo hidden in there."
+        "They've got an entire monster zoo hidden in there.",
+        "Liberty has demanded a complete inventory of the Laboratorium's specimens.",
+        "Something in the Laboratorium has been conducting experiments of its own."
       ],
       "notes": [
         "HQ of Monsterology in the Canyon"
@@ -2630,85 +2679,1020 @@
         1135,
         2055,
         1230
-      ]
+      ],
+      "region": "dome-mesa"
     },
     {
-  "id": "hrothville",
-  "name": "Hrothville",
-  "emoji": "🐾",
-  "desc_long": "Hrothville — Hrothvol in Montalk — is a monster settlement nearly as old as the canyon itself, built from tents, crooked timber frames too tall for any Manling, stacked stone walls, and at least three structures that move on their own schedule. It is a working town: there is an auction yard, a row of shacks that function as homes and storefronts both, a brothel that caters to a clientele Manlings politely don't ask about, and a cluster of Sentinel Rocks on the east side that serve as watch posts, meeting ground, and — reportedly — a kind of slow court of law. Nobody rules Hrothville exactly, but certain old things are listened to. The town moves. The whole settlement can be broken down and reassembled in a single night. Nobody knows how. Nobody who has asked has gotten a straight answer. It simply appears somewhere else and acts as if it has always been there.",
-  "type_ref": "monster_trade_town",
-  "archetype": "trade_town",
-  "state": "prospering",
-  "danger": 4,
-  "population": 4,
-  "coffinCoughChance": 0.24,
-  "wandering": true,
-  "wandering_positions": [
-    [1140, 720, 1290, 870],
-    [3020, 540, 3170, 690],
-    [3480, 1720, 3630, 1870],
-    [1860, 2380, 2010, 2530],
-    [2350, 2180, 2500, 2330],
-    [820, 1540, 970, 1690],
-    [3580, 860, 3730, 1010],
-    [2080, 360, 2230, 510],
-    [1460, 1100, 1610, 1250],
-    [2760, 2320, 2910, 2470]
-  ],
-  "key_resources": [
-    "food_good",
-    "medicine",
-    "water_clean",
-    "doomshine"
-  ],
-  "resources": {
-    "water_clean": 4,
-    "food_good": 3,
-    "medicine": 3,
-    "doomshine": 2
-  },
-  "features": [
-    "AuctionYard",
-    "ShackRow",
-    "Brothel",
-    "SentinelRocks",
-    "MonsterMarket",
-    "MovableWalls",
-    "OldFirepit"
-  ],
-  "monster_seeds": [
-    { "name": "Halloween Golem", "weight": 4 },
-    { "name": "Canyon Skeleton", "weight": 2 },
-    { "name": "Feratu", "weight": 4 },
-    { "name": "Patchwork Wonder", "weight": 1 },
-    { "name": "Ridge Satyr", "weight": 3 }
-  ],
-  "atmosphere": "Old, strange, and entirely unconcerned with your discomfort",
-  "terrain_flavor": [
-    "Crooked timber frames too tall for a Manling",
-    "Brick wall assembled overnight",
-    "Auction yard smelling of old leather and something else",
-    "Sentinel Rocks — watch posts and slow court both",
-    "Shack row where half the goods have no human name"
-  ],
-  "rumors": [
-    "Hrothville moves every full moon. Don't bother marking it on your maps; it's unmappable.",
-    "The town has grown and grown with Monster refugees from Coffin Canyon and beyond; there just isn't enough food to feed them all.",
-    "There's an elder in Hrothville — nobody agrees on what kind — who has been there since before the canyon had a name.",
-    "The auction yard sells things that were stolen from the dead. The dead don't always agree to part with them.",
-    "A Manling who spent a night in Hrothville came back speaking Montalk in their sleep. They don't remember any of it."
-  ],
-  "notes": [
-    "Wandering monster settlement. Location randomizes each scenario. Cannot be marked on a fixed map.",
-    "Neutral-to-hostile toward Manling factions. Monster Rangers may trade peacefully with a Quality test.",
-    "High medicine and food supply make it a valuable objective for desperate factions.",
-    "The AuctionYard can generate loot table objectives naturally."
-  ],
-  "npc_vendomat": true
-}
+      "id": "hrothville",
+      "name": "Hrothville",
+      "emoji": "🐾",
+      "desc_long": "A wandering monster settlement that appears in different locations throughout the wilderness. Its buildings, inhabitants and possessions somehow relocate without leaving the evidence one would expect from moving an entire town.",
+      "type_ref": "monster_trade_town",
+      "archetype": "trade_town",
+      "state": "prospering",
+      "danger": 4,
+      "population": 4,
+      "coffinCoughChance": 0.24,
+      "wandering": true,
+      "wandering_positions": [
+        [
+          1140,
+          720,
+          1290,
+          870
+        ],
+        [
+          3020,
+          540,
+          3170,
+          690
+        ],
+        [
+          3480,
+          1720,
+          3630,
+          1870
+        ],
+        [
+          1860,
+          2380,
+          2010,
+          2530
+        ],
+        [
+          2350,
+          2180,
+          2500,
+          2330
+        ],
+        [
+          820,
+          1540,
+          970,
+          1690
+        ],
+        [
+          3580,
+          860,
+          3730,
+          1010
+        ],
+        [
+          2080,
+          360,
+          2230,
+          510
+        ],
+        [
+          1460,
+          1100,
+          1610,
+          1250
+        ],
+        [
+          2760,
+          2320,
+          2910,
+          2470
+        ]
+      ],
+      "key_resources": [
+        "food_good",
+        "medicine",
+        "water_clean",
+        "doomshine"
+      ],
+      "resources": {
+        "water_clean": 4,
+        "food_good": 3,
+        "medicine": 3,
+        "doomshine": 2
+      },
+      "features": [
+        "AuctionYard",
+        "ShackRow",
+        "Brothel",
+        "SentinelRocks",
+        "MonsterMarket",
+        "MovableWalls",
+        "OldFirepit"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Halloween Golem",
+          "weight": 4
+        },
+        {
+          "name": "Canyon Skeleton",
+          "weight": 2
+        },
+        {
+          "name": "Feratu",
+          "weight": 4
+        },
+        {
+          "name": "Patchwork Wonder",
+          "weight": 1
+        },
+        {
+          "name": "Ridge Satyr",
+          "weight": 3
+        }
+      ],
+      "atmosphere": "Old, strange, and entirely unconcerned with your discomfort",
+      "terrain_flavor": [
+        "Crooked timber frames too tall for a Manling",
+        "Brick wall assembled overnight",
+        "Auction yard smelling of old leather and something else",
+        "Sentinel Rocks — watch posts and slow court both",
+        "Shack row where half the goods have no human name"
+      ],
+      "rumors": [
+        "Hrothville moves every full moon. Don't bother marking it on your maps; it's unmappable.",
+        "The town has grown and grown with Monster refugees from Coffin Canyon and beyond; there just isn't enough food to feed them all.",
+        "There's an elder in Hrothville — nobody agrees on what kind — who has been there since before the canyon had a name.",
+        "The auction yard sells things that were stolen from the dead. The dead don't always agree to part with them.",
+        "A Manling who spent a night in Hrothville came back speaking Montalk in their sleep. They don't remember any of it.",
+        "Hrothville occasionally disappears into Monstru.",
+        "A merchant has been trying to deliver a package to the town for eleven years.",
+        "Liberty has issued an eviction notice to Hrothville, but nobody can find an address to deliver it to."
+      ],
+      "notes": [
+        "Wandering monster settlement. Location randomizes each scenario. Cannot be marked on a fixed map.",
+        "Neutral-to-hostile toward Manling factions. Monster Rangers may trade peacefully with a Quality test.",
+        "High medicine and food supply make it a valuable objective for desperate factions.",
+        "The AuctionYard can generate loot table objectives naturally."
+      ],
+      "npc_vendomat": true,
+      "region": null
+    },
+    {
+      "id": "molt-hollow",
+      "desc_long": "A network of secluded caves where monsters nest, shelter and shed their skins. Discarded hides, shells and other remains attract collectors and Monsterologists, making the caves increasingly dangerous for their inhabitants.",
+      "name": "Molt Hollow",
+      "emoji": "",
+      "type_ref": "region_claim_old_name",
+      "archetype": "monster_caves",
+      "state": "alive",
+      "danger": 4,
+      "population": 0,
+      "key_resources": [
+        "water_clean",
+        "medicine"
+      ],
+      "resources": {
+        "water_clean": 2,
+        "medicine": 1
+      },
+      "features": [
+        "Caves",
+        "Nests",
+        "ShedSkins"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Sand Worm",
+          "weight": 1
+        },
+        {
+          "name": "Harpy",
+          "weight": 2
+        },
+        {
+          "name": "Ghoul",
+          "weight": 1
+        }
+      ],
+      "atmosphere": "Quiet, warm and watchful",
+      "coffinCoughChance": 0.2,
+      "terrain_flavor": [
+        "Cave mouths",
+        "Nests",
+        "Shed skins"
+      ],
+      "rumors": [
+        "Something has emerged from a discarded skin in Molt Hollow."
+      ],
+      "notes": [
+        "Monster nesting caves."
+      ],
+      "hitbox": [
+        1001,
+        1904,
+        1131,
+        2034
+      ],
+      "region": "the-boneyard"
+    },
+    {
+      "id": "the-cages",
+      "desc_long": "Where monsters go to die. Old, injured and dying creatures travel here from throughout Coffin Canyon. Enormous skeletons testify to the countless generations that have done so before them.",
+      "name": "The Cages",
+      "emoji": "",
+      "type_ref": "region_claim_old_name",
+      "archetype": "boneyard",
+      "state": "alive",
+      "danger": 4,
+      "population": 0,
+      "key_resources": [
+        "tzul_silver",
+        "supplies"
+      ],
+      "resources": {
+        "tzul_silver": 1,
+        "supplies": 1
+      },
+      "features": [
+        "GiantSkeletons",
+        "BonePile",
+        "OldCages"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Skeleton",
+          "weight": 3
+        },
+        {
+          "name": "Ghoul",
+          "weight": 2
+        },
+        {
+          "name": "Ghost",
+          "weight": 1
+        }
+      ],
+      "atmosphere": "Silent and solemn",
+      "coffinCoughChance": 0.2,
+      "terrain_flavor": [
+        "Giant bones",
+        "Rib arches",
+        "Old cages"
+      ],
+      "rumors": [
+        "A creature whose bones have rested in the Cages for centuries has been heard calling to its descendants."
+      ],
+      "notes": [
+        "Sacred to monsters."
+      ],
+      "hitbox": [
+        1135,
+        1985,
+        1265,
+        2115
+      ],
+      "region": "the-boneyard"
+    },
+    {
+      "id": "bootpits",
+      "desc_long": "Treacherous stretches of sand and unstable ground that swallow people, wagons and machinery. They are among the best-known hazards in a region filled with undocumented sinkholes.",
+      "name": "Bootpits",
+      "emoji": "",
+      "type_ref": "region_claim_old_name",
+      "archetype": "badlands",
+      "state": "barely_alive",
+      "danger": 4,
+      "population": 0,
+      "key_resources": [
+        "spare_parts"
+      ],
+      "resources": {
+        "spare_parts": 3
+      },
+      "features": [
+        "Sinkholes",
+        "SinkingSand",
+        "LostWagons"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Sand Shark",
+          "weight": 3
+        },
+        {
+          "name": "Sand Worm",
+          "weight": 2
+        }
+      ],
+      "atmosphere": "Ground you cannot trust",
+      "coffinCoughChance": 0.2,
+      "terrain_flavor": [
+        "Soft sand",
+        "Sinkholes",
+        "Half-buried wagons"
+      ],
+      "rumors": [],
+      "notes": [
+        "Unstable ground hazard."
+      ],
+      "hitbox": [
+        2220,
+        1843,
+        2350,
+        1973
+      ],
+      "region": "silver-basin"
+    },
+    {
+      "id": "the-spire",
+      "desc_long": "A tall, isolated mesa used for signal fires. Its summit is visible from both the canyon and the surrounding coastal waters.",
+      "name": "The Spire",
+      "emoji": "",
+      "type_ref": "boomtown_dryriver",
+      "archetype": "landmark",
+      "state": "alive",
+      "danger": 2,
+      "population": 0,
+      "key_resources": [
+        "supplies"
+      ],
+      "resources": {
+        "supplies": 1
+      },
+      "features": [
+        "SignalFire",
+        "SteepPath",
+        "LookoutPost"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Harpy",
+          "weight": 3
+        },
+        {
+          "name": "Canyon Goblin",
+          "weight": 1
+        }
+      ],
+      "atmosphere": "Windy and watchful",
+      "coffinCoughChance": 0.2,
+      "terrain_flavor": [
+        "Steep mesa",
+        "Signal fire",
+        "Narrow path"
+      ],
+      "rumors": [],
+      "notes": [
+        "Lookout high ground."
+      ],
+      "hitbox": [
+        452,
+        1789,
+        582,
+        1919
+      ],
+      "region": "brines-edge"
+    },
+    {
+      "id": "gull-landing",
+      "desc_long": "A rough smugglers' dock built along a narrow sand spit. Cargo changes hands at irregular hours, increasingly including supplies intended for inhabitants resisting Liberty's decree.",
+      "name": "Gull Landing",
+      "emoji": "",
+      "type_ref": "boomtown_riverside",
+      "archetype": "smugglers_dock",
+      "state": "alive",
+      "danger": 3,
+      "population": 2,
+      "key_resources": [
+        "supplies",
+        "doomshine",
+        "food_good"
+      ],
+      "resources": {
+        "supplies": 3,
+        "doomshine": 2,
+        "food_good": 2
+      },
+      "features": [
+        "Docks",
+        "CargoStacks",
+        "SandSpit"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Crocodile",
+          "weight": 2
+        },
+        {
+          "name": "Kelpie",
+          "weight": 2
+        }
+      ],
+      "atmosphere": "Busy at odd hours",
+      "coffinCoughChance": 0.2,
+      "terrain_flavor": [
+        "Plank dock",
+        "Cargo crates",
+        "Sand spit"
+      ],
+      "rumors": [
+        "A ship has arrived at Gull Landing carrying goods manufactured in Monstru."
+      ],
+      "notes": [
+        "Smuggling and cargo objectives."
+      ],
+      "hitbox": [
+        492,
+        2127,
+        622,
+        2257
+      ],
+      "region": "brines-edge"
+    },
+    {
+      "id": "salt-wrecks",
+      "desc_long": "A graveyard of old ships stranded in shallow, salty waters. Salvagers search their holds for forgotten cargo, while less cautious explorers investigate the things living inside them.",
+      "name": "Salt Wrecks",
+      "emoji": "",
+      "type_ref": "region_claim_old_name",
+      "archetype": "shipwrecks",
+      "state": "ruins",
+      "danger": 4,
+      "population": 0,
+      "key_resources": [
+        "spare_parts",
+        "supplies",
+        "water_foul"
+      ],
+      "resources": {
+        "spare_parts": 3,
+        "supplies": 2,
+        "water_foul": 2
+      },
+      "features": [
+        "Shipwrecks",
+        "ShallowWater",
+        "CargoHolds"
+      ],
+      "monster_seeds": [
+        {
+          "name": "Crocodile",
+          "weight": 3
+        },
+        {
+          "name": "Kelpie",
+          "weight": 2
+        },
+        {
+          "name": "Ghost",
+          "weight": 1
+        }
+      ],
+      "atmosphere": "Creaking hulls and salt wind",
+      "coffinCoughChance": 0.2,
+      "terrain_flavor": [
+        "Broken hulls",
+        "Shallows",
+        "Cargo holds"
+      ],
+      "rumors": [],
+      "notes": [
+        "Salvage objectives."
+      ],
+      "hitbox": [
+        184,
+        2137,
+        314,
+        2267
+      ],
+      "region": "brines-edge"
+    }
   ],
   "type": "rules_section",
   "_migrated": true,
-  "_migrated_at": "2026-03-30"
+  "_migrated_at": "2026-03-30",
+  "regions": [
+    {
+      "id": "plunder-gate",
+      "name": "Plunder Gate",
+      "area": "North",
+      "home_faction": "Liberty Corps",
+      "type": "Town",
+      "rail": true,
+      "neighbors": [
+        "the-needles",
+        "witch-heights",
+        "coffin-reach"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "fort-plunder",
+        "gore-mule-drop",
+        "fortune"
+      ],
+      "feel": [
+        "The northern gateway to Coffin Canyon is a country of steep railway grades, stone fortifications, military checkpoints and telegraph poles. Liberty banners hang from government buildings, and newly erected signs announce the boundaries of the Forbidden National Park.",
+        "Trains carrying soldiers and industrial machinery enter the canyon. Trains carrying confiscated property and mineral wealth leave it."
+      ],
+      "why_fight": [
+        "Plunder Gate controls the principal railway into Coffin Canyon. Liberty uses this position to restrict travel, seize cargo and enforce its evacuation decree.",
+        "Fort Plunder is Liberty's protected stronghold, but the railway itself is vulnerable. Disrupting it threatens Liberty's ability to occupy and exploit the canyon."
+      ],
+      "rumors": [
+        "Liberty is confiscating mining equipment before its owners have even received their eviction notices.",
+        "An entire military payroll lies beneath a wreck at Gore Mule Drop.",
+        "Fortune's supposedly exhausted mine contains a lower chamber that was deliberately concealed."
+      ]
+    },
+    {
+      "id": "the-needles",
+      "name": "The Needles",
+      "area": "North",
+      "home_faction": null,
+      "type": "Mine",
+      "rail": true,
+      "neighbors": [
+        "plunder-gate",
+        "plata-diggings",
+        "tzulto-ruins"
+      ],
+      "crow_tunnel": true,
+      "places": [
+        "mindshaft",
+        "little-rica",
+        "needlewood",
+        "heckweed"
+      ],
+      "feel": [
+        "A rugged mining country of towering cactus, crooked stone formations, abandoned claims and settlements built wherever the ground permits. Nearly everything growing here has thorns, spines or some other means of drawing blood.",
+        "Independent prospectors are suspicious of strangers, particularly those carrying government paperwork."
+      ],
+      "why_fight": [
+        "The Needles contain rich mineral deposits, independent mining operations and a valuable natural source of water. Liberty intends to acquire these resources without compensating their owners.",
+        "The region is also accessible through the Crow Queen's Ghost Tunnels, making it an important avenue for her expanding kingdom."
+      ],
+      "rumors": [
+        "The shift bell at Mindshaft still rings from somewhere underground.",
+        "Liberty has offered a considerable reward for the location of Heckweed's hidden water.",
+        "The cactus of Needlewood appear to be growing around something enormous."
+      ]
+    },
+    {
+      "id": "witch-heights",
+      "name": "Witch Heights",
+      "area": "North",
+      "home_faction": null,
+      "type": "Thyr",
+      "rail": true,
+      "neighbors": [
+        "plunder-gate",
+        "coffin-reach",
+        "cattle-flats"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "witches-roost",
+        "huck",
+        "deerhoof"
+      ],
+      "feel": [
+        "Beyond the eastern rim of Coffin Canyon lies an isolated country of high plateaus, stone spires, windswept trails and scattered settlements. It is a place of witches, hermits and people who prefer to remain beyond the reach of established authority.",
+        "Trails occasionally change, survey markers disappear, and travelers sometimes return with contradictory accounts of the same journey."
+      ],
+      "why_fight": [
+        "Witch Heights overlooks the canyon and provides routes around Liberty's checkpoints. Its isolation makes it valuable to fugitives, smugglers and anyone wishing to observe the occupation without being observed themselves.",
+        "There are scattered deposits of Thyr, particularly around Witches Roost, but Witch Heights is not a major center of Thyr extraction. Its supernatural significance lies in its peculiar relationship with Monstru rather than the sheer abundance of Thyr."
+      ],
+      "rumors": [
+        "The witches of Witches Roost know which trails Liberty's patrols will take before the patrols depart.",
+        "Huck's Thyr deposit has properties unlike those found within the canyon.",
+        "Something has been knocking politely on the doors of Deerhoof after midnight."
+      ]
+    },
+    {
+      "id": "coffin-reach",
+      "name": "Coffin Reach",
+      "area": "North",
+      "home_faction": "Monster Rangers",
+      "type": "Thyr",
+      "rail": true,
+      "neighbors": [
+        "plunder-gate",
+        "witch-heights",
+        "tzulto-ruins",
+        "silver-basin",
+        "cattle-flats"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "camp-coffin",
+        "crackpits",
+        "hoodoo_maze"
+      ],
+      "feel": [
+        "A rugged wilderness of hidden trails, stone formations, secluded valleys and monster crossings. Most travelers pass through without realizing how closely they are being watched.",
+        "The Monster Rangers maintain a secret presence throughout the region. Their signs are deliberately obscure, their routes concealed, and their camps difficult to distinguish from the surrounding wilderness."
+      ],
+      "why_fight": [
+        "Coffin Reach contains important monster crossings and concealed routes through the canyon. Its isolation allows the Monster Rangers to continue operating despite Liberty's evacuation decree.",
+        "Liberty suspects that Rangers are active in the area but does not know the location of Camp Coffin. Preserving that secret is essential."
+      ],
+      "rumors": [
+        "A Liberty surveyor has come dangerously close to discovering Camp Coffin.",
+        "Someone is painting false Ranger trail signs throughout Hoodoo Maze.",
+        "A monster emerging from Crackpits carried a warning intended specifically for the Rangers."
+      ]
+    },
+    {
+      "id": "the-haunts",
+      "name": "The Haunts",
+      "area": "Middle",
+      "home_faction": "Crow Queen",
+      "type": "Wilds",
+      "rail": true,
+      "neighbors": [],
+      "crow_tunnel": true,
+      "places": [
+        "ghost-mountain",
+        "skull-water"
+      ],
+      "feel": [
+        "Beyond the western canyon walls lie the remains of an earlier, failed attempt at settlement. Empty houses, abandoned cemeteries, dry wells and forgotten roads occupy a landscape inhabited by the restless dead.",
+        "Beneath it all, tunnels worm through the earth. Some are old mine workings, others are ancient passages, and still others appear to have been made by things that do not require picks or shovels.",
+        "The Crow Queen sees these forsaken lands as the foundation of her new kingdom."
+      ],
+      "why_fight": [
+        "The Haunts provide the Crow Queen with a foothold on Erth from which to establish her sovereignty. Its underground passages allow her Court, servants and spies to move unseen throughout the region.",
+        "Her Ghost Tunnels extend into the Needles, Plata Diggings, Silver Basin and Bullet Gulch, giving her access to territories far beyond her kingdom's visible borders.",
+        "Liberty's claim to the canyon means nothing to her."
+      ],
+      "rumors": [
+        "The Crow Queen's spies have been attending Liberty administrative meetings unnoticed.",
+        "An entire procession of her Court was seen emerging from an abandoned mine in Silver Basin.",
+        "Water has returned to the well at Skull Water, but nobody recognizes the stars reflected in it."
+      ]
+    },
+    {
+      "id": "plata-diggings",
+      "name": "Plata Diggings",
+      "area": "Middle",
+      "home_faction": null,
+      "type": "Mine",
+      "rail": true,
+      "neighbors": [
+        "the-needles",
+        "tzulto-ruins",
+        "silver-basin"
+      ],
+      "crow_tunnel": true,
+      "places": [
+        "plata",
+        "splitglass-arroyo",
+        "fool-boot"
+      ],
+      "feel": [
+        "Plata Diggings bears the faded grandeur of the canyon's first great silver fortunes. Ornate buildings, neglected company offices, shuttered businesses and elaborate family homes stand as reminders of better days.",
+        "There is still money here, but much of it is inherited, hidden or owed to somebody else.",
+        "Liberty's evacuation decree threatens to finish what declining fortunes began."
+      ],
+      "why_fight": [
+        "The region contains established mining claims, accumulated wealth, old vaults and valuable property. Although its greatest days may be behind it, Plata Diggings still possesses considerable economic and political influence.",
+        "Liberty's occupation offers an opportunity to seize generations of private wealth under the guise of protecting national resources."
+      ],
+      "rumors": [
+        "One of Plata's oldest families has concealed its fortune somewhere outside the town.",
+        "Voices in Splitglass Arroyo have been overheard discussing the whereabouts of missing travelers.",
+        "Several people who vanished at Fool Boot have turned up working under armed guard elsewhere in the canyon."
+      ]
+    },
+    {
+      "id": "tzulto-ruins",
+      "name": "Tzulto Ruins",
+      "area": "Middle",
+      "home_faction": null,
+      "type": "Ruin",
+      "rail": true,
+      "neighbors": [
+        "the-needles",
+        "coffin-reach",
+        "plata-diggings",
+        "silver-basin"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "tzulto",
+        "grade-grind",
+        "martygrail"
+      ],
+      "feel": [
+        "Ancient stonework rises from the canyon floor among newer railways, settlements and excavation sites. Weathered monuments and partially buried buildings hint at the former extent of the Tzul civilization.",
+        "Gravediggers arrive from throughout Liberty, drawn by stories of extraordinary silver and ancient treasures. Their enthusiasm is rarely diminished by warnings from the Dust Kings.",
+        "The Tzul never entirely disappeared, and their rulers have not relinquished their claims."
+      ],
+      "why_fight": [
+        "The region is the source of Dust King Silver, the finest silver ever discovered. Its extraordinary quality has attracted generations of treasure hunters, gravediggers and opportunists.",
+        "Liberty covets the ancient wealth beneath Tzulto, while the Dust Kings regard its National Park declaration as the latest intrusion upon lands that have belonged to them for ages.",
+        "The region also contains important railway infrastructure and considerable archaeological wealth."
+      ],
+      "rumors": [
+        "Dust King Silver has been discovered in a burial chamber that predates the pyramid itself.",
+        "A gravedigger returned from Tzulto with a silver tooth that whispers when he sleeps.",
+        "The Dust Kings have issued their own eviction decree against Liberty."
+      ]
+    },
+    {
+      "id": "silver-basin",
+      "name": "Silver Basin",
+      "area": "Middle",
+      "home_faction": null,
+      "type": "Mine",
+      "rail": true,
+      "neighbors": [
+        "coffin-reach",
+        "plata-diggings",
+        "tzulto-ruins",
+        "cattle-flats",
+        "dome-mesa",
+        "pale-crossing"
+      ],
+      "crow_tunnel": true,
+      "places": [
+        "silverpit",
+        "kraise",
+        "bootpits"
+      ],
+      "feel": [
+        "The industrial heart of Coffin Canyon is a noisy country of steam machinery, mine shafts, pumping stations, muddy riverbanks and unstable ground.",
+        "Generations of mining have left the basin riddled with undocumented sinkholes and forgotten underground workings. Buildings occasionally shift, roads collapse, and heavy equipment disappears into the earth.",
+        "Its inhabitants have learned to distrust perfectly level ground."
+      ],
+      "why_fight": [
+        "Silver Basin contains some of the canyon's most productive mining operations, considerable industrial infrastructure and access to the river.",
+        "It is one of the principal reasons Liberty declared the Forbidden National Park. Acquiring its mines and machinery would give Liberty an enormous economic advantage.",
+        "The region's underground workings also provide opportunities for concealed movement and sabotage."
+      ],
+      "rumors": [
+        "A locomotive disappeared into an unmarked sinkhole and can still be heard running underground.",
+        "Two families in Kraise have discovered that their grandfathers secretly exchanged mining claims.",
+        "Something at the bottom of Silverpit has been collecting fallen equipment."
+      ]
+    },
+    {
+      "id": "cattle-flats",
+      "name": "Cattle Flats",
+      "area": "Middle",
+      "home_faction": null,
+      "type": "Town",
+      "rail": true,
+      "neighbors": [
+        "witch-heights",
+        "coffin-reach",
+        "silver-basin",
+        "the-riverlands",
+        "the-boneyard"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "cowtown",
+        "dustbuck"
+      ],
+      "feel": [
+        "Open grazing country, dusty ranches, windmills, stockyards and long stretches of fencing distinguish Cattle Flats from the industrial canyon.",
+        "Its inhabitants are mostly ordinary people trying to raise families, maintain their ranches and earn a living. Many have little interest in the grand ambitions of the canyon's competing factions.",
+        "Unfortunately, Liberty has ordered them to leave anyway."
+      ],
+      "why_fight": [
+        "Cattle Flats supplies meat, livestock, hides and other necessities to the growing settlements of Coffin Canyon. Its agricultural wealth is less spectacular than silver or Thyr, but every settlement depends upon it.",
+        "Its inhabitants also represent something worth protecting: a community of people who have built lives here and refuse to abandon them."
+      ],
+      "rumors": [
+        "Liberty intends to confiscate entire herds as abandoned government property.",
+        "Something beneath Dustbuck is drinking the town's water.",
+        "A rancher has been secretly raising monsters alongside his cattle for years."
+      ]
+    },
+    {
+      "id": "dome-mesa",
+      "name": "Dome Mesa",
+      "area": "South",
+      "home_faction": "Monsterology",
+      "type": "Wilds",
+      "rail": true,
+      "neighbors": [
+        "silver-basin",
+        "pale-crossing",
+        "bullet-gulch"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "laboratorium",
+        "quinine-jimmy"
+      ],
+      "feel": [
+        "Glass domes, observation towers, steam pipes and experimental machinery rise above the surrounding desert. Strange noises escape from ventilation shafts, and unusual specimens arrive in reinforced freight cars.",
+        "The inhabitants speak confidently about scientific progress, even when their experiments are clearly not progressing as intended.",
+        "Liberty's evacuation decree is viewed as an intolerable interruption of important research."
+      ],
+      "why_fight": [
+        "Dome Mesa contains specialized laboratories, experimental technology, captive monsters and scientific knowledge unavailable elsewhere.",
+        "Monsterology has invested too much in its operations to abandon them. Liberty, meanwhile, has considerable interest in acquiring the results of that research.",
+        "The region's scientific capabilities make it valuable to nearly every faction."
+      ],
+      "rumors": [
+        "Liberty has demanded a complete inventory of the Laboratorium's specimens.",
+        "Quinine Jimmy possesses replacement parts for machines that have not yet been invented.",
+        "Something in the Laboratorium has been conducting experiments of its own."
+      ]
+    },
+    {
+      "id": "pale-crossing",
+      "name": "Pale Crossing",
+      "area": "South",
+      "home_faction": null,
+      "type": "Thyr",
+      "rail": true,
+      "neighbors": [
+        "silver-basin",
+        "dome-mesa",
+        "bullet-gulch",
+        "the-riverlands"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "lost-yots",
+        "pallor",
+        "widowflow"
+      ],
+      "feel": [
+        "A bleak country of white dust, towering mesas, abandoned mine workings and narrow river passages. The landscape feels washed of color, and even experienced travelers complain of exhaustion.",
+        "The country is difficult to traverse, but its limited crossings make it nearly impossible to avoid."
+      ],
+      "why_fight": [
+        "Pale Crossing is a natural transportation bottleneck between the northern and southern canyon. Its narrow passages and river crossings are comparatively easy to defend.",
+        "Liberty must secure these routes if it intends to extend its occupation into the south. Other factions have equally compelling reasons to prevent that from happening."
+      ],
+      "rumors": [
+        "Harpies have been carrying abandoned mining equipment to the summit of Lost Yots.",
+        "Travelers crossing Pallor occasionally lose memories rather than strength.",
+        "An older, forgotten crossing exists somewhere beneath Widowflow."
+      ]
+    },
+    {
+      "id": "bullet-gulch",
+      "name": "Bullet Gulch",
+      "area": "South",
+      "home_faction": null,
+      "type": "Wilds",
+      "rail": true,
+      "neighbors": [
+        "dome-mesa",
+        "pale-crossing",
+        "the-riverlands",
+        "devils-tail"
+      ],
+      "crow_tunnel": true,
+      "places": [
+        "bandit-buck",
+        "tin-flats",
+        "sangr"
+      ],
+      "feel": [
+        "Rusting machinery, abandoned mining equipment, makeshift fortifications and bullet-scarred buildings fill this rough stretch of canyon. Gunfire is common enough that residents rarely interrupt a conversation to investigate it.",
+        "Nothing useful stays abandoned for long.",
+        "The region attracts Rusters: independent scavengers, scrap dealers, mechanics and tinkerers who make their living recovering and rebuilding discarded machinery. Some are honest tradespeople. Others have a rather generous definition of abandoned property."
+      ],
+      "why_fight": [
+        "Bullet Gulch provides access to scrap metal, weapons, salvageable machinery and independent workshops. Its Rusters possess considerable practical knowledge about keeping old equipment operational.",
+        "Liberty considers much of the region's salvage to be stolen industrial property. The Rusters disagree.",
+        "The ancient grounds at Sangr also attract those interested in Tzul rituals and supernatural materials."
+      ],
+      "rumors": [
+        "Rusters have uncovered an enormous machine beneath Tin Flats.",
+        "Someone at Bandit Buck is selling Liberty's confiscated property back to its former owners.",
+        "The pools of Sangr have begun rising despite the absence of rain."
+      ]
+    },
+    {
+      "id": "the-riverlands",
+      "name": "The Riverlands",
+      "area": "South",
+      "home_faction": null,
+      "type": "Town",
+      "rail": true,
+      "neighbors": [
+        "cattle-flats",
+        "pale-crossing",
+        "bullet-gulch",
+        "the-boneyard",
+        "devils-tail"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "river-city",
+        "santos-grin",
+        "ratsville"
+      ],
+      "feel": [
+        "The Riverlands are crowded, prosperous and complicated. Barges, merchants, gamblers, laborers and traveling performers move between settlements along the river.",
+        "Elegant establishments coexist with miserable slums. Fortunes are made and lost daily, and nearly everyone has something to sell or something to conceal.",
+        "Among the respectable citizens are members of the Eaters of Thyr, whose private lodges conceal ambitions far greater than commercial success."
+      ],
+      "why_fight": [
+        "The Riverlands contain the canyon's largest market, important river trade and a thriving network of merchants and information brokers.",
+        "Liberty's evacuation decree threatens the entire commercial economy. Whoever controls the Riverlands gains considerable influence over the movement of goods, money and information throughout the canyon."
+      ],
+      "rumors": [
+        "A respectable charitable lodge in River City is purchasing large quantities of Monster Mort.",
+        "A gambler in Santos Grin wagered his mortality and lost.",
+        "There is a street in Ratsville where even the residents refuse to go."
+      ]
+    },
+    {
+      "id": "the-boneyard",
+      "name": "The Boneyard",
+      "area": "South",
+      "home_faction": "Monsters",
+      "type": "Wilds",
+      "rail": false,
+      "neighbors": [
+        "cattle-flats",
+        "the-riverlands"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "the-cages",
+        "molt-hollow"
+      ],
+      "feel": [
+        "The Boneyard is a quiet, desolate country where enormous bones protrude from the earth, caves shelter strange inhabitants, and monsters gather away from human settlements.",
+        "Once, the monsters possessed the entirety of Coffin Canyon. Generations of hunting, settlement, mining and captivity have driven them into increasingly isolated corners of their ancestral lands.",
+        "Although monsters are still encountered throughout the canyon, the Boneyard is the last region they can truly call their own."
+      ],
+      "why_fight": [
+        "For the monsters, the Boneyard is not simply another territory. It is the remnant of a country that once belonged entirely to them.",
+        "Its caves provide shelter, its secluded grounds offer refuge, and its ancient remains are part of their heritage. Outsiders covet those remains for Monster Mort, scientific specimens and other purposes.",
+        "Liberty's decree offers the monsters no recognition of their ancestral ownership."
+      ],
+      "rumors": [
+        "Monsters remember entrances to Coffin Canyon that humans have never discovered.",
+        "A creature whose bones have rested in the Cages for centuries has been heard calling to its descendants.",
+        "Something has emerged from a discarded skin in Molt Hollow."
+      ]
+    },
+    {
+      "id": "devils-tail",
+      "name": "Devil's Tail",
+      "area": "South",
+      "home_faction": "Shine Riders",
+      "type": "Town",
+      "rail": true,
+      "neighbors": [
+        "bullet-gulch",
+        "the-riverlands",
+        "brines-edge"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "diablo",
+        "yults-arch"
+      ],
+      "feel": [
+        "The narrow southern stretch of Coffin Canyon is a country of crooked railways, smoke-blackened settlements, illicit distilleries and fiercely independent inhabitants.",
+        "Liberty calls it lawless territory. Its residents disagree. Devil's Tail has laws, customs and authorities of its own.",
+        "The Shine Riders consider Liberty's National Park decree an attack upon their independence, and have responded with considerable enthusiasm for disobedience."
+      ],
+      "why_fight": [
+        "Devil's Tail is the heart of the Shine Riders' outlaw republic. Its distilleries, workshops, independent merchants and smuggling networks support an economy operating outside Liberty's authority.",
+        "Its southern position provides access to Brine's Edge and goods arriving from beyond the canyon.",
+        "As long as Devil's Tail remains independent, Liberty cannot claim to have brought the canyon under its control."
+      ],
+      "rumors": [
+        "Several prominent Liberty officials secretly own businesses in Diablo.",
+        "The Shine Riders are printing their own National Park permits, featuring some rather unflattering illustrations of Liberty officials.",
+        "Nobody agrees on what happened to Yult after the hundredth hanging."
+      ]
+    },
+    {
+      "id": "brines-edge",
+      "name": "Brine's Edge",
+      "area": "South",
+      "home_faction": null,
+      "type": "Wilds",
+      "rail": true,
+      "neighbors": [
+        "devils-tail"
+      ],
+      "crow_tunnel": false,
+      "places": [
+        "rey",
+        "the-spire",
+        "gull-landing",
+        "salt-wrecks"
+      ],
+      "feel": [
+        "At the southern end of Coffin Canyon, red stone gives way to salt flats, muddy waterways, coastal winds and the smell of the sea. Rusting shipwrecks sit among shifting sandbanks, and signal fires occasionally appear atop distant mesas.",
+        "The inhabitants are accustomed to isolation, unusual visitors and cargo that arrives without accompanying paperwork.",
+        "Liberty's occupation has made their quiet corner considerably more important."
+      ],
+      "why_fight": [
+        "Brine's Edge is the canyon's alternative connection to the outside world. Goods, people and information can enter by sea without passing through Liberty's northern railway checkpoints.",
+        "Control of the region provides a means of bypassing Liberty's restrictions, supplying resistance and maintaining independent trade.",
+        "What was once a minor smuggling route could become the canyon's lifeline."
+      ],
+      "rumors": [
+        "Liberty intends to establish a coastal blockade.",
+        "The watchers at Rey have been counting something beneath the waves.",
+        "A ship has arrived at Gull Landing carrying goods manufactured in Monstru."
+      ]
+    }
+  ]
 }
