@@ -1907,27 +1907,25 @@
     },
     {
       "id": "rey",
-      "desc_long": "At the very edge of the mapped canyon, facing the sun. Whatever Rey is watching for, it has not appeared yet. The Thyr spire here grows by an inch a month.",
+      "desc_long": "At the very edge of the mapped canyon, facing the sun. Whatever Rey is watching for, it has not appeared yet. Its guards keep signal fires ready on the Spire.",
       "name": "Rey",
       "emoji": "🌅",
-      "type_ref": "region_mesa_thyr",
+      "type_ref": "boomtown_dryriver",
       "archetype": "remote_post",
       "state": "barely_alive",
       "danger": 4,
       "population": 1,
       "key_resources": [
-        "thyr",
         "water_foul",
         "food_foul"
       ],
       "resources": {
-        "thyr": 4,
         "water_foul": 2,
         "food_foul": 2
       },
       "features": [
         "SunwardLedge",
-        "ThyrSpire",
+        "SignalFire",
         "IsolatedCamp",
         "ObservationPost",
         "ScorchMarks"
@@ -1950,17 +1948,17 @@
       "coffinCoughChance": 0.29,
       "terrain_flavor": [
         "Sunward ledge",
-        "Thyr spire",
+        "Signal fire",
         "Observation post",
         "Scorch marks"
       ],
       "rumors": [
         "The garrison at Rey reports something on the horizon that moves but never gets closer.",
-        "The Thyr spire has started humming on days with no wind.",
+        "The signal fire on the Spire has been seen burning with nobody up there.",
         "Rey receives no supply shipments and yet has never run short. Nobody explains how."
       ],
       "notes": [
-        "Remote location. Thyr-heavy. Isolation and escalation scenarios."
+        "Remote location. Isolation and escalation scenarios."
       ],
       "hitbox": [
         34,
