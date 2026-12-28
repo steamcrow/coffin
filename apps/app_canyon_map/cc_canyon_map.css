@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Rye&display=swap');
 /* ================================================================
    COFFIN CANYON — CANYON MAP (COMPLETE ALIGNED VERSION)
    ================================================================ */
@@ -454,26 +455,51 @@
   filter: none !important;
 }
 
-/* --- HITBOX REGION BORDERS & HOVER --- */
-/* At rest: brown dotted boundary — faded ink on aged paper */
+/* --- PLACE AREAS --- */
+/* The icons on the map show the places, so no outlines. Still clickable. */
 .cc-cm-mapwrap .leaflet-interactive:not(.cc-hb-box) {
-  stroke-dasharray: 3, 6 !important;
-  stroke-linecap: round !important;   /* round dots, not square dashes */
+  stroke-opacity: 0 !important;
+  fill-opacity: 0 !important;
 }
-
-/* Hover: solid orange — the boundary firms up when selected */
 .cc-cm-mapwrap .leaflet-interactive:not(.cc-hb-box):hover {
-  fill: #d4822a !important;
-  fill-opacity: 0.20 !important;
-  stroke: #d4822a !important;
-  stroke-width: 2.5 !important;
-  stroke-dasharray: none !important;
+  fill: #ffd27a !important;
+  fill-opacity: 0.18 !important;
 }
 
-/* Active/clicked state */
-.cc-cm-mapwrap .leaflet-interactive:not(.cc-hb-box):active {
-  fill-opacity: 0.38 !important;
+/* --- NAME SIGNS: a dark, rough-cut plank --- */
+.cc-map-hitbox-label {
+  background:
+    radial-gradient(circle at 12px 50%, #c9a06a 0 1px, #140903 1.5px 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 12px) 50%, #c9a06a 0 1px, #140903 1.5px 3px, transparent 3.5px),
+    radial-gradient(ellipse 22px 3px at 24% 24%, transparent 0 55%, rgba(12,5,1,.8) 60% 80%, transparent 85%),
+    radial-gradient(ellipse 30px 3px at 73% 78%, transparent 0 55%, rgba(12,5,1,.8) 60% 80%, transparent 85%),
+    repeating-linear-gradient(179deg, transparent 0 5px, rgba(14,6,1,.6) 5px 6px),
+    linear-gradient(#52301a 0 2px, #3b2110 2px 55%, #2a1609 calc(100% - 4px), #120803 calc(100% - 4px)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  /* chipped, uneven ends */
+  clip-path: polygon(3px 0, 45% 1px, 46% 3px, 48% 0, calc(100% - 2px) 0, calc(100% - 9px) 28%, 100% 36%,
+    calc(100% - 3px) 62%, calc(100% - 11px) 72%, calc(100% - 1px) 100%, 62% calc(100% - 1px), 5px 100%,
+    10px 74%, 0 64%, 4px 42%, 11px 32%, 0 20%);
+  box-shadow: none !important;
+  color: #fff1cc !important;
+  font: 400 15px/1.3 'Rye', Georgia, serif !important;
+  letter-spacing: .04em !important;
+  text-shadow: 0 2px 0 #0d0501, 1px 1px 0 #0d0501, -1px 1px 0 #0d0501, 0 -1px 0 #0d0501 !important;
+  padding: 6px 24px 8px !important;
+  max-width: 240px !important;
 }
+/* the shadow sits on the holder, so the rough ends keep their shape */
+.leaflet-div-icon:has(.cc-map-hitbox-label) { filter: drop-shadow(0 3px 2px rgba(20,8,0,.65)); }
+.cc-map-hitbox-label::before { display: none !important; }
+.cc-map-hitbox-label.is-active {
+  color: #fff1cc !important;
+  filter: brightness(1.25);
+}
+
+/* --- PLACE PICTURES: faded to match the painted map and its glass --- */
+.cc-place-icon-lens { filter: saturate(.72) contrast(.9) brightness(1.04) sepia(.12) blur(.8px); }
+.cc-place-icon-bg { filter: grayscale(1) contrast(1.05); }
 
 /* --- RESPONSIVE MOBILE ADJUSTMENTS --- */
 @media (max-width: 900px) {

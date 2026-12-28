@@ -24,7 +24,21 @@
   const TUNNELS = ['the-needles', 'plata-diggings', 'silver-basin', 'bullet-gulch'];
   const EAST_LINE = ['witch-heights', 'cattle-flats'];       // rail that does not reach Fort Plunder
 
-  let root, regions = [], places = {}, art = null, camp = null, picked = null, attacker = null, message = '';
+  // Places with their own battle map (data/src/terrain_instances), and random map makers.
+  const HAND_MAPS = ['bandit-buck', 'camp-coffin', 'diablo', 'dustbuck', 'fort-plunder', 'ghost-mountain', 'huck',
+    'little-rica', 'martygrail', 'quinine-jimmy', 'silverpit', 'witches-roost'];
+  const RANDOM_MAPS = ['widowflow', 'river-city', 'yults-arch'];
+  const BORROWED = { 'plata-diggings': 'silverpit' };        // regions with no map of their own yet
+  const ownMap = id => HAND_MAPS.includes(id) ? id : RANDOM_MAPS.includes(id) ? 'random:' + id : '';
+  const mapFor = (regionId, placeId) => ownMap(placeId) || region(regionId).places.map(ownMap).find(Boolean) ||
+    BORROWED[regionId] || 'random:widowflow';
+
+  // Hrothville rolls into one region each session. Win there and you can shop.
+  const HROTH_ICON = RAW + 'apps/app_canyon_map/data/icon_hrothville.png';
+  const JAR_PRICE = 100;
+  const HIRES = [['Canyon Skeleton', 70], ['Ridge Satyr', 105], ['Halloween Golem', 115], ['Feratu', 155], ['Patchwork Wonder', 165]];
+
+  let root, regions = [], places = {}, art = null, camp = null, picked = null, message = '';
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Not a player: they only defend regions nobody owns.
@@ -97,6 +111,14 @@
       f.money = p.total; f.thyr += p.thyr; f.jars += p.jars;     // money does not carry over
     });
     camp.factions.forEach(f => { camp.last[f.id] = owned(f.id); });
+    moveHrothville();
+  }
+
+  function moveHrothville() {                   // never a home, never the same region twice running
+    const all = Object.keys(camp.regions).filter(id => !homeOf(id));
+    const fresh = all.filter(id => id !== camp.hroth), list = fresh.length ? fresh : all;
+    camp.hroth = list[Math.floor(Math.random() * list.length)];
+    camp.shop = null;
   }
 
   // Regions a faction is allowed to attack.
@@ -121,6 +143,16 @@
     return out;
   }
 
+  // ── TURNS ── each faction gets one attack per session; one battle per region.
+  const thisSession = () => camp.games.filter(g => g.session === camp.session);
+  const hadTurn = fid => thisSession().some(g => g.attacker === fid) || (camp.skips || []).includes(camp.session + ':' + fid);
+  const targets = fid => new Set([...reach(fid)].filter(id => !thisSession().some(g => g.region === id)));
+  function turnOrder() {                        // who goes first changes each session
+    const n = (camp.session - 1) % camp.factions.length;
+    return camp.factions.slice(n).concat(camp.factions.slice(0, n));
+  }
+  const turn = () => turnOrder().find(f => !hadTurn(f.id) && targets(f.id).size)?.id || null;
+
   // result: 'attacker', 'defender' or 'tie'
   function playGame(regionId, place, atk, def, result) {
     const before = JSON.stringify({ regions: camp.regions, factions: camp.factions });
@@ -132,12 +164,15 @@
         if (atk === 'shine_riders') camp.factions.find(f => f.id === atk).loot += VALUE[region(regionId).type];
       } else { t.shaken = true; note = 'Shaken'; }
     } else if (result === 'defender' && was && t.shaken) { t.shaken = false; note = faction(was).name + ' steadied it'; }
+    camp.factions.forEach(f => { if (f.id === atk || f.id === def) f.hired = []; });    // hired help leaves after one fight
+    const winner = result === 'attacker' ? atk : result === 'defender' && def !== RABBLE.id ? def : null;
+    if (regionId === camp.hroth && winner) camp.shop = winner;
     camp.games.push({ session: camp.session, region: regionId, place, attacker: atk, defender: def, result, taken, note, before });
   }
 
   function undoGame() {
     const g = camp.games.pop();
-    if (g) Object.assign(camp, JSON.parse(g.before));
+    if (g) { Object.assign(camp, JSON.parse(g.before)); camp.shop = null; }
   }
 
   // Largest group of touching regions that passes the test.
@@ -192,7 +227,7 @@
   }
 
   function mapSvg(clickable) {
-    const can = clickable && attacker ? reach(attacker) : new Set();
+    const who = clickable ? turn() : null, can = who ? targets(who) : new Set();
     let shapes = '', seals = '';
     regions.forEach(r => {
       const a = art.regions[r.id], t = camp.regions[r.id];
@@ -202,8 +237,9 @@
       if (!t) fill = 'fill="#3c2c1c" fill-opacity=".55"';          // not in this campaign
       shapes += '<g' + (clickable && t ? ' data-pick="' + r.id + '" style="cursor:pointer"' : '') + '><polygon points="' + points + '" ' + fill +
         ' stroke="#342014" stroke-width="2" stroke-dasharray="12 4.5 2 4.5"/>' +
-        (can.has(r.id) ? '<polygon points="' + points + '" fill="none" stroke="#fff1c4" stroke-width="5" stroke-dasharray="3 7" stroke-linecap="round"/>' : '') +
+        (can.has(r.id) ? '<polygon points="' + points + '" fill="#fff1c4" fill-opacity=".22" stroke="#fff1c4" stroke-width="9" stroke-linejoin="round"/>' : '') +
         (clickable && picked === r.id ? '<polygon points="' + points + '" fill="none" stroke="#342014" stroke-width="7"/>' : '') + '</g>';
+      if (r.id === camp.hroth) seals += '<image href="' + HROTH_ICON + '" x="' + (a.seal[0] - 45) + '" y="' + (a.seal[1] - 78) + '" width="90" height="48" style="pointer-events:none"/>';
       if (t?.owner) seals += '<g style="pointer-events:none">' + seal(t.owner, a.seal[0], a.seal[1], t.shaken) + '</g>';
     });
     return '<svg viewBox="0 0 ' + art.width + ' ' + art.height + '" style="width:100%;height:auto;display:block">' +
@@ -249,6 +285,7 @@
     return '<div style="border-left:5px solid ' + info.color + ';padding-left:.6rem;margin-bottom:.9rem"><strong>' + info.name + '</strong> · ' +
       owned(f.id).length + (owned(f.id).length === 1 ? ' region<br>' : ' regions<br>') + box('money', L) + box('thyr', 'Thyr') + box('jars', 'Jars') +
       (f.id === 'eaters_of_thyr' ? box('mort', 'Mort') : '') +
+      (f.hired?.length ? '<div style="font-size:.9em">Hired: ' + esc(f.hired.join(', ')) + '</div>' : '') +
       '<div style="font-size:.9em;opacity:.85">' + g.name + ': <strong>' + g.text + '</strong>' +
       (g.done ? ' — at goal! Hold it for two rounds.' : '') + '</div>' +
       '<details style="font-size:.9em"><summary style="cursor:pointer">Next pay: ' + L + p.total + '</summary>' +
@@ -256,40 +293,59 @@
       (p.ruins.length ? '<br>Search for an artifact in ' + esc(p.ruins.join(', ')) : '') + '</details></div>';
   }
 
-  function regionPanel() {
-    const r = region(picked), t = camp.regions[picked], home = homeOf(picked), held = faction(t.owner);
-    const about = '<p style="margin:0 0 .5rem">' + (home ? 'Home of the ' + faction(home).name + '. Pays ' + L + HOME_PAY : r.type + ': pays ' + GIVES[r.type]) +
-      (r.rail ? ' · Rail Station' : '') + '<br>Owner: <strong>' + (held?.name || 'nobody') + '</strong>' + (t.shaken ? ' (shaken)' : '') + '</p>';
-    if (home) return panel(esc(r.name), about + '<p style="margin:0">Home regions can’t be attacked.</p>');
-    const atk = attacker && attacker !== t.owner ? attacker : camp.factions.find(f => f.id !== t.owner).id;
-    const others = camp.factions.filter(f => f.id !== atk);
-    const RABBLE_NOTE = t.owner ? '' : '<p style="font-size:.85em">Local Rabble have Ł400 and never take a region.<br>' + RABBLE_UNITS + '</p>';
-    const names = r.places.map(id => places[id]).filter(Boolean);
-    return panel(esc(r.name), about +
-      '<p style="margin:.6rem 0 .2rem"><strong>Play a game here</strong></p>' +
-      '<p>Attacker <select id="cmp-atk" class="cc-input">' + camp.factions.filter(f => f.id !== t.owner).map(f => option(f.id, faction(f.id).name, f.id === atk)).join('') + '</select><br>' +
-      'Defender <select id="cmp-def" class="cc-input">' + (t.owner ? option(t.owner, held.name, true) : option(RABBLE.id, RABBLE.name, true) + others.map(f => option(f.id, faction(f.id).name)).join('')) + '</select><br>' +
-      'Battle at <select id="cmp-place" class="cc-input">' + names.map(n => option(n, n)).join('') + '</select></p>' +
-      (reach(atk).has(picked) ? '' : '<p style="color:#ff7518">By the rules, the ' + faction(atk).name + ' can’t reach this region.</p>') +
-      RABBLE_NOTE + button('fight', 'Fight it in the simulator') +
-      '<br><small>Or play it on your table, then say who won. Tied after Round 6? Play more rounds until someone is ahead.</small><br>' +
-      button('win-atk', 'Attacker won', 'cc-btn-secondary') + button('win-def', 'Defender won', 'cc-btn-secondary') + button('tie', 'Nobody won', 'cc-btn-secondary'));
+  function shopPanel() {
+    const f = camp.factions.find(x => x.id === camp.shop);
+    const buy = (act, label, price) => '<button class="cc-btn cc-btn-secondary" data-act="buy" data-item="' + act + '"' +
+      (f.money < price ? ' disabled style="opacity:.4"' : '') + '>' + label + ' ' + L + price + '</button> ';
+    return panel('Hrothville Monster Market', '<p>' + dot(faction(f.id)) + '<strong>' + faction(f.id).name + '</strong> won here and may buy one thing. You have ' + L + f.money + '.</p>' +
+      '<p>' + buy('jar', 'Storm Jar', JAR_PRICE) + '</p><p style="margin-bottom:.2rem">Hire a monster for your next fight:</p>' +
+      HIRES.map(h => buy(h[0], h[0], h[1])).join('') + '<p>' + button('no-buy', 'No thanks') + '</p>');
+  }
+
+  // The one thing to do right now.
+  function turnPanel() {
+    if (camp.shop) return shopPanel();
+    const fid = turn();
+    if (!fid) return panel('Session ' + camp.session + ' is done',
+      '<p>Everyone has had a turn. Pay day is next.</p>' + button('next', 'Pay day: start session ' + (camp.session + 1)));
+    const me = faction(fid), head = dot(me) + me.name + (me.name.endsWith('s') ? '’' : '’s') + ' turn';
+    const skip = button('skip', 'Skip this turn', 'cc-btn-secondary');
+    if (!picked) return panel(head, '<p><strong>Step 1.</strong> Click a glowing region on the map to attack it.</p>' + skip);
+
+    const r = region(picked), t = camp.regions[picked], held = faction(t.owner);
+    const def = held || RABBLE, names = r.places.filter(id => places[id]);
+    const first = names.find(ownMap) || names[0];
+    const help = [fid, def.id].map(id => camp.factions.find(f => f.id === id)).filter(f => f?.hired?.length)
+      .map(f => faction(f.id).name + ' also bring: ' + f.hired.join(', ')).join('<br>');
+    return panel(head, (picked === camp.hroth ? '<p style="color:#ffd27a">Hrothville is here! Win to shop at its Monster Market.</p>' : '') +
+      (help ? '<p>' + help + '</p>' : '') + '<p style="margin-bottom:.3rem"><strong>Attacking ' + esc(r.name) + '</strong> (pays ' + GIVES[r.type] + ')</p>' +
+      '<p>Defender: ' + dot(def) + def.name + (t.shaken ? ' (shaken: win and it’s yours)' : held ? ' (two wins to take it)' : ' (one win to take it)') + '</p>' +
+      (held ? '' : '<p style="font-size:.85em">Local Rabble have Ł400 and never take a region.<br>' + RABBLE_UNITS + '</p>') +
+      '<p><strong>Step 2.</strong> Where is the fight?<br><select id="cmp-place" class="cc-input">' +
+      names.map(id => option(places[id], places[id] + (ownMap(id) ? ' ★' : ''), id === first)).join('') + '</select><br><small>★ has its own battle map</small></p>' +
+      '<p><strong>Step 3.</strong> Fight.<br>' + button('fight', 'Fight it in the simulator') +
+      '<br><small>Or play on your table, then say who won. Tied after Round 6? Play on until someone is ahead.</small><br>' +
+      button('win-atk', 'Attacker won', 'cc-btn-secondary') + button('win-def', 'Defender won', 'cc-btn-secondary') + button('tie', 'Nobody won', 'cc-btn-secondary') + '</p>' + skip);
   }
 
   function mainScreen() {
-    if (!picked || !inPlay(picked)) picked = Object.keys(camp.regions).find(id => !homeOf(id)) || Object.keys(camp.regions)[0];
+    if (!camp.hroth) { moveHrothville(); keep(); }          // older saves
+    const fid = turn();
+    if (!fid || !targets(fid).has(picked)) picked = null;
     const log = camp.games.slice().reverse().map(g => '<li>Session ' + g.session + ', ' + esc(region(g.region).name) + ' (' + esc(g.place) + '): ' +
       faction(g.attacker).name + ' v ' + faction(g.defender).name + '. ' + esc(g.note) + '</li>').join('');
-    return header() + '<div style="display:flex;flex-wrap:wrap;gap:1rem;padding:1rem;align-items:flex-start">' +
+    const order = turnOrder().map(f => '<span style="margin-right:.9rem;white-space:nowrap;' + (f.id === fid ? 'font-weight:800;text-decoration:underline' : 'opacity:' + (hadTurn(f.id) ? '.45' : '.85')) + '">' +
+      dot(faction(f.id)) + faction(f.id).name + (hadTurn(f.id) ? ' ✓' : '') + '</span>').join('');
+    return header() + '<p style="padding:0 1rem;margin:.6rem 0 0">Turns: ' + order + '</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:1rem;padding:1rem;align-items:flex-start">' +
       '<div style="flex:1 1 380px;max-width:640px">' + mapSvg(true) +
-      '<p style="font-size:.9em">Show where a faction can attack: <select id="cmp-reach" class="cc-input">' + option('', 'Nobody') +
-      camp.factions.map(f => option(f.id, faction(f.id).name, f.id === attacker)).join('') + '</select><br>A sideways seal means shaken.</p></div>' +
-      '<div style="flex:1 1 340px">' + regionPanel() +
-      panel('Factions', camp.factions.map(factionPanel).join('') + button('next', 'Start session ' + (camp.session + 1) + ' (pay day)')) +
+      '<p style="font-size:.9em">Glowing regions can be attacked now. A sideways seal means shaken.<br>Hrothville is in ' + esc(region(camp.hroth).name) + ' this session.</p></div>' +
+      '<div style="flex:1 1 340px">' + turnPanel() +
+      (message ? '<p style="color:#ff7518">' + esc(message) + '</p>' : '') +
+      panel('Factions', camp.factions.map(factionPanel).join('')) +
       (camp.games.length ? panel('Games played', '<ul>' + log + '</ul>' + button('undo', 'Undo last game', 'cc-btn-secondary')) : '') +
       button('print', 'Print campaign sheet') + button('cloud-save', 'Save to cloud', 'cc-btn-secondary') +
-      button('leave', 'New campaign', 'cc-btn-secondary') +
-      '<p style="color:#ff7518">' + esc(message) + '</p></div></div>';
+      button('leave', 'New campaign', 'cc-btn-secondary') + '</div></div>';
   }
 
   // Page 1: map to mark up. Page 2: money, regions and the rules.
@@ -307,9 +363,12 @@
       '<h2>Factions</h2><table><tr><th>Faction</th><th>Money</th><th>Thyr</th><th>Jars</th><th>Goal</th></tr>' + money + '</table>' +
       '<h2>Regions</h2><table><tr><th>Region</th><th>Pays</th><th>Owner</th><th>New owner</th></tr>' + rows + '</table>' +
       '<h2>One session</h2><ol><li>Everyone gets ' + L + SESSION_PAY + ', plus their regions. Spare money does not carry over.</li>' +
-      '<li>Build your army. Up to ' + L + '800.</li><li>Pick a region, and one of its places for the battle.</li>' +
+      '<li>Build your army. Up to ' + L + '800.</li><li>Factions take turns. Each gets one attack per session, and a region is only fought over once per session.</li>' +
+      '<li>On your turn, pick a region you can reach, and one of its places for the battle.</li>' +
       '<li>Nobody owns it: the attacker takes it by winning. Somebody owns it: one win turns their marker sideways. A second win takes it. If the owner wins first, stand the marker back up.</li>' +
       '<li>Tied after Round 6? Play one more round at a time until someone is ahead.</li>' +
+      '<li>Hrothville visits one region each session. Win a fight there and buy one thing: a Storm Jar for ' + L + JAR_PRICE + ', or a monster for your next fight (' +
+      HIRES.map(h => h[0] + ' ' + L + h[1]).join(', ') + ').</li>' +
       '<li>Roll one die for each soldier taken out. On a 1 or 2, they miss the next game.</li></ol>' +
       '<h2>Local Rabble</h2><p>They defend any region nobody owns, with ' + L + '400. They never take a region.<br>' + RABBLE_UNITS + '</p></body></html>';
   }
@@ -338,11 +397,12 @@
     catch (e) { message = 'Cloud did not work. ' + e.message; render(); }
   }
 
+  const defenderOf = id => owner(id) || RABBLE.id;
+
   function record(result) {
-    const value = id => root.querySelector(id).value;
-    if (value('#cmp-atk') === value('#cmp-def')) { message = 'Pick two different factions.'; return render(); }
-    playGame(picked, value('#cmp-place'), value('#cmp-atk'), value('#cmp-def'), result);
-    message = 'Game recorded.'; keep(); render();
+    const atk = turn(), def = defenderOf(picked);
+    playGame(picked, root.querySelector('#cmp-place').value, atk, def, result);
+    message = camp.games[camp.games.length - 1].note + '.'; picked = null; keep(); render();
   }
 
   // ── SIMULATOR ─────────────────────────────────────────────────────────
@@ -355,9 +415,8 @@
   }
 
   async function fight() {
-    const value = id => root.querySelector(id).value;
-    const atk = value('#cmp-atk'), def = value('#cmp-def'), placeName = value('#cmp-place'), regionId = picked;
-    if (atk === def) { message = 'Pick two different factions.'; return render(); }
+    const atk = turn(), regionId = picked, def = defenderOf(regionId), placeName = root.querySelector('#cmp-place').value;
+    const placeId = Object.keys(places).find(id => places[id] === placeName);
     const code = await (await fetch(RAW + 'apps/app_game_simulator/cc_app_game_simulator.js?t=' + Date.now())).text();
     const self = window.CC_APP;                 // the simulator registers itself in the same place
     new Function(code)();
@@ -373,13 +432,13 @@
 
     const budget = id => id === RABBLE.id ? 400 : Math.min(800, camp.factions.find(f => f.id === id).money);   // army limit
     battleApp.mount(battleBox.lastChild, { campaign: {
-      place: Object.keys(places).find(id => places[id] === placeName), placeName, attacker: atk, defender: def, kind: region(regionId).type,
+      place: placeId, map: mapFor(regionId, placeId), placeName, attacker: atk, defender: def,
+      hired: Object.fromEntries(camp.factions.map(f => [f.id, f.hired || []])), kind: region(regionId).type,
       points: { [atk]: budget(atk), [def]: budget(def) },
       onResult(winner) {
         closeBattle();
-        picked = regionId;
         playGame(regionId, placeName, atk, def, winner === atk ? 'attacker' : winner === def ? 'defender' : 'tie');
-        message = 'Game recorded.'; keep(); render();
+        message = camp.games[camp.games.length - 1].note + '.'; picked = null; keep(); render();
       },
     } });
   }
@@ -390,7 +449,20 @@
       const who = chosen('faction'), where = chosen('region');
       if (who.length < 2 || where.length < 3) { message = 'Pick at least 2 factions and 3 regions.'; return render(); }
       newCampaign(root.querySelector('#cmp-name').value.trim() || 'Campaign', who, where, root.querySelector('#cmp-size').value, chosen('allied').length > 0);
-      picked = attacker = null; message = ''; keep(); render();
+      picked = null; message = ''; keep(); render();
+    },
+    'no-buy'() { camp.shop = null; keep(); render(); },
+    buy(item) {
+      const f = camp.factions.find(x => x.id === camp.shop), hire = HIRES.find(h => h[0] === item);
+      const price = hire ? hire[1] : JAR_PRICE;
+      if (f.money < price) return;
+      f.money -= price;
+      if (hire) f.hired = (f.hired || []).concat(item); else f.jars++;
+      camp.shop = null; message = faction(f.id).name + ' bought: ' + (hire ? item : 'a Storm Jar') + '.'; keep(); render();
+    },
+    skip() {
+      (camp.skips = camp.skips || []).push(camp.session + ':' + turn());
+      picked = null; message = ''; keep(); render();
     },
     'win-atk'() { record('attacker'); },
     'win-def'() { record('defender'); },
@@ -432,21 +504,25 @@
       let data = doc?.json ?? doc?.data ?? doc;
       if (typeof data === 'string') data = JSON.parse(data);
       if (data?.v !== 2) throw new Error('That save is not a campaign from this version.');
-      camp = data; picked = attacker = null; message = 'Loaded.'; keep(); render();
+      camp = data; picked = null; message = 'Loaded.'; keep(); render();
     });
   }
 
   function onClick(e) {
     const mark = e.target.closest('[data-pick]'), act = e.target.closest('[data-act]'), saved = e.target.closest('[data-load]');
-    if (mark) { picked = mark.getAttribute('data-pick'); message = ''; render(); }
+    if (mark) {
+      const id = mark.getAttribute('data-pick'), fid = turn();
+      if (fid && targets(fid).has(id)) { picked = id; message = ''; }
+      else message = fid ? 'The ' + faction(fid).name + ' can’t attack ' + region(id).name + ' right now. Pick a glowing region.' : 'Start the next session first.';
+      render();
+    }
     else if (saved) load(Number(saved.dataset.load));
-    else if (act) actions[act.dataset.act]?.();
+    else if (act) actions[act.dataset.act]?.(act.dataset.item);
   }
 
   function onChange(e) {
     const t = e.target;
     if (t.dataset.key) { camp.factions.find(f => f.id === t.dataset.fid)[t.dataset.key] = Number(t.value) || 0; keep(); }
-    else if (t.id === 'cmp-reach' || t.id === 'cmp-atk') { attacker = t.value || null; render(); }
     else if (!camp && (t.id === 'cmp-size' || t.dataset.group === 'faction')) {
       root.querySelector('#cmp-regions').innerHTML = regionBoxes(chosen('faction'), root.querySelector('#cmp-size').value);
     }

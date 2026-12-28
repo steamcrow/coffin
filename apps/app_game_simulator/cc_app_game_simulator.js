@@ -5569,6 +5569,15 @@ console.log("🎮 Game Simulator loaded");
           }
 
           if (faction) {
+            // Monsters hired in Hrothville come along to this campaign battle.
+            const hired = battle?.hired?.[fid] || [];
+            if (hired.length) {
+              const beasts = buildFactionEntry(fid, await loadFactionData('monsters'), false, false).allUnits;
+              hired.forEach((name, i) => {
+                const u = beasts.find(b => b.name === name);
+                if (u) faction.allUnits.push({ ...u, id: 'hired_' + i });
+              });
+            }
             if (truckDef) await crewUp(faction, truckDef);
             initUnitStates(faction);
             loadedFactions.push(faction);
@@ -5598,7 +5607,7 @@ console.log("🎮 Game Simulator loaded");
         // No map chosen? Use the one named after the scenario's place, if there is one.
         const place = String(payload.location || state.scenarioSave?.location?.name || '')
           .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        let mapId = mapIdValue || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
+        let mapId = mapIdValue || battle?.map || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
         if (truckDef && !mapId) mapId = 'random:' + truckDef.map;
         if (battle && !mapId && RANDOM_PLACES.some(([id]) => id === place)) mapId = 'random:' + place;
         sim.mapData = null;

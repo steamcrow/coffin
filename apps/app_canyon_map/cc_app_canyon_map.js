@@ -1084,12 +1084,24 @@
       });
     }
 
+    // Places with their own picture (the art isn't painted on the map).
+    function addPlaceIcons(map, look) {
+      (locationsDoc.locations || []).forEach(function (loc) {
+        var b = HITBOXES[loc.id];
+        if (!b || !loc.icon) return;
+        var x = (b[1] + b[3]) / 2, y = (b[0] + b[2]) / 2, w = 300, h = w * 0.54;
+        window.L.imageOverlay(opts.mapUrl.replace(/[^\/]*$/, "") + loc.icon,
+          [[y - h / 2, x - w / 2], [y + h / 2, x + w / 2]], { className: look }).addTo(map);
+      });
+    }
+
     // Names on the black and white background map, read from the places file.
     function buildOverviewNames() {
       (locationsDoc.locations || []).forEach(function (loc) {
         var b = HITBOXES[loc.id];
         if (!b) return;
-        window.L.marker([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], {
+        var drop = loc.icon ? 100 : 0;          // name goes under a picture
+        window.L.marker([(b[0] + b[2]) / 2 - drop, (b[1] + b[3]) / 2], {
           icon: window.L.divIcon({
             className: "",
             html: '<div style="transform:translate(-50%,-50%);white-space:nowrap;font:800 11px sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000">' + (loc.name || loc.id) + "</div>",
@@ -1143,6 +1155,12 @@
           (locationsDoc.locations || []).forEach(function (loc) {
             if (loc.hitbox && Array.isArray(loc.hitbox) && loc.hitbox.length === 4) {
               HITBOXES[loc.id] = loc.hitbox;
+            }
+            // A wandering town moves to a new spot each day.
+            var spots = loc.wandering && loc.wandering_positions;
+            if (spots && spots.length) {
+              var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+              HITBOXES[loc.id] = spots[(day * 3) % spots.length];
             }
           });
 
@@ -1228,6 +1246,8 @@
           // Build hitboxes AFTER applyView — Leaflet positions permanent tooltips
           // at bind time, so the map must have a view set or they all stack at [0,0].
           buildHitboxes();
+          addPlaceIcons(bgMap, 'cc-place-icon-bg');
+          addPlaceIcons(lensMap, 'cc-place-icon-lens');
           buildOverviewNames();
 
           // ── Wait for all images to actually finish downloading ────────
