@@ -26,6 +26,11 @@ To swap one, replace the unit's PNG.
 - **Liberty Corps:** Patriot Asset = Julz, Steam Constable = Daniel's Steam_Constable art, Field Technician = Nyro, Liberty Corps Detective = Janik, Warrant Officer = Hana, Marksman Contractor = Hark, Riot Harmonist = Vash, Liberty Corps Judge = Artun, Uncle Liberty = Daniel's Uncle_Liberty art
 - **Crow Queen:** The Regent Black = Khali, The High Executioner = Serek, The High Huntsman = Grym, The Court Jester = Julz, The Dark Skald = Nyro, Ladies in Waiting = Seza
 
+## Poisonfolk
+
+`poisonfolk_rabble.png` = black hat, blue bandana, knife (14 rows). `poisonfolk_soured.png` and `poisonfolk_stormed.png` = brown hat cowboy with gun (18 rows).
+16 px boxes. To give one level its own look, replace its PNG.
+
 ## Monsters with their own art
 
 `b_te_herdbeast.png` (Bête Herdbeast) is Daniel's Hul_Beast art.
