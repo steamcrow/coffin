@@ -157,7 +157,8 @@ console.log("⏱️ Turn Counter loaded");
       monsters:        { name: 'Monsters',         color: '#ff7518', isMonster: true,  file: 'faction-monsters-v2.json'       },
       shine_riders:    { name: 'Shine Riders',     color: '#ffd600', isMonster: false, file: 'faction-shine-riders-v2.json'   },
       crow_queen:      { name: 'Crow Queen',       color: '#00bcd4', isMonster: false, file: 'faction-crow-queen.json'        },
-      eaters_of_thyr:  { name: 'Eaters of Thyr',   color: '#c2185b', isMonster: false, file: 'faction-eaters-of-thyr-v1.json' }
+      eaters_of_thyr:  { name: 'Eaters of Thyr',   color: '#c2185b', isMonster: false, file: 'faction-eaters-of-thyr-v1.json' },
+      local_rabble:    { name: 'Poisonfolk',       color: '#a1887f', isMonster: false, file: 'faction-local-rabble-v1.json' }
     };
 
     const LOGO_BASE           = 'https://raw.githubusercontent.com/steamcrow/coffin/main/assets/logos/';
@@ -581,7 +582,7 @@ console.log("⏱️ Turn Counter loaded");
       const fallback = `<div class="cc-faction-logo-fallback" style="width:${sizePx}px;height:${sizePx}px;background:${color}22;border:2px solid ${color};font-size:${Math.round(sizePx * 0.45)}px;color:${color};">${initial}</div>`;
       return `<img src="${faction.logoUrl}" alt="${faction.name}" class="cc-faction-logo"
         style="width:${sizePx}px;height:${sizePx}px;filter:drop-shadow(0 0 6px ${color}88);"
-        onerror="this.onerror=null;this.outerHTML='${fallback.replace(/'/g, "&#39;")}'"/>`;
+        onerror="this.onerror=null;this.outerHTML='${fallback.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, "\\'")}'"/>`;
     }
 
     function statBadge(label, value, colorKey) {
@@ -1595,6 +1596,11 @@ console.log("⏱️ Turn Counter loaded");
         var doc     = await safeLoadDocument(docId);
         var payload = docToJson(doc);
         if (!payload) throw new Error('Scenario save is empty or unreadable. Try re-saving it in the Scenario Builder.');
+        await openScenario(payload);
+      } catch (err) { alert('Failed to load scenario: ' + safeErr(err)); state.loadingData = false; state.phase = 'setup'; render(); }
+    };
+
+    async function openScenario(payload) {
         state.scenarioSave   = payload.scenario || payload;
         state.scenarioName   = payload.name || (payload.scenario && payload.scenario.name) || 'Scenario';
         state.noiseThreshold = 8 + ((payload.danger || (payload.scenario && payload.scenario.danger_rating) || 3) * 2);
@@ -1628,8 +1634,7 @@ console.log("⏱️ Turn Counter loaded");
         state.loadingData = false;
         state.phase = 'faction_setup';
         render();
-      } catch (err) { alert('Failed to load scenario: ' + safeErr(err)); state.loadingData = false; state.phase = 'setup'; render(); }
-    };
+    }
 
     window.CC_TC.openGameList = () => alert('Resume coming soon — save/load is in the next build pass!');
 
@@ -1977,6 +1982,9 @@ console.log("⏱️ Turn Counter loaded");
         if (_tcPreloader.parentNode) _tcPreloader.parentNode.removeChild(_tcPreloader);
       }, 480);
     }, 1500);
+
+    // Opened from the Campaign: go straight to this battle's story.
+    if (ctx && ctx.campaign) openScenario(ctx.campaign.story).catch(err => alert('Failed to load the battle: ' + safeErr(err)));
 
     return Promise.resolve();
 

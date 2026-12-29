@@ -3942,7 +3942,9 @@ console.log("🎮 Game Simulator loaded");
       const names = (state.scenarioSave.objectives || []).map(o => o.name);
       const list = (card.objectives || []).map((o, i) => {
         const named = names.findIndex(n => n && String(o.name).includes(n));
-        return { name: o.name, text: o.vp, group: named >= 0 ? named : i };
+        // In a campaign every goal must count: one the simulator can't judge means "hold it at the end".
+        const vp = battle && !readGoal(o.vp) ? (String(o.vp).match(/\d+/)?.[0] || 2) + ' VP at game end' : o.vp;
+        return { name: o.name, text: vp, group: named >= 0 ? named : i };
       });
       if (card.finale) list.push({ name: card.finale.name, text: card.finale.vp, group: null });
       return list;
@@ -5530,12 +5532,12 @@ console.log("🎮 Game Simulator loaded");
       try {
         // 1. Load scenario
         // A truck mission comes from the built-in list, or a saved scenario that names one
-        const scenario = battle
+        const scenario = battle?.story || (battle
           ? { name: 'Battle for ' + battle.placeName, danger: 3, location: battle.place, scenario: {},
               factions: [battle.attacker, battle.defender].map(id => ({ id, npc: false })) }
           : mission
           ? { name: mission.name, danger: 3, factions: [], scenario: { truck_mission: mission.id } }
-          : docToJson(await safeLoadDocument(state.selectedScenarioId));
+          : docToJson(await safeLoadDocument(state.selectedScenarioId)));
         if (!scenario) throw new Error('Scenario data empty');
         // Scenario builder wraps data as { scenario: {...}, factions: [...], name, danger, ... }
         // Turn counter uses: payload.scenario for the actual scenario, payload.factions for faction list

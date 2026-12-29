@@ -54,7 +54,8 @@
   };
   const owner = id => camp.regions[id]?.owner || null;
   const owned = fid => Object.keys(camp.regions).filter(id => owner(id) === fid);
-  const allies = (a, b) => camp.allied && [a, b].sort().join() === 'monster_rangers,monsters';
+  // Monster Rangers look after Monsters. The two never attack each other.
+  const allies = (a, b) => [a, b].sort().join() === 'monster_rangers,monsters';
   const neighbours = id => region(id).neighbors;
 
   function keep() {
@@ -79,8 +80,8 @@
     return homes.concat(extra);
   }
 
-  function newCampaign(name, factionIds, regionIds, size, allied) {
-    camp = { v: 2, name, size, allied, session: 1, games: [],
+  function newCampaign(name, factionIds, regionIds, size) {
+    camp = { v: 2, name, size, session: 1, games: [],
       factions: factionIds.map(id => ({ id, money: 0, thyr: 0, jars: 0, mort: 0, loot: 0 })), regions: {}, last: {} };
     regionIds.forEach(id => { camp.regions[id] = { owner: homeOf(id), shaken: false }; });
     payday();
@@ -198,7 +199,7 @@
       case 'monsters': return count('Free Homeland: touching regions, with a Wilds and a Thyr',
         bestGroup(mine, g => types(g, 'Wilds') && types(g, 'Thyr')), pick([3, 4, 5]));
       case 'monster_rangers': {
-        const together = camp.allied && playing('monsters');
+        const together = playing('monsters');
         return count('Great Accord: regions' + (together ? ' (with Monsters)' : ''),
           mine.length + (together ? owned('monsters').length : 0), pick(together ? [4, 6, 8] : [3, 4, 5]));
       }
@@ -210,7 +211,7 @@
       }
       case 'crow_queen': return count('New Kingdom: touching regions with a Town. Also check her Crown needs',
         bestGroup(mine, g => g.some(id => region(id).type === 'Town' && id !== 'the-haunts')), pick([3, 4, 5]));
-      case 'monsterology': return { name: 'Infernal Age', text: 'Build the great walker, then win ' + pick([1, 2, 3]) + ' with it' };
+      case 'monsterology': return { name: 'Infernal Age', text: 'Build the Iron Diplomat, then win ' + pick([1, 2, 3]) + ' with it' };
       default: return { name: 'Ascension', text: 'Enshrine ' + pick([2, 2, 3]) + ' different gods' };
     }
   }
@@ -265,14 +266,14 @@
   }
 
   function setupScreen() {
-    const first = ['monster_rangers', 'shine_riders'];
+    const first = FACTIONS.map(f => f.id);     // everyone is in, untick to leave out
     return header() + '<div style="max-width:900px;margin:0 auto;padding:1rem">' +
       panel('1. Name it', '<input id="cmp-name" class="cc-input" style="width:100%" value="The Fight for Coffin Canyon">') +
       panel('2. Who is playing?', FACTIONS.map(f => check('faction', f.id, dot(f) + f.name, first.includes(f.id))).join('') +
-        '<p style="margin-bottom:0">' + check('allied', '1', 'Rangers and Monsters are allies', false) + '</p>') +
+        '<p style="margin-bottom:0"><small>Monster Rangers and Monsters are friends. They never attack each other.</small></p>') +
       panel('3. How long?', '<select id="cmp-size" class="cc-input">' + Object.entries(SIZES).map(([k, s]) =>
-        option(k, s[0] + (k === 'epic' ? ' (all 16 regions)' : ' (homes plus ' + s[1] + ' regions)'), k === 'short')).join('') + '</select>') +
-      panel('4. Regions in this campaign', '<div id="cmp-regions">' + regionBoxes(first, 'short') + '</div>') +
+        option(k, s[0] + (k === 'epic' ? ' (all 16 regions)' : ' (homes plus ' + s[1] + ' regions)'), k === 'medium')).join('') + '</select>') +
+      panel('4. Regions in this campaign', '<div id="cmp-regions">' + regionBoxes(first, 'medium') + '</div>') +
       button('start', 'Start campaign') + button('cloud-list', 'Load from cloud', 'cc-btn-secondary') +
       '<p style="color:#ff7518">' + esc(message) + '</p><div id="cmp-cloud"></div></div>';
   }
@@ -313,7 +314,7 @@
 
     const r = region(picked), t = camp.regions[picked], held = faction(t.owner);
     const def = held || RABBLE, names = r.places.filter(id => places[id]);
-    const first = names.find(ownMap) || names[0];
+    if (!names.map(id => places[id]).includes(pickedPlace)) pickedPlace = places[names.find(ownMap) || names[0]];
     const help = [fid, def.id].map(id => camp.factions.find(f => f.id === id)).filter(f => f?.hired?.length)
       .map(f => faction(f.id).name + ' also bring: ' + f.hired.join(', ')).join('<br>');
     return panel(head, (picked === camp.hroth ? '<p style="color:#ffd27a">Hrothville is here! Win to shop at its Monster Market.</p>' : '') +
@@ -321,10 +322,11 @@
       '<p>Defender: ' + dot(def) + def.name + (t.shaken ? ' (shaken: win and it’s yours)' : held ? ' (two wins to take it)' : ' (one win to take it)') + '</p>' +
       (held ? '' : '<p style="font-size:.85em">Poisonfolk have Ł400 and never take a region.<br>' + RABBLE_UNITS + '</p>') +
       '<p><strong>Step 2.</strong> Where is the fight?<br><select id="cmp-place" class="cc-input">' +
-      names.map(id => option(places[id], places[id] + (ownMap(id) ? ' ★' : ''), id === first)).join('') + '</select><br><small>★ has its own battle map</small></p>' +
-      '<p><strong>Step 3.</strong> Fight.<br>' + button('fight', 'Fight it in the simulator') +
-      '<br><small>Or play on your table, then say who won. Tied after Round 6? Play on until someone is ahead.</small><br>' +
-      button('win-atk', 'Attacker won', 'cc-btn-secondary') + button('win-def', 'Defender won', 'cc-btn-secondary') + button('tie', 'Nobody won', 'cc-btn-secondary') + '</p>' + skip);
+      names.map(id => option(places[id], places[id] + (ownMap(id) ? ' ★' : ''), places[id] === pickedPlace)).join('') + '</select><br><small>★ has its own battle map</small></p>' +
+      '<p style="margin-bottom:.2rem"><strong>Step 3.</strong> Read the story.</p>' + storyPanel() +
+      (story() ? '<p><strong>Step 4.</strong> Play it.<br>' + button('fight', 'Simulate it') + button('table', 'Play on my table') +
+      '<br><small>After a table game, say who won.</small><br>' +
+      button('win-atk', 'Attacker won', 'cc-btn-secondary') + button('win-def', 'Defender won', 'cc-btn-secondary') + button('tie', 'Nobody won', 'cc-btn-secondary') + '</p>' : '') + skip);
   }
 
   function mainScreen() {
@@ -400,12 +402,100 @@
 
   function record(result) {
     const atk = turn(), def = defenderOf(picked);
-    playGame(picked, root.querySelector('#cmp-place').value, atk, def, result);
+    playGame(picked, pickedPlace, atk, def, result);
     message = camp.games[camp.games.length - 1].note + '.'; picked = null; keep(); render();
+  }
+
+  // ── STORY ── every battle gets a Scenario Builder story with goals for each side.
+  const THIRD_CHANCE = 0.35;
+  let maker = null, pickedPlace = '', making = '';
+  const budget = id => id === RABBLE.id ? 400 : Math.min(800, camp.factions.find(f => f.id === id).money);   // army limit
+
+  // Load another Coffin Canyon app without letting it replace this one.
+  async function otherApp(path) {
+    const code = await (await fetch(RAW + 'apps/' + path + '?t=' + Date.now())).text();
+    const self = window.CC_APP;
+    new Function(code)();
+    const app = window.CC_APP;
+    window.CC_APP = self;
+    return app;
+  }
+
+  async function storyMaker() {
+    if (!maker) {
+      const app = await otherApp('app_scenario_builder/cc_app_scenario_builder.js');
+      await app.init({ root: document.createElement('div'), ctx: { maker: make => { maker = make; } } });
+    }
+    return maker;
+  }
+
+  // Sometimes a third group turns up. It can spoil the fight but never takes the region.
+  function thirdSide(atk, def) {
+    if (Math.random() >= THIRD_CHANCE) return null;
+    const friendly = [atk, def].some(id => id === 'monsters' || id === 'monster_rangers');
+    const can = (friendly ? [RABBLE.id] : ['monsters', RABBLE.id]).filter(id => id !== atk && id !== def);
+    return can[Math.floor(Math.random() * can.length)] || null;
+  }
+
+  const storyKey = place => [camp.session, picked, turn(), place].join('|');
+  const story = () => camp.scn && camp.scn.key === storyKey(pickedPlace) ? camp.scn : null;
+
+  async function writeStory() {
+    const atk = turn(), def = defenderOf(picked), placeName = pickedPlace, key = storyKey(placeName);
+    if (making === key) return;
+    making = key;
+    try {
+      const make = await storyMaker();
+      const third = thirdSide(atk, def), sides = [atk, def].concat(third || []);
+      const scenario = make({
+        factions: sides.map(id => ({ id, name: faction(id).name, player: '', isNPC: id === third })),
+        dangerRating: 3, locationType: 'named', selectedLocation: Object.keys(places).find(id => places[id] === placeName),
+        gameMode: 'multiplayer', pointValue: budget(atk),
+      });
+      if (sides.includes(RABBLE.id)) scenario.victory_conditions[RABBLE.id] = {
+        objectives: scenario.objectives.slice(0, 2).map(o => ({ name: 'Riot at the ' + o.name, vp: '+2 VP per round controlled' })) };
+      camp.scn = { key, third, data: { name: scenario.name, location: placeName, danger: 3, pts: budget(atk),
+        factions: sides.map(id => ({ id, npc: id === third })), scenario } };
+      keep();
+    } catch (e) { message = 'No story this time. ' + e.message; }
+    making = '';
+    if (picked && storyKey(pickedPlace) === key) render();
+  }
+
+  function storyPanel() {
+    const s = story();
+    if (!s) return '<p><em>Writing the story of this fight…</em></p>';
+    const sc = s.data.scenario;
+    const goals = s.data.factions.map(f => {
+      const card = sc.victory_conditions[f.id];
+      const list = (card?.objectives || []).concat(card?.finale ? [card.finale] : []);
+      return '<div style="border-left:5px solid ' + faction(f.id).color + ';padding-left:.6rem;margin:.4rem 0"><strong>' + faction(f.id).name + '</strong>' +
+        (f.id === s.third ? ' <small>(third group: cannot take the region)</small>' : '') +
+        '<br><small>' + list.map(g => esc(g.name) + ': <strong>' + esc(g.vp) + '</strong>').join('<br>') + '</small></div>';
+    }).join('');
+    return '<p style="margin-bottom:.2rem"><strong>' + esc(sc.name) + '</strong></p><p style="font-size:.9em">' + esc(sc.narrative_hook) + '</p>' +
+      goals + '<p style="font-size:.85em">Most points after Round 6 wins.</p>' + button('new-story', 'Write a different story', 'cc-btn-secondary');
   }
 
   // ── SIMULATOR ─────────────────────────────────────────────────────────
   let battleApp = null, battleBox = null;
+
+  function overlay(label) {
+    battleBox = document.createElement('div');
+    battleBox.className = 'cmp';
+    battleBox.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:auto;background:#17110d';
+    battleBox.innerHTML = '<div style="padding:.5rem 1rem"><button class="cc-btn cc-btn-secondary" data-close>' + label + '</button></div><div></div>';
+    battleBox.querySelector('[data-close]').onclick = closeBattle;
+    root.appendChild(battleBox);
+    return battleBox.lastChild;
+  }
+
+  async function table() {
+    const s = story();
+    const app = await otherApp('app_turn_counter/cc_app_turn_counter.js');
+    battleApp = app;
+    app.init({ root: overlay('Back to the campaign'), ctx: { campaign: { story: s.data } } });
+  }
 
   function closeBattle() {
     battleApp?.destroy();
@@ -414,26 +504,14 @@
   }
 
   async function fight() {
-    const atk = turn(), regionId = picked, def = defenderOf(regionId), placeName = root.querySelector('#cmp-place').value;
+    const atk = turn(), regionId = picked, def = defenderOf(regionId), placeName = pickedPlace, s = story();
     const placeId = Object.keys(places).find(id => places[id] === placeName);
-    const code = await (await fetch(RAW + 'apps/app_game_simulator/cc_app_game_simulator.js?t=' + Date.now())).text();
-    const self = window.CC_APP;                 // the simulator registers itself in the same place
-    new Function(code)();
-    battleApp = window.CC_APP;
-    window.CC_APP = self;
-
-    battleBox = document.createElement('div');
-    battleBox.className = 'cmp';
-    battleBox.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow:auto;background:#17110d';
-    battleBox.innerHTML = '<div style="padding:.5rem 1rem"><button class="cc-btn cc-btn-secondary" data-close>Leave the battle</button></div><div></div>';
-    battleBox.querySelector('[data-close]').onclick = closeBattle;
-    root.appendChild(battleBox);
-
-    const budget = id => id === RABBLE.id ? 400 : Math.min(800, camp.factions.find(f => f.id === id).money);   // army limit
-    battleApp.mount(battleBox.lastChild, { campaign: {
-      place: placeId, map: mapFor(regionId, placeId), placeName, attacker: atk, defender: def,
-      hired: Object.fromEntries(camp.factions.map(f => [f.id, f.hired || []])), kind: region(regionId).type,
-      points: { [atk]: budget(atk), [def]: budget(def) },
+    battleApp = await otherApp('app_game_simulator/cc_app_game_simulator.js');
+    const points = { [atk]: budget(atk), [def]: budget(def) };
+    if (s.third) points[s.third] = 300;
+    battleApp.mount(overlay('Leave the battle'), { campaign: {
+      place: placeId, map: mapFor(regionId, placeId), placeName, attacker: atk, defender: def, story: s.data,
+      hired: Object.fromEntries(camp.factions.map(f => [f.id, f.hired || []])), kind: region(regionId).type, points,
       onResult(winner) {
         closeBattle();
         playGame(regionId, placeName, atk, def, winner === atk ? 'attacker' : winner === def ? 'defender' : 'tie');
@@ -443,11 +521,13 @@
   }
 
   const actions = {
+    table() { table().catch(e => { closeBattle(); message = 'The Turn Counter did not open. ' + e.message; render(); }); },
+    'new-story'() { camp.scn = null; keep(); render(); },
     fight() { fight().catch(e => { closeBattle(); message = 'The simulator did not open. ' + e.message; render(); }); },
     start() {
       const who = chosen('faction'), where = chosen('region');
       if (who.length < 2 || where.length < 3) { message = 'Pick at least 2 factions and 3 regions.'; return render(); }
-      newCampaign(root.querySelector('#cmp-name').value.trim() || 'Campaign', who, where, root.querySelector('#cmp-size').value, chosen('allied').length > 0);
+      newCampaign(root.querySelector('#cmp-name').value.trim() || 'Campaign', who, where, root.querySelector('#cmp-size').value);
       picked = null; message = ''; keep(); render();
     },
     'no-buy'() { camp.shop = null; keep(); render(); },
@@ -522,6 +602,7 @@
   function onChange(e) {
     const t = e.target;
     if (t.dataset.key) { camp.factions.find(f => f.id === t.dataset.fid)[t.dataset.key] = Number(t.value) || 0; keep(); }
+    else if (t.id === 'cmp-place') { pickedPlace = t.value; render(); }
     else if (!camp && (t.id === 'cmp-size' || t.dataset.group === 'faction')) {
       root.querySelector('#cmp-regions').innerHTML = regionBoxes(chosen('faction'), root.querySelector('#cmp-size').value);
     }
@@ -532,6 +613,7 @@
 
   function render() {
     root.innerHTML = STYLE + '<div class="cc-app-shell cmp" style="min-height:100vh">' + (camp ? mainScreen() : setupScreen()) + '</div>';
+    if (camp && picked && !camp.shop && turn() && !story()) writeStory();
   }
 
   async function mount(el) {

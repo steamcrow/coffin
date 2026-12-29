@@ -5159,6 +5159,13 @@ ${s.aftermath ? `<div class="print-section"><h4>Aftermath</h4><p>${s.aftermath}<
       }
     };
 
+    // The Campaign borrows the story maker without showing this app.
+    if (ctx && ctx.maker) {
+      return gameData.loadAll().then(function() {
+        ctx.maker(function(selections) { const made = generator.generate(selections); delete made._vault; return made; });
+      });
+    }
+
     // ── Boot — hand off to cc_loader_core's preloader ────────────────────────
     // The loader keeps its preloader on screen until the Promise returned by
     // init() resolves. So we just update its status text and return the data
