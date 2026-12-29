@@ -17,7 +17,7 @@
       "opacity": 1
     },
     "lens": {
-      "image_key": "https://raw.githubusercontent.com/steamcrow/coffin/main/apps/app_canyon_map/data/map_canyon_orange.jpg",
+      "image_key": "https://raw.githubusercontent.com/steamcrow/coffin/main/apps/app_canyon_map/data/map_canyon_orange_hd.jpg",
       "image_pixel_size": { "w": 2824, "h": 4000 }
     }
   },
