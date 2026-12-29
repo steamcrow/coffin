@@ -2142,7 +2142,9 @@ console.log("🎮 Game Simulator loaded");
 
         // Draw sprite OR colored circle fallback
         const frame = animName ? getSpriteFrame(animName, pos.frameIdx) : null;
-        const sheet = getSheet(fighter(key).unit);
+        // Ladies holding a Demesne Marker have their own picture, drawn carrying it.
+        const holder = fighter(key);
+        const sheet = (carriesObelisk(holder, key) && getSheet({ name: holder.unit.name + ' carry' })) || getSheet(holder.unit);
         if (sheet) {
           const ringSize = isMounted(fighter(key).unit) ? half * 0.8 : half;
           ctx.beginPath();
@@ -3881,15 +3883,6 @@ console.log("🎮 Game Simulator loaded");
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'bold ' + Math.round(GRID_PX * 0.7) + 'px sans-serif';
-      // The Ladies in Waiting hold their Demesne Marker sideways until they raise it.
-      onTable().forEach(o => {
-        const key = unitKey(o.fid, o.uid), pos = sim.unitPositions[key];
-        if (!pos || !carriesObelisk(o, key)) return;
-        ctx.save();
-        ctx.translate(pos.x, pos.y + size * 0.2);
-        drawTokenArt(ctx, 'demesne_marker_side', 0, 0);
-        ctx.restore();
-      });
       (state.objectives || []).filter(o => o.carrier && !o.gone && !o.truck).forEach(o =>
         show(o.carrier, (itemArt(o) || ['', 'crate'])[1], 'O', '#ffd600'));
       (state.materials || []).filter(m => m.holder && !m.spent).forEach(m => {
