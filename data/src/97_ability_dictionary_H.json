@@ -191,7 +191,7 @@
       "_id": "R-ABIL-H-RADIOMANCER-JAM",
       "timing": "main_action",
       "desc_short": "Jam enemy tech abilities.",
-      "desc_long": "Main Action. Range 24\". Target enemy tech-based hero (Jager, Hexan, Iron Diplomat, etc.) cannot use special abilities next activation. Radio disruption effect."
+      "desc_long": "Main Action. Range 24\". Target enemy tech-based hero (Jager, Haxan, Iron Diplomat, etc.) cannot use special abilities next activation. Radio disruption effect."
     },
     "assistant": {
       "group": "signature",

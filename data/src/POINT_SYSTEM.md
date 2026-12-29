@@ -371,7 +371,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Devourer Adept | Monsterology | 85 | 85 |
 | Plugugly | Monsterology | 155 | 155 |
 | Scientist | Monsterology | 115 | 115 |
-| Hexan | Monsterology | 150 | 150 |
+| Haxan | Monsterology | 150 | 150 |
 | Jäger | Monsterology | 175 | 175 |
 | Plugugly Velocipede | Monsterology | 200 | 200 |
 | House Elder | Monsterology | 115 | 115 |

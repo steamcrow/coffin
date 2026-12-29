@@ -170,7 +170,7 @@
       "_id": "R-ABIL-B-MOBILE-DYNAMO",
       "timing": "main_action",
       "desc_short": "Project an Electromagik field.",
-      "desc_long": "Main Action. Projects 12\" Electromagik field. Hexan and Jäger within field may use abilities. Moving reduces this turn's field to 6\". Counts as Dynamo Generator for Electromagik dependency."
+      "desc_long": "Main Action. Projects 12\" Electromagik field. Haxan and Jäger within field may use abilities. Moving reduces this turn's field to 6\". Counts as Dynamo Generator for Electromagik dependency."
     },
 
     "mounted": {

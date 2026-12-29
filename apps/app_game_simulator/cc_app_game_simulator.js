@@ -646,7 +646,8 @@ console.log("🎮 Game Simulator loaded");
         return faction;
       }
       let spent = 0;
-      faction.allUnits = [...faction.allUnits].sort(() => Math.random() - 0.5).filter(u => {
+      const bearer = u => (u.special || u.abilities || []).includes('deploy_demesne_marker') ? 0 : 1;
+      faction.allUnits = [...faction.allUnits].sort(() => Math.random() - 0.5).sort((a, b) => bearer(a) - bearer(b)).filter(u => {
         const cost = u.cost || 0;
         if (spent + cost > points) return false;
         spent += cost;
@@ -1480,6 +1481,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.restore();
       drawRuler(ctx);
       drawObjectives(ctx);
+      drawDemesne(ctx);
       drawSludge(ctx);
       drawMaterials(ctx);
       drawUnits(ctx, timestamp);
@@ -2596,7 +2598,7 @@ console.log("🎮 Game Simulator loaded");
       }
       const friends = unitsNear(f, 6, true);
       if (friends.some(o => o.skills.has('inspire'))) bonus += 1;
-      const test = () => rollQualityDice(dicePool(f.st, bonus)).successes > 0;
+      const test = () => rollQualityDice(dicePool(f.st, bonus + (f.fid === CROWN && onDemesne(f.pos) ? 1 : 0))).successes > 0;
       let held = test();
       if (!held && f.st.commandRound !== state.round &&
           friends.some(o => o.skills.has('command_presence') && !o.st.shaken)) {
@@ -3183,6 +3185,68 @@ console.log("🎮 Game Simulator loaded");
 
     // The burst: a strip of 9 pictures, 32 px each (top row right, bottom row left).
     // It plays once and the last picture, the splat, stays.
+    // ── CROW QUEEN: CONSECRATED GROUND ──────────────────────────────────
+    // Ladies in Waiting set down Demesne Markers (6" of ground each). The Regent Black
+    // carries 12" with her. Her court is steadier there, enemies are slower, and
+    // an Objective on it is hers until an enemy stands on it.
+    const DEMESNE_INCHES = 6, REGENT_INCHES = 12, MAX_OBELISKS = 3, DEMESNE_SLOW = 1, TOPPLE_NEEDS = 2;
+    const CROWN = 'crow_queen';
+    const demesne = () => (state.obelisks || []).map(o => ({ pos: o, r: DEMESNE_INCHES }))
+      .concat(onTable().filter(o => o.fid === CROWN && o.skills.has('consecration_engine')).map(o => ({ pos: o.pos, r: REGENT_INCHES })));
+    const onDemesne = pos => demesne().some(z => inchesBetween(pos, z.pos) <= z.r);
+    const mayBreak = f => f.fid !== CROWN && !f.st.friend;
+
+    const carriesObelisk = (f, key) => f.fid === CROWN && f.skills.has('deploy_demesne_marker') &&
+      !(state.obelisks || []).some(o => o.by === key) && (state.obelisks || []).length < MAX_OBELISKS;
+
+    function demesneAction(f, used) {
+      const stones = state.obelisks || (state.obelisks = []);
+      if (mayBreak(f)) {
+        const i = stones.findIndex(o => inchesBetween(f.pos, o) <= 1.5);
+        if (i < 0 || used.has('topple')) return false;
+        used.add('topple');
+        if (rollQualityDice(dicePool(f.st)).successes < TOPPLE_NEEDS) {
+          simLog(f.unit.name + ' heaves at a Demesne Marker. It holds.', 'event');
+          return true;
+        }
+        stones.splice(i, 1); updateControl();
+        simLog(f.unit.name + ' topples a Demesne Marker!', 'event');
+        return true;
+      }
+      if (f.fid !== CROWN || !f.skills.has('deploy_demesne_marker') || used.has('obelisk')) return false;
+      if (!carriesObelisk(f, unitKey(f.fid, f.uid)) || stones.some(o => inchesBetween(f.pos, o) <= DEMESNE_INCHES)) return false;
+      const claim = (state.objectives || []).find(o => !o.gone && !o.carrier && inchesToObjective(f.pos, o) <= DEMESNE_INCHES);
+      if (!claim) return false;
+      used.add('obelisk');
+      const me = P(f.pos), them = P(claim), len = Math.hypot(them.x - me.x, them.y - me.y);
+      const dx = len > 1 ? (them.x - me.x) / len : 1, dy = len > 1 ? (them.y - me.y) / len : 0;
+      stones.push({ by: unitKey(f.fid, f.uid), x: me.x + dx * 2.5 * GRID_PX, y: me.y + dy * 2.5 * GRID_PX }); updateControl();
+      simLog(f.unit.name + ' raise a Demesne Marker. This ground is the Crown\'s.', 'event');
+      return true;
+    }
+
+    // Enemies with nothing better to do go and knock a Demesne Marker over.
+    function obeliskErrand(f) {
+      if (!mayBreak(f)) return null;
+      const near = (state.obelisks || []).filter(o => inchesBetween(f.pos, o) <= 6)
+        .sort((a, b) => inchesBetween(f.pos, a) - inchesBetween(f.pos, b))[0];
+      return near ? P(near) : null;
+    }
+
+    function drawDemesne(ctx) {
+      demesne().forEach(z => {
+        ctx.save();
+        ctx.fillStyle = 'rgba(200, 160, 40, .16)';
+        ctx.strokeStyle = 'rgba(70, 50, 90, .8)'; ctx.lineWidth = 5; ctx.setLineDash([18, 12]);
+        ctx.beginPath();
+        ctx.ellipse(z.pos.x, z.pos.y, z.r * INCH_X * Math.SQRT2, z.r * INCH_Y * Math.SQRT2, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      const size = SPRITE_DRAW_SIZE * mapSpriteScale;
+      (state.obelisks || []).forEach(o => drawTokenArt(ctx, 'demesne_marker', o.x, o.y - size * 0.4));
+    }
+
     const boomImages = {};
     function drawBoom(ctx, pos, since) {
       const name = pos.byChoice ? 'blotto_burster_attack_boom' : 'blotto_burster_death_boom';
@@ -3213,11 +3277,16 @@ console.log("🎮 Game Simulator loaded");
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
       const fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0) + (f.st.paradeRound === state.round ? 3 : 0);
-      let speed = fullSpeed;
+      if (fid === CROWN && onDemesne(f.pos) && f.st.shaken) {
+        setUnitState(fid, uid, { shaken: false });
+        f.st.shaken = false;
+      }
+      const drag = fid !== CROWN && onDemesne(f.pos) ? DEMESNE_SLOW : 0;
+      let speed = fullSpeed - drag;
       const slowIfCarrying = () => {
         const t = carriedBy(key);
         const heavy = t && /artifact|relic|engine/i.test(t.type + ' ' + t.label) && !f.skills.has('load_and_carry');
-        speed = t?.truck ? (t.speed ?? TRUCK_SPEED) : state.mission?.isRider(key) ? 0 : heavy ? Math.ceil(fullSpeed / 2) : fullSpeed;
+        speed = t?.truck ? (t.speed ?? TRUCK_SPEED) : state.mission?.isRider(key) ? 0 : (heavy ? Math.ceil(fullSpeed / 2) : fullSpeed) - drag;
       };
       slowIfCarrying();
       if (f.st.blinded) speed = Math.ceil(speed / 2);
@@ -3268,13 +3337,15 @@ console.log("🎮 Game Simulator loaded");
 
       while (actions-- > 0 && !getUnitState(fid, uid).out) {
         const foe = nearestFoe();
+        if (demesneAction(f, used)) continue;
         if (lodgeAction(f, used)) { Object.assign(f, fighter(key)); continue; }
         const got = greatReady(f);
         if (got && actions >= 1) { greatWorking(f, got); actions = 0; continue; }   // Full Action
         if (greatAction(f, used)) { slowIfCarrying(); continue; }
         if (!f.st.turned && (state.mission ? state.mission.action(f, used) : doGoalAction(f, used))) { slowIfCarrying(); continue; }
         let errand = state.mission ? (!f.st.turned ? state.mission.errand(f) : null) : greatErrand(f) || lodgeErrand(f) ||
-          (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null);
+          (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null) ||
+          (!state.mission && !f.st.turned ? obeliskErrand(f) : null);
         if (errand?.once && moved) errand = null;
         const wheel = carriedBy(key)?.truck ? carriedBy(key) : null;
         if (errand && (wheel ? !used.has('drive') && !f.st.pinned : canMove()) && (wheel || !(foe && inchesBetween(f.pos, foe.pos) <= 1))) {
@@ -3403,6 +3474,7 @@ console.log("🎮 Game Simulator loaded");
     function placeMaterials() {
       state.materials = [];
       state.sludge = [];
+      state.obelisks = [];
       // The Great Working needs THYR. If the Scenario placed none, drop one at random.
       if (bishopOn() && !(state.objectives || []).some(o => o.carriable && /thyr/i.test(o.type + ' ' + o.label))) {
         const s = freeSpot(MAP_SIZE / 2 + (Math.random() * 16 - 8) * GRID_PX, MAP_SIZE / 2 + (Math.random() * 10 - 5) * GRID_PX);
@@ -3809,6 +3881,15 @@ console.log("🎮 Game Simulator loaded");
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = 'bold ' + Math.round(GRID_PX * 0.7) + 'px sans-serif';
+      // The Ladies in Waiting hold their Demesne Marker sideways until they raise it.
+      onTable().forEach(o => {
+        const key = unitKey(o.fid, o.uid), pos = sim.unitPositions[key];
+        if (!pos || !carriesObelisk(o, key)) return;
+        ctx.save();
+        ctx.translate(pos.x, pos.y + size * 0.2);
+        drawTokenArt(ctx, 'demesne_marker_side', 0, 0);
+        ctx.restore();
+      });
       (state.objectives || []).filter(o => o.carrier && !o.gone && !o.truck).forEach(o =>
         show(o.carrier, (itemArt(o) || ['', 'crate'])[1], 'O', '#ffd600'));
       (state.materials || []).filter(m => m.holder && !m.spent).forEach(m => {
@@ -4258,6 +4339,9 @@ console.log("🎮 Game Simulator loaded");
         const blocked = !top || (ranked[1] && count[ranked[1]] === count[top]) ||
                         [...grunts].some(fid => fid !== top);
         obj.controlled_by = blocked ? null : top;
+        // A Demesne Marker holds the ground for the Crown while no enemy is on the Objective.
+        if (!obj.controlled_by && !ranked.some(x => x !== CROWN) && ![...grunts].some(x => x !== CROWN) &&
+            demesne().some(z => inchesToObjective(z.pos, obj) <= z.r)) obj.controlled_by = CROWN;
       });
       refreshScore();
     }
