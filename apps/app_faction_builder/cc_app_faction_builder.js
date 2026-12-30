@@ -457,7 +457,7 @@ _loadNamesData();
     // ================================
     // SLIDE PANEL MANAGEMENT
     // ================================
-    const FB_PANEL_IDS = ['fb-ability-panel', 'fb-stat-panel', 'fb-cloud-roster-panel'];
+    const FB_PANEL_IDS = ['fb-about-panel', 'fb-ability-panel', 'fb-stat-panel', 'fb-cloud-roster-panel'];
 
     function closeAllSlidePanels() {
       FB_PANEL_IDS.forEach(id => {
@@ -479,6 +479,49 @@ _loadNamesData();
       bd.addEventListener('click', closeAllSlidePanels);
       document.body.appendChild(bd);
     }
+
+    // ── ABOUT THIS FACTION ───────────────────────────────────────────────
+    // An optional page: it only opens when the About button is pressed.
+    window.openFactionAbout = async function() {
+      const id = state.currentFaction;
+      const data = id && await loadFaction(id);
+      if (!data) return;
+      closeAllSlidePanels();
+      document.getElementById('fb-about-panel')?.remove();
+      installPanelBackdrop();
+
+      const words = key => key.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
+      const head = t => '<h3 style="color:#ff7518;font-size:1rem;text-transform:uppercase;margin:1.5rem 0 .5rem;">' + esc(t) + '</h3>';
+      const para = t => '<p style="color:#e8e8e8;line-height:1.75;margin:0 0 .75rem;">' + esc(t) + '</p>';
+      const list = a => '<ul style="color:#e8e8e8;line-height:1.7;padding-left:1.2rem;">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+
+      let html = data.desc_short ? '<p style="color:#aaa;font-style:italic;font-size:1.1rem;">' + esc(data.desc_short) + '</p>' : '';
+      const story = data.desc_long || data.lore;
+      if (story) html += para(story);
+      if (data.history) html += head('History') + para(data.history);
+      Object.entries(data.faction_identity || {}).forEach(([key, v]) => {
+        const body = Array.isArray(v) && v.every(x => typeof x === 'string') ? list(v) : typeof v === 'string' ? para(v) : '';
+        if (body) html += head(words(key)) + body;
+      });
+      const rules = (data.faction_features || []).filter(r => r.name && (r.effect || r.description));
+      if (rules.length) {
+        html += head('Faction rules') + rules.map(r =>
+          '<p style="color:#e8e8e8;line-height:1.7;"><strong>' + esc(r.name) + ':</strong> ' + esc(r.effect || r.description) + '</p>').join('');
+      }
+
+      const panel = document.createElement('div');
+      panel.id = 'fb-about-panel';
+      panel.className = 'cc-slide-panel';
+      panel.style.zIndex = '9999';
+      panel.style.overflowY = 'auto';
+      panel.addEventListener('click', e => e.stopPropagation());
+      panel.innerHTML =
+        '<div class="cc-slide-panel-header"><h2>' + esc(FACTION_TITLES[id]).toUpperCase() + '</h2>' +
+        '<button onclick="closeAbilityPanel()" class="cc-panel-close-btn"><i class="fa fa-times"></i></button></div>' +
+        '<div style="padding:1.5rem;">' + html + '</div>';
+      document.body.appendChild(panel);
+      setTimeout(() => panel.classList.add('cc-slide-panel-open'), 10);
+    };
 
     // ================================
     // UTILITIES
@@ -1245,6 +1288,8 @@ _loadNamesData();
     }
 
     function render() {
+      const aboutBtn = document.getElementById('cc-faction-about');
+      if (aboutBtn) aboutBtn.style.display = state.currentFaction ? '' : 'none';
       const selectorIconEl = document.getElementById('cc-faction-selector-icon');
       if (selectorIconEl) {
         if (state.currentFaction) {
@@ -2001,6 +2046,10 @@ _loadNamesData();
               ${FACTION_FILES.map(f => `<option value="${f.id}">${f.title}</option>`).join('')}
             </select>
           </div>
+
+          <button id="cc-faction-about" class="btn btn-outline-secondary" onclick="openFactionAbout()" style="display:none;">
+            <i class="fa fa-book"></i> About
+          </button>
 
           <div style="display:flex;gap:4px;align-items:center;flex:1;min-width:140px;">
             <input
