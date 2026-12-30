@@ -1238,7 +1238,7 @@
     },
     {
       "id": "gore-mule-drop",
-      "desc_long": "A dangerously steep railway descent littered with wrecked locomotives, freight cars and the bones of unfortunate pack animals. Valuable cargo remains scattered among the wreckage.",
+      "desc_long": "A dangerously steep railway descent littered with wrecked locomotives, freight cars and the bones of unfortunate pack animals. Valuable cargo remains scattered among the wreckage. A trading post stands at the top of the grade, where every Engine takes on coal and water, topped off so it can carry the most coal possible down into the canyon.",
       "name": "Gore Mule Drop",
       "emoji": "🩸",
       "type_ref": "region_rail_grade_cursed",
@@ -1247,16 +1247,23 @@
       "danger": 4,
       "population": 1,
       "key_resources": [
+        "coal",
+        "water_clean",
         "spare_parts",
         "lead",
         "thyr"
       ],
       "resources": {
+        "coal": 5,
+        "water_clean": 3,
         "spare_parts": 2,
         "lead": 2,
         "thyr": 1
       },
       "features": [
+        "TradePost",
+        "CoalShed",
+        "WaterTower",
         "RailGrade",
         "BrakeScars",
         "RockfallChutes",
@@ -1280,6 +1287,9 @@
       "atmosphere": "Metal shriek, carrion wind",
       "coffinCoughChance": 0.25,
       "terrain_flavor": [
+        "Trading post",
+        "Coal shed",
+        "Water tower",
         "Rail grade",
         "Brake scars",
         "Rockfall chutes",
@@ -1292,6 +1302,7 @@
         "An entire military payroll lies beneath a wreck at Gore Mule Drop."
       ],
       "notes": [
+        "Trading post and coaling stop: coal and water are worth fighting over.",
         "Travel choke point. Escalation-ready ambush terrain."
       ],
       "hitbox": [3008, 1694, 3158, 1874],

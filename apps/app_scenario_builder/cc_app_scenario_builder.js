@@ -720,6 +720,7 @@ console.log("🎲 Scenario Builder app loaded");
     //    name for each type based on location features and archetype.
 
     const RESOURCE_OBJECTIVE_AFFINITY = {
+      coal:             ['stored_supplies', 'scattered_crates'],
       supplies:         ['stored_supplies', 'scattered_crates'],
       food_good:        ['stored_supplies', 'scattered_crates'],
       food_foul:        ['fouled_resource', 'tainted_ground'],
@@ -744,6 +745,7 @@ console.log("🎲 Scenario Builder app loaded");
     const REGION_LOOT = {
       doomshine:        { type: 'doomshine_barrels', name: 'Doomshine Barrels', haul: 3 },
       thyr:             { type: 'thyr_cache',        name: 'Thyr Pearls',       haul: 2 },
+      coal:             { type: 'scattered_crates',  name: 'Coal Crates',       haul: 2 },
       food_good:        { type: 'scattered_crates',  name: 'Food Crates',       haul: 2 },
       food_foul:        { type: 'scattered_crates',  name: 'Foul Food Crates',  haul: 2 },
       supplies:         { type: 'scattered_crates',  name: 'Supply Crates',     haul: 2 },
