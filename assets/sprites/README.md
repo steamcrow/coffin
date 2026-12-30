@@ -41,7 +41,7 @@ To swap one, replace the unit's PNG.
 
 The `the_*.png` sheets are copies of other sheets, used until the Lodge has its own art.
 Doctor = Field Technician, Singer = Riot Harmonist, Artist = Sixgun Bruja, Architect = Liberty Corps Detective,
-Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Owlbear, Pale One = Daniel's own the_pale_one sheet, Tall King = Daniel's own the_tall_king sheet.
+Medium = Thyr Whisperer, Undertaker = House Elder, Ringer = Daniel's own the_ringer sheet, Pale One = Daniel's own the_pale_one sheet, Tall King = Daniel's own the_tall_king sheet.
 
 ## Brown hat Rangers
 

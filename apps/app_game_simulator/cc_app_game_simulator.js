@@ -3840,6 +3840,7 @@ console.log("🎮 Game Simulator loaded");
       [/doomshine/i,                                  'doomshine_barrel'],
       [/thyr/i,                                       'thyr_large', 'thyr_carried'],
       [/silver|ingot|\blead\b|\bore\b|loot/i,           'ingot_pile', 'silver_ingot'],
+      [/\bcoal\b/i,                                  'coal_bin'],
       [/crate|suppl|cargo/i,                          'crate_pile', 'crate'],
       [/coal|train/i,                                 'coal_bin'],
       [/engine|machin|generator|derail|wreck|parts/i, 'spare_parts'],
