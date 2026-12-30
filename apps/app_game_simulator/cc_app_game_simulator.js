@@ -2124,17 +2124,21 @@ console.log("🎮 Game Simulator loaded");
           ctx.restore();
         }
 
+        // Hoverers float: a small shadow sits on the ground with clear air above it.
+        const hovers = HOVERERS.includes(fighter(key).unit.name);
+        const lift = hovers ? half * (0.38 + 0.05 * Math.sin(timestamp / 400)) : 0;
+
         // Drop shadow — offset left-down for isometric look
         ctx.save();
         ctx.globalAlpha = 0.3;
         ctx.fillStyle   = '#000';
         ctx.beginPath();
         ctx.ellipse(
-          pos.x - half * 0.5,   // left offset
-          pos.y + half * 0.7,   // below unit
-          half * 0.85,           // wide
-          half * 0.25,           // flat
-          -0.25,                 // slight angle
+          pos.x - (hovers ? 0 : half * 0.5),   // left offset
+          pos.y + half * (hovers ? 0.78 : 0.7),   // below unit
+          half * (hovers ? 0.42 : 0.85),           // wide
+          half * (hovers ? 0.14 : 0.25),           // flat
+          hovers ? 0 : -0.25,                 // slight angle
           0, Math.PI * 2
         );
         ctx.fill();
@@ -2151,7 +2155,7 @@ console.log("🎮 Game Simulator loaded");
           ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.fillStyle = color + '33';
           ctx.fill();
-          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1, half * 2);
+          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.strokeStyle = color;
@@ -3249,6 +3253,7 @@ console.log("🎮 Game Simulator loaded");
       (state.obelisks || []).forEach(o => drawTokenArt(ctx, 'demesne_marker', o.x, o.y - size * 0.4));
     }
 
+    const HOVERERS = ['The Pale One'];
     const boomImages = {};
     function drawBoom(ctx, pos, since) {
       const name = pos.byChoice ? 'blotto_burster_attack_boom' : 'blotto_burster_death_boom';
