@@ -2,6 +2,25 @@
   "type": "faction",
   "faction": "Shine Riders",
   "version": "2.1",
+  "desc_short": "Take what's worth having, and be gone before the bill comes due.",
+  "history": "The Shine Riders call Devil's Tail home: a narrow southern country of crooked railways, smoke-blackened settlements and illicit distilleries. Liberty calls it lawless. The people there disagree, because Devil's Tail has its own laws, customs and authorities. When Liberty declared the canyon a National Park, the Riders took it as an attack on their independence. Their outlaw republic runs on distilleries, workshops, independent merchants and smuggling. As long as it stays free, Liberty cannot claim to have brought the canyon under control. The Riders have even started printing their own National Park permits, with unflattering drawings of Liberty officials.",
+  "faction_identity": {
+    "core_values": [
+      "Independence",
+      "Speed over strength",
+      "Nobody gets left holding the loot",
+      "Retreat is never shameful. It is the plan"
+    ],
+    "what_they_fight_for": [
+      "A free Devil's Tail",
+      "Thyr, silver and anything else worth carrying",
+      "Their distilleries, trade and smuggling routes"
+    ],
+    "what_they_fight_against": [
+      "Liberty's authority and its National Park decree",
+      "Anyone who tries to take what they already took"
+    ]
+  },
   "ability_dictionary_refs": [
     "90_ability_dictionary_A.json",
     "91_ability_dictionary_B.json",

@@ -2,6 +2,26 @@
   "type": "faction",
   "faction": "Monsterology",
   "version": "2.1",
+  "desc_short": "Progress has a price. Someone else will pay it.",
+  "desc_long": "Monsterology is science without a leash. Its Great Houses, Academy scholars and ingestive cults hunt monsters to study their Mort (flesh, blood and bone) and harvest Thyr for industry. Its ranks mix failed ethicists, electromajik cultists, injected shock troops and desperate debtors. To Monsterology, the canyon is a specimen collection that has not been catalogued yet.",
+  "history": "What began as research that was merely distasteful is now actively illegal, and the old Great Houses have kept it running anyway. At Dome Mesa, their glass-domed Laboratorium holds laboratories, monster cages, specimen collections and experimental machinery. Liberty's evacuation decree is, to them, an intolerable interruption of important work. Monsterology has invested too much to abandon it, and Liberty would very much like to get its hands on the results.",
+  "faction_identity": {
+    "core_values": [
+      "Knowledge at any cost",
+      "Monsters are material",
+      "The authority of the Great Houses",
+      "Ritual feeding as a sanctioned practice"
+    ],
+    "what_they_fight_for": [
+      "Monster Mort for study and ritual",
+      "Thyr for industry",
+      "Keeping the Laboratorium and its specimens"
+    ],
+    "what_they_fight_against": [
+      "Liberty's evacuation decree",
+      "Monster Rangers and anyone else protecting monsters"
+    ]
+  },
   "ability_dictionary_refs": [
     "90_ability_dictionary_A.json",
     "91_ability_dictionary_B.json",
