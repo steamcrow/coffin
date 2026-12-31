@@ -591,6 +591,7 @@ console.log("🎮 Game Simulator loaded");
       return {
         id: factionId,
         name: saveData.name || saveData.armyName || meta.name || factionId,
+        title: meta.name || factionId,
         color: meta.color || '#888',
         isMonster: meta.isMonster || false,
         isNPC, logoUrl: LOGO_BASE + factionId + '_logo.svg',
@@ -628,6 +629,7 @@ console.log("🎮 Game Simulator loaded");
       }));
       return {
         id: factionId, name: factionData?.name || meta.name || factionId,
+        title: meta.name || factionData?.name || factionId,
         color: meta.color || '#888',
         isMonster: isMonster ?? meta.isMonster ?? false,
         isNPC, logoUrl: LOGO_BASE + factionId + '_logo.svg',
@@ -4524,7 +4526,11 @@ console.log("🎮 Game Simulator loaded");
       "Banjo strings and clean socks. Ask for Lou in Diablo.",
     ];
 
-    function drawPaper(c, bg, winnerText, land) {
+    // What the land becomes when each side wins (same words as the Scenario Builder).
+    const BECOMES = { monster_rangers: 'Restored', liberty_corps: 'Occupied', monsterology: 'Depleted',
+      shine_riders: 'Lawless', crow_queen: 'Consecrated', monsters: 'Wild', eaters_of_thyr: 'Poisoned' };
+
+    function drawPaper(c, bg, winnerText) {
       const g = c.getContext('2d'), INK = '#2b180c', W = 800;
       const serif = (px, style) => (style || 'bold') + ' ' + px + 'px Georgia, "Times New Roman", serif';
       g.fillStyle = '#e9cf9f'; g.fillRect(0, 0, W, 1200);
@@ -4554,8 +4560,11 @@ console.log("🎮 Game Simulator loaded");
       const winner = state.winnerId && getFactionById(state.winnerId);
       const place = battle?.placeName || state.scenarioSave?.location?.name || state.scenarioSave?.location_name || '';
 
-      say((winner ? 'VICTORY FOR ' + winner.name + '!' : 'NOBODY WINS!').toUpperCase(), 400, 378, 58, { align: 'center', max: 700 });
-      const second = land || (winner ? (place || 'The field') + ' goes to ' + winner.name + '.' : winnerText);
+      say((winner ? 'VICTORY FOR ' + winner.title + '!' : 'NOBODY WINS!').toUpperCase(), 400, 378, 58, { align: 'center', max: 700 });
+      const state_ = state.scenarioSave?.victory_conditions?.[state.winnerId]?.aftermath?.canyon_state || BECOMES[state.winnerId];
+      const second = !winner ? 'The territory is still up for grabs.'
+        : state_ ? (place || 'The territory') + ' becomes ' + state_ + '.'
+        : (place || 'The territory') + ' changes hands.';
       const after = wrap(second, 400, 422, 36, 680, { align: 'center', style: 'italic' });
       // Everything below sits right under the sub headline, however long it is.
       const shift = after - 26 - 490, roomy = Math.max(0, -shift - 10);
@@ -4584,7 +4593,7 @@ console.log("🎮 Game Simulator loaded");
         g.drawImage(ink, 85, 564, 260, 260);
         g.globalCompositeOperation = 'source-over';
       }
-      else say('No photograph.', 215, 698, 21, { align: 'center', style: 'italic' });
+      else say('No Sepiagraph Available.', 215, 698, 21, { align: 'center', style: 'italic' });
       if (star) say(star.name, 215, 874, 26, { align: 'center', max: 290 });
 
       // Pie chart: wounds dealt to the enemy, by fighter.
@@ -4654,7 +4663,7 @@ console.log("🎮 Game Simulator loaded");
       wrap(pool[Math.floor(Math.random() * pool.length)], 585, 1116 + roomy * 0.2, 21, 295, { align: 'center', style: 'italic' });
 
       g.restore();
-      say(scoreText(), 400, 1176, 18, { align: 'center', max: 660, style: 'normal' });
+      say(state.factions.filter(canWin).map(fa => fa.title + ' ' + points(fa.id)).join('  ·  '), 400, 1176, 18, { align: 'center', max: 660, style: 'normal' });
     }
 
     function showResult(text, land) {
@@ -4681,7 +4690,7 @@ console.log("🎮 Game Simulator loaded");
       }
       root.appendChild(el);
       const canvas = el.querySelector('canvas'), bg = new Image();
-      const print = () => drawPaper(canvas, bg.naturalWidth ? bg : null, text, land);
+      const print = () => drawPaper(canvas, bg.naturalWidth ? bg : null, text);
       // Print again shortly if the photo had not arrived yet.
       const retry = n => {
         print();
