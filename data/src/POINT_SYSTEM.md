@@ -98,6 +98,7 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Blood In The Air | 8 |  |
 | Blood Transfusion | 8 |  |
 | Bloodless | 10 |  |
+| Blotto_Burst | 15 |  |
 | Boardwalk Blitzer | 6 |  |
 | Brace | 4.5 | once per round |
 | Brain Bloom | 12 |  |
@@ -256,6 +257,8 @@ Quality 4, Defense 2, Move 8, range 12, Hero, with Pierce:
 | Steadfast | 8 |  |
 | Steal | 10 |  |
 | Stealth | 14 |  |
+| Stoke The Boiler | 12 |  |
+| Storm_Breathed | 5 |  |
 | Strain | -8 |  |
 | Sunder | 18 |  |
 | Suppress | 7.5 | once per round |
@@ -351,6 +354,10 @@ Shopkeepers (type Vendor) are not bought with points.
 | Black Mariah | Liberty Corps | 195 | 195 |
 | Classified Asset: Troll-Howitzer | Liberty Corps | 280 | 280 |
 | Uncle Liberty | Liberty Corps | 250 | 250 |
+| Poisonfolk Rabble | Poisonfolk | 25 | 25 |
+| Poisonfolk Soured | Poisonfolk | 65 | 65 |
+| Poisonfolk Stormed | Poisonfolk | 110 | 110 |
+| Blotto Burster | Poisonfolk | 85 | 85 |
 | Core Ranger | Monster Rangers | 25 | 25 |
 | Cargo Tiger Porter | Monster Rangers | 55 | 55 |
 | Crow Ranger | Monster Rangers | 95 | 95 |
@@ -366,6 +373,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Brine Diver | Monster Rangers | 180 | 180 |
 | Signal Ranger | Monster Rangers | 185 | 185 |
 | Skull Ranger | Monster Rangers | 170 | 170 |
+| Iron Diplomat | Monsterology | 270 | 270 |
 | Squab | Monsterology | 15 | 15 |
 | Chemist Lackey | Monsterology | 85 | 85 |
 | Devourer Adept | Monsterology | 85 | 85 |

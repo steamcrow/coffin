@@ -76,6 +76,13 @@
       "desc_short": "Limits Unleashed Power.",
       "desc_long": "Passive. Using Unleashed Power causes 1 Strain. At 3 Strain, this unit may not use Unleashed Power until Strain is cleared (end of round or special ability)."
     },
+    "stoke_the_boiler": {
+      "group": "storage",
+      "_id": "R-ABIL-G-STOKE-THE-BOILER",
+      "timing": "start_of_activation",
+      "desc_short": "Burn 1 coal to go faster and hit harder.",
+      "desc_long": "Starts with 3 coal. When this model activates it may burn 1 coal for +3\" Move and +1 attack die this activation. Spend 1 action next to coal on the table to gain 2 more coal; that coal is used up."
+    },
     "thyr_boiler": {
       "group": "storage",
       "_id": "R-ABIL-G-THYR-BOILER",

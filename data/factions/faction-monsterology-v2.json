@@ -49,6 +49,38 @@
   "weapons_note": "Unit costs include standard-issue weapons. Weapon abilities and properties are defined in core rules. Upgradeable weapons and devices have additional point costs listed in optional_upgrades.",
   "units": [
     {
+      "name": "Iron Diplomat",
+      "faction": "Monsterology",
+      "type": "Titan",
+      "cost": 270,
+      "quality": 6,
+      "defense": 4,
+      "move": 8,
+      "range": 0,
+      "weapon": "Iron Fists",
+      "weapon_properties": [
+        "melee",
+        "brutal_pierce"
+      ],
+      "composition": {
+        "per_points": 600
+      },
+      "abilities": [
+        "brutal_impact",
+        "stampede",
+        "armored",
+        "bloodless",
+        "fearless",
+        "stoke_the_boiler"
+      ],
+      "lore": "A walking furnace in a tall hat. Monsterology built it to open negotiations. It does that by punching the door, then standing on whoever is behind it. It runs on coal and is always hungry for more.",
+      "tactics": "Burn coal to close the distance, then stomp: moving 3\" or more into a fight gives 2 automatic hits. Armored and fast, but it has no ranged attack, so get it into contact. Keep an eye out for coal on the table to refuel.",
+      "unit_tags": [
+        "titan",
+        "mechanical"
+      ]
+    },
+    {
       "name": "Squab",
       "faction": "Monsterology",
       "type": "Grunt",

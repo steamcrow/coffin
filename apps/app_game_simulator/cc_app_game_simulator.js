@@ -2466,6 +2466,8 @@ console.log("🎮 Game Simulator loaded");
       if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
       if (o.engaged) bonus -= 1;
       if (o.yokaiAttack) bonus += 1;
+      if (a.st.ammo) bonus += 1;
+      if (a.st.stoked) bonus += 1;
       if (!o.ranged && a.st.blinded) bonus -= 2;
       const roll = rollQualityDice(dicePool(a.st, bonus));
 
@@ -2822,6 +2824,7 @@ console.log("🎮 Game Simulator loaded");
 
       sim.actor = a.fid;   // who gets the credit if this kills
       const r = rollAttack(a, d, o);
+      if (a.st.ammo) setUnitState(a.fid, a.uid, { ammo: false });
       a.pos.status = 'fighting';
       const from = P(a.pos), to = P(d.pos);
       a.pos.face = facing(to.x - from.x, to.y - from.y);
@@ -3221,7 +3224,7 @@ console.log("🎮 Game Simulator loaded");
       }
       if (f.fid !== CROWN || !f.skills.has('deploy_demesne_marker') || used.has('obelisk')) return false;
       if (!carriesObelisk(f, unitKey(f.fid, f.uid)) || stones.some(o => inchesBetween(f.pos, o) <= DEMESNE_INCHES)) return false;
-      const claim = (state.objectives || []).find(o => !o.gone && !o.carrier && inchesToObjective(f.pos, o) <= DEMESNE_INCHES);
+      const claim = (state.objectives || []).find(o => !o.gone && !o.carrier && !o.scatter && inchesToObjective(f.pos, o) <= DEMESNE_INCHES);
       if (!claim) return false;
       used.add('obelisk');
       const me = P(f.pos), them = P(claim), len = Math.hypot(them.x - me.x, them.y - me.y);
@@ -3283,7 +3286,15 @@ console.log("🎮 Game Simulator loaded");
       sim.actor = sideOf(key);
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
-      const fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0) + (f.st.paradeRound === state.round ? 3 : 0);
+      let fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0) + (f.st.paradeRound === state.round ? 3 : 0);
+      // Stoke the Boiler: burn 1 coal for +3" Move and +1 attack die this activation.
+      const coal = f.skills.has('stoke_the_boiler') ? (f.st.coal ?? 3) : 0;
+      if (coal > 0) {
+        setUnitState(fid, uid, { coal: coal - 1, stoked: true });
+        Object.assign(f.st, { coal: coal - 1, stoked: true });
+        fullSpeed += 3;
+        simLog(f.unit.name + ' stokes the boiler (' + (coal - 1) + ' coal left).', 'event');
+      }
       if (fid === CROWN && onDemesne(f.pos) && f.st.shaken) {
         setUnitState(fid, uid, { shaken: false });
         f.st.shaken = false;
@@ -3430,6 +3441,7 @@ console.log("🎮 Game Simulator loaded");
       if (f.skills.has('flechette_drop') && f.skills.has('flying') && !getUnitState(fid, uid).out && !f.st.panicked) {
         flechetteDrop(fighter(key), liftOff);
       }
+      setUnitState(fid, uid, { stoked: false });
       if (f.skills.has('silent')) loud = 0;
 
       // Noise counts once per turn (the loudest attack), not once per swing
@@ -3845,6 +3857,7 @@ console.log("🎮 Game Simulator loaded");
       [/coal|train/i,                                 'coal_bin'],
       [/engine|machin|generator|derail|wreck|parts/i, 'spare_parts'],
       [/cask|contamin|foul|water/i,                   'cask'],
+      [/medicine|ammo/i,                              'crate_pile', 'crate'],
       [/ritual|sanctuary|altar|artifact|circle/i,     'magic_circle'],
     ];
     const PEOPLE = /informant|civilian|hostage|captive|prisoner|prison|ally|animal/i;
@@ -3969,6 +3982,38 @@ console.log("🎮 Game Simulator loaded");
       });
     }
 
+    // Resource scatter from the Scenario Builder. Some are carried off for 1 VP,
+    // the rest are used where they sit. Each works once. None count as Objectives
+    // for control goals.
+    const SCATTER_SPOTS = [[-15, 6], [15, -6], [4, 11]];
+    const SCATTER_USE = { 'Ammo Crate': 'ammo', 'Parts Pile': 'repair', 'Food and Water': 'calm', 'Medicine Crate': 'heal' };
+    function scatterItems(scn) {
+      const mid = MAP_SIZE / 2;
+      return (scn.resource_scatter || []).slice(0, SCATTER_SPOTS.length).map((item, i) => {
+        const spot = freeSpot(mid + SCATTER_SPOTS[i][0] * GRID_PX, mid + SCATTER_SPOTS[i][1] * GRID_PX);
+        const use = SCATTER_USE[item.name] || null;
+        return { id: 'scatter_' + (i + 2), scatter: true, use, haul: use ? 0 : 1, x: spot.x, y: MAP_SIZE - spot.y,
+                 type: 'scatter', truck: false, driven: 0, carriable: !use, label: item.name, controlled_by: null };
+      });
+    }
+
+    function useScatter(f, o) {
+      const hurt = f.st.quality < f.unit.quality;
+      const machine = ['tank', 'titan'].includes(skillKey(f.unit.type)) ||
+        [].concat(f.unit.unit_tags || []).map(skillKey).some(t => t === 'mechanical' || t === 'construct');
+      let change = null;
+      if (o.use === 'ammo' && !f.st.ammo) change = { ammo: true };
+      else if (o.use === 'calm' && f.st.shaken) change = { shaken: false };
+      else if (o.use === 'heal' && hurt) change = { quality: f.st.quality + 1 };
+      else if (o.use === 'repair' && hurt && machine) change = { quality: f.st.quality + 1 };
+      if (!change) return false;
+      setUnitState(f.fid, f.uid, change);
+      o.gone = true;
+      simLog(f.unit.name + ' uses the ' + o.label + '.', 'event');
+      playFx('healing_aura', f.key);
+      return true;
+    }
+
     // The scenario lists its objectives, and how many tokens each one has.
     function tokensFor(scn) {
       const list = [];
@@ -4066,12 +4111,12 @@ console.log("🎮 Game Simulator loaded");
             onTable().filter(o => o.st.friend === fa.id)
               .forEach(o => award(fa.id, r.ally, o.unit.name + ' fights alongside'));
           }
-          if (r.kind === 'all' && !state.scored[once] && scoreOf(fa.id) === state.objectives.filter(o => !o.gone).length) {
+          if (r.kind === 'all' && !state.scored[once] && scoreOf(fa.id) === state.objectives.filter(o => !o.gone && !o.scatter).length) {
             state.scored[once] = true;
             award(fa.id, r.vp, g.name);
           }
           if (r.kind === 'centre') {
-            const mid = state.objectives.filter(o => !o.gone).sort((x, y) => Math.abs(x.x - MAP_SIZE / 2) - Math.abs(y.x - MAP_SIZE / 2))[0];
+            const mid = state.objectives.filter(o => !o.gone && !o.scatter).sort((x, y) => Math.abs(x.x - MAP_SIZE / 2) - Math.abs(y.x - MAP_SIZE / 2))[0];
             state.streak[once] = mid?.controlled_by === fa.id ? (state.streak[once] || 0) + 1 : 0;
             if (state.streak[once] === r.need) award(fa.id, r.vp, g.name);
           }
@@ -4197,7 +4242,7 @@ console.log("🎮 Game Simulator loaded");
       token.takenBy = f.fid;
       if (isOil(token)) award(f.fid, OIL_VP, 'Royal Oil');
       else if (token.haul && !getFactionById(f.fid)?.isMonster) award(f.fid, token.haul, token.label);
-      const all = (state.objectives || []).filter(o => o.carriable);
+      const all = (state.objectives || []).filter(o => o.carriable && !o.scatter);
       (goalsFor(f.fid) || []).forEach(g => {
         const r = readGoal(g.text), once = f.fid + ':' + g.name;
         if (!r || !EXTRACT_KINDS.includes(r.kind)) return;
@@ -4236,6 +4281,17 @@ console.log("🎮 Game Simulator loaded");
 
     // Pick up a token or befriend a monster. Returns true if it used the action.
     function doGoalAction(f, used) {
+      const handy = (state.objectives || []).find(o => o.use && !o.gone && inchesToObjective(f.pos, o) <= 1);
+      if (handy && useScatter(f, handy)) return true;
+      // Coal on the table refuels the boiler.
+      const fuel = f.skills.has('stoke_the_boiler') && (f.st.coal ?? 3) < 2 && !carriedBy(f.key) &&
+        loose().find(o => /coal/i.test(o.label) && inchesToObjective(f.pos, o) <= 1);
+      if (fuel) {
+        fuel.gone = true;
+        setUnitState(f.fid, f.uid, { coal: (f.st.coal ?? 3) + 2 });
+        simLog(f.unit.name + ' shovels in the coal.', 'event');
+        return true;
+      }
       const truck = freeTruck();
       if (truck && !carriedBy(f.key) && canDrive(f) && !used.has('pickup') && inchesToObjective(f.pos, truck) <= 1.5) {
         used.add('pickup');
@@ -4260,6 +4316,7 @@ console.log("🎮 Game Simulator loaded");
           token.carrier = f.key;
           token.controlled_by = null;
           simLog(f.unit.name + ' picks up ' + token.label + '.', 'event');
+          if (token.label === 'Bad Cask' && !rollQualityDice(dicePool(f.st)).successes) applyShaken(f.fid, f.uid);
           playFx('coin_burst', f.key);
           return true;
         }
@@ -4327,7 +4384,7 @@ console.log("🎮 Game Simulator loaded");
       const near = Object.keys(sim.unitPositions).map(fighter)
         .filter(o => o && o.pos && !o.st.out && !o.pos.staged && !o.st.friend && !o.st.turned);
       (state.objectives || []).forEach(obj => {
-        if (obj.gone || obj.carrier) { obj.controlled_by = null; return; }
+        if (obj.gone || obj.carrier || obj.scatter) { obj.controlled_by = null; return; }
         const count = {}, grunts = new Set();
         near.filter(o => inchesToObjective(o.pos, obj) <= CONTROL_INCHES).forEach(o => {
           if (skillKey(o.unit.type) === 'grunt') grunts.add(o.fid);
@@ -5814,6 +5871,7 @@ console.log("🎮 Game Simulator loaded");
         if (!state.objectives.length && !truckDef) {
           state.objectives = placeObjectives(tokensFor(_scn));
         }
+        if (!truckDef) state.objectives.push(...scatterItems(_scn));
         placeMaterials();
         await planStorm();
         placeScatter();

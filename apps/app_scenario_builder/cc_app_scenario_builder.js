@@ -745,7 +745,7 @@ console.log("🎲 Scenario Builder app loaded");
     const REGION_LOOT = {
       doomshine:        { type: 'doomshine_barrels', name: 'Doomshine Barrels', haul: 3 },
       thyr:             { type: 'thyr_cache',        name: 'Thyr Pearls',       haul: 2 },
-      coal:             { type: 'scattered_crates',  name: 'Coal Crates',       haul: 2 },
+      coal:             { type: 'scattered_crates',  name: 'Coal Bins',         haul: 2 },
       food_good:        { type: 'scattered_crates',  name: 'Food Crates',       haul: 2 },
       food_foul:        { type: 'scattered_crates',  name: 'Foul Food Crates',  haul: 2 },
       supplies:         { type: 'scattered_crates',  name: 'Supply Crates',     haul: 2 },
@@ -755,6 +755,20 @@ console.log("🎲 Scenario Builder app loaded");
       lead:             { type: 'scattered_crates',  name: 'Ammo Crates',       haul: 2 },
       weapons:          { type: 'scattered_crates',  name: 'Ammo Crates',       haul: 2 }
     };
+    // Extra scatter. At each place every group gets one d6: roll the amount or
+    // less and it is on the table. Thyr is handled above.
+    const SCATTER_MAX = 3;
+    const RESOURCE_SCATTER = [
+      { name: 'Ingots',         res: ['silver', 'tzul_silver', 'gildren'],     rule: 'Carry it off the table: +1 VP.' },
+      { name: 'Ammo Crate',     res: ['lead', 'weapons'],                      rule: '+1 die on your next attack.' },
+      { name: 'Parts Pile',     res: ['spare_parts', 'mechanical_parts'],      rule: 'Fix 1 damage on a machine.' },
+      { name: 'Coal Bin',       res: ['coal'],                                 rule: 'Carry it off the table: +1 VP.' },
+      { name: 'Food and Water', res: ['food_good', 'water_clean', 'supplies'], rule: 'Stop being Shaken.' },
+      { name: 'Bad Cask',       res: ['food_foul', 'water_foul'],              rule: 'Carry it off: +1 VP. Test Quality when you pick it up or become Shaken.' },
+      { name: 'Booze Cask',     res: ['moonshine', 'doomshine'],               rule: 'Carry it off the table: +1 VP.' },
+      { name: 'Medicine Crate', res: ['medicine'],                             rule: 'Heal 1 damage.' },
+      { name: 'Stray Animals',  res: ['livestock'],                            rule: 'Lead them off the table: +1 VP.' }
+    ];
     const THYR_CHANCE = 0.9;   // Thyr turns up in nearly every game
 
     const ALL_OBJECTIVE_TYPES = [
@@ -2599,6 +2613,20 @@ console.log("🎲 Scenario Builder app loaded");
     }
 
 
+    generateResourceScatter(locProfile, objectives) {
+      const r = locProfile?.effectiveResources || {};
+      // A resource already on the table as an Objective is not doubled.
+      const names = objectives.map(o => o.name);
+      const used = Object.keys(REGION_LOOT).filter(k => names.includes(REGION_LOOT[k].name));
+      return RESOURCE_SCATTER
+        .filter(g => !g.res.some(k => used.includes(k)))
+        .filter(g => randomInt(1, 6) <= Math.max(...g.res.map(k => r[k] || 0)))
+        .sort(() => Math.random() - 0.5)
+        .slice(0, SCATTER_MAX)
+        .map(g => ({ name: g.name, rule: g.rule }));
+    }
+
+
     generateObjectiveMarkers(objectives, vaultScenario, factions) {
       const markers = [];
       objectives.forEach(obj => {
@@ -3061,6 +3089,8 @@ console.log("🎲 Scenario Builder app loaded");
           gameMode,
           loc_profile:        locProfile,
           objective_markers:  objectiveMarkers,
+          resource_scatter:   this.generateResourceScatter(locProfile, objectives),
+          scenery:            (locProfile.terrain_flavor || []).slice(0, 3),
           vault_source:       vaultScenario ? vaultScenario.name  : null,
           vault_match_score:  vaultScenario ? matchScore           : 0,
           _vault:             vaultScenario   // extracted by window.generateScenario
@@ -4344,6 +4374,20 @@ console.log("🎲 Scenario Builder app loaded");
             </div>
           ` : ''}
 
+          <!-- RESOURCE SCATTER -->
+          ${s.resource_scatter?.length || s.scenery?.length ? `
+            <div class="cc-scenario-section cc-markers-section">
+              <h4><i class="fa fa-cubes"></i> Scatter &amp; Scenery</h4>
+              ${s.resource_scatter?.length ? `
+                <p class="cc-markers-intro">Place one of each at least 6&quot; from every deployment edge. A model within 1&quot; may spend 1 action. Each works once.</p>
+                <table class="cc-marker-table">
+                  <thead><tr><th>SCATTER</th><th>WHAT IT DOES</th></tr></thead>
+                  <tbody>${s.resource_scatter.map(x => `<tr><td><strong>${x.name}</strong></td><td>${x.rule}</td></tr>`).join('')}</tbody>
+                </table>` : ''}
+              ${s.scenery?.length ? `<p><strong>Scenery, if you have it:</strong> ${s.scenery.join(', ')}</p>` : ''}
+            </div>
+          ` : ''}
+
           <!-- MONSTER PRESSURE -->
           <!-- Monster Pressure and Coffin Cough data is used by Turn Counter app only -->
 
@@ -4680,6 +4724,18 @@ console.log("🎲 Scenario Builder app loaded");
           </div>`;
       }
 
+      function printScatter() {
+        if (!s.resource_scatter?.length && !s.scenery?.length) return '';
+        const rows = (s.resource_scatter || []).map(x => `<tr><td><strong>${x.name}</strong></td><td>${x.rule}</td></tr>`).join('');
+        return `
+          <div class="print-section">
+            <h4>Scatter &amp; Scenery</h4>
+            ${rows ? `<p>Place one of each at least 6&quot; from every deployment edge. A model within 1&quot; may spend 1 action. Each works once.</p>
+            <table class="print-table"><thead><tr><th>Scatter</th><th>What it does</th></tr></thead><tbody>${rows}</tbody></table>` : ''}
+            ${s.scenery?.length ? `<p><strong>Scenery, if you have it:</strong> ${s.scenery.join(', ')}</p>` : ''}
+          </div>`;
+      }
+
       function printMonsterPressure() {
         return ''; // Data lives in the save; displayed by the Turn Counter app.
       }
@@ -4934,6 +4990,7 @@ console.log("🎲 Scenario Builder app loaded");
 </div>
 
 ${printMarkersTable()}
+${printScatter()}
 
 ${printMonsterPressure()}
 
