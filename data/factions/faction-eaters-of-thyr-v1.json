@@ -815,7 +815,7 @@
       "name": "The Medium",
       "faction": "Eaters of Thyr",
       "type": "Mystic",
-      "cost": 110,
+      "cost": 100,
       "quality": 3,
       "defense": 1,
       "move": 6,

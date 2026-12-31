@@ -176,7 +176,7 @@
       "name": "Core Ranger",
       "faction": "Monster Rangers",
       "type": "Grunt",
-      "cost": 25,
+      "cost": 35,
       "quality": 1,
       "defense": 1,
       "move": 6,

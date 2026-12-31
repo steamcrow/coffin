@@ -4577,7 +4577,7 @@ console.log("🎮 Game Simulator loaded");
         ink.width = ink.height = cell;
         const x = ink.getContext('2d'), stamp = () => x.drawImage(sheet, 0, 2 * cell, cell, cell, 0, 0, cell, cell);
         stamp();
-        x.globalCompositeOperation = 'color'; x.fillStyle = '#7a4a24'; x.fillRect(0, 0, cell, cell);
+        x.globalCompositeOperation = 'color'; x.fillStyle = '#66574a'; x.fillRect(0, 0, cell, cell);
         x.globalCompositeOperation = 'screen'; x.fillStyle = '#2b180c'; x.fillRect(0, 0, cell, cell);   // black becomes ink brown
         x.globalCompositeOperation = 'destination-in'; stamp();
         g.globalCompositeOperation = 'multiply';
@@ -4594,7 +4594,7 @@ console.log("🎮 Game Simulator loaded");
       const slices = hitters.slice(0, 4).map(w => [w.name, w.dealt]);
       const rest = hitters.slice(4).reduce((n, w) => n + w.dealt, 0);
       if (rest) slices.push(['Everyone else', rest]);
-      const SHADES = ['#2b180c', '#7a4a24', '#b07b45', '#d6ad76', '#f3e2bd'];
+      const SHADES = ['#2e231b', '#685648', '#968471', '#bfaf99', '#e8ddc8'];   // muted, like old ink
       let angle = -Math.PI / 2, y = 718;
       slices.forEach(([name, n], i) => {
         const next = angle + n / total * Math.PI * 2;

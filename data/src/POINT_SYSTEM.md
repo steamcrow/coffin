@@ -338,7 +338,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | The Singer | Eaters of Thyr | 110 | 110 |
 | The Artist | Eaters of Thyr | 115 | 115 |
 | The Architect | Eaters of Thyr | 125 | 125 |
-| The Medium | Eaters of Thyr | 110 | 100 |
+| The Medium | Eaters of Thyr | 100 | 100 |
 | The Undertaker | Eaters of Thyr | 100 | 100 |
 | The Ringer | Eaters of Thyr | 250 | 250 |
 | The Pale One | Eaters of Thyr | 260 | 260 |
@@ -358,7 +358,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Poisonfolk Soured | Poisonfolk | 65 | 65 |
 | Poisonfolk Stormed | Poisonfolk | 110 | 110 |
 | Blotto Burster | Poisonfolk | 85 | 85 |
-| Core Ranger | Monster Rangers | 25 | 35 |
+| Core Ranger | Monster Rangers | 35 | 35 |
 | Cargo Tiger Porter | Monster Rangers | 55 | 55 |
 | Crow Ranger | Monster Rangers | 95 | 95 |
 | Clocktalker Mechanic | Monster Rangers | 110 | 110 |
