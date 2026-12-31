@@ -45,7 +45,7 @@
   },
   "faction_mechanics": {
     "signature_ability": "Befriend Monsters",
-    "signature_ability_description": "Monster Rangers can befriend monsters using Pocket Snacks (contested Quality rolls) or specialized befriending abilities. Befriended monsters activate with Rangers, turning enemies into allies.",
+    "signature_ability_description": "Monster Rangers befriend monsters with a Befriend ability that matches the kind of monster (contested Quality rolls). Pocket Snacks or Haunt Candy add +1 die. Befriended monsters activate with Rangers, turning enemies into allies.",
     "playstyle": "Adaptive specialists with incredible diversity. Monster Rangers field stealth scouts, mystic casters, medics, mechanics, psychics, undead caretakers, titan specialists, and flying daredevils. They excel at unconventional solutions, terrain control, and turning the battlefield's monsters against their opponents.",
     "strengths": [
       "Extreme unit diversity and specialist options",
@@ -140,7 +140,7 @@
       "name": "Befriend Monsters",
       "cost": 0,
       "required": true,
-      "effect": "Monster Rangers can befriend monsters using Pocket Snacks (contested Quality rolls) or specialized befriending abilities (befriend_beast, befriend_bloodless, befriend_spirits, befriend_automat, befriend_kaiju). Befriended monsters activate with Rangers.",
+      "effect": "Monster Rangers befriend monsters with a Befriend ability that matches the kind of monster (befriend_beast, befriend_bloodless, befriend_spirits, befriend_automat, befriend_kaiju), using contested Quality rolls. Pocket Snacks or Haunt Candy add +1 die. Befriended monsters activate with Rangers.",
       "keywords": [
         "befriend",
         "monster_alliance",
@@ -188,7 +188,9 @@
       "composition": {
         "per_points": 0
       },
-      "abilities": [],
+      "abilities": [
+        "befriend_beast"
+      ],
       "lore": "Field-trained Monster Ranger infantry straight from Boot Camp. Signature tool: hatchet, equal parts weapon and working tool.",
       "tactics": "Baseline skirmisher. Thrown hatchets for short-range pressure, finish in melee. Use in numbers to screen more expensive units and contest objectives. Witch-Stitched is a cheap upgrade that meaningfully improves survivability. Pocket Snacks opens Befriend plays that Core Rangers wouldn't otherwise attempt.",
       "unit_tags": [
@@ -244,8 +246,8 @@
           "name": "Pocket Snacks",
           "cost": 5,
           "type": "Gear",
-          "desc_short": "Once per game, gain advantage on a Befriend attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_short": "Once per game, +1 die on a Befriend attempt.",
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -332,7 +334,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend Beast attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -422,7 +424,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend Beast attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -513,7 +515,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend Automat attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -604,7 +606,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend Beast attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ],
       "supplemental_abilities": [
@@ -731,8 +733,8 @@
           "name": "Pocket Snacks",
           "cost": 5,
           "type": "Gear",
-          "desc_short": "Once per game, gain advantage on a Befriend attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_short": "Once per game, +1 die on a Befriend attempt.",
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -819,8 +821,8 @@
           "name": "Pocket Snacks",
           "cost": 5,
           "type": "Gear",
-          "desc_short": "Once per game, gain advantage on a Befriend attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_short": "Once per game, +1 die on a Befriend attempt.",
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -982,7 +984,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend Haunt attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -1070,8 +1072,8 @@
           "name": "Pocket Snacks",
           "cost": 5,
           "type": "Gear",
-          "desc_short": "Once per game, gain advantage on a Befriend attempt.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_short": "Once per game, +1 die on a Befriend attempt.",
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -1162,7 +1164,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend attempt with flying monsters.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     },
@@ -1445,7 +1447,7 @@
           "cost": 5,
           "type": "Gear",
           "desc_short": "Once per game, gain advantage on a Befriend attempt with flying monsters.",
-          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, the Ranger may produce a snack when attempting to Befriend a Beast or Creature, gaining Advantage on that roll. A small thing that goes a long way in the canyon."
+          "desc_long": "A pouch of dried monster-friendly treats — sun-cured jerky, sugar-cured beetles, honeyed bones. Once per game, when this Ranger tries to Befriend a monster they are able to Befriend, they may offer a snack for +1 die. It does not add to Haunt Candy. A small thing that goes a long way in the canyon."
         }
       ]
     }

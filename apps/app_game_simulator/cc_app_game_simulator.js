@@ -551,6 +551,7 @@ console.log("🎮 Game Simulator loaded");
         const _bought = _cfg.optionalUpgrades?.length ? _cfg.optionalUpgrades : (item.upgrades || []);
         const _ver    = _cfg.supplemental || null;
         let _skills   = [].concat(item.abilities || item.special || []);
+        if (_bought.some(u => skillKey(u?.name || u) === 'pocket_snacks')) _skills.push('pocket_snacks');
         _bought.concat(_ver ? [_ver] : []).forEach(upg => {
           if (!upg) return;
           _skills = _skills.concat(upg.grants_abilities || [], upg === _ver ? (upg.abilities || []) : []);
@@ -4343,6 +4344,10 @@ console.log("🎮 Game Simulator loaded");
             setUnitState(f.fid, f.uid, { candy: (f.st.candy ?? 3) - 1 });
             simLog(f.unit.name + ' offers Haunt Candy: +1 die.', 'event');
             sweet = 1;
+          } else if (f.skills.has('pocket_snacks') && !f.st.snacked) {
+            setUnitState(f.fid, f.uid, { snacked: true });
+            simLog(f.unit.name + ' offers a Pocket Snack: +1 die.', 'event');
+            sweet = 1;
           }
           if (rollQualityDice(f.st.quality + sweet).successes > rollQualityDice(m.st.quality).successes) {
             setUnitState(m.fid, m.uid, { friend: f.fid });
@@ -4567,9 +4572,17 @@ console.log("🎮 Game Simulator loaded");
       if (sheet) {
         const cell = sheet.naturalWidth / 4;
         g.imageSmoothingEnabled = false;
-        g.filter = 'sepia(.75) contrast(.95)';   // old photo look
-        g.drawImage(sheet, 0, 2 * cell, cell, cell, 85, 564, 260, 260);
-        g.filter = 'none';
+        // Re-ink the picture in brown, then multiply it into the paper.
+        const ink = document.createElement('canvas');
+        ink.width = ink.height = cell;
+        const x = ink.getContext('2d'), stamp = () => x.drawImage(sheet, 0, 2 * cell, cell, cell, 0, 0, cell, cell);
+        stamp();
+        x.globalCompositeOperation = 'color'; x.fillStyle = '#7a4a24'; x.fillRect(0, 0, cell, cell);
+        x.globalCompositeOperation = 'screen'; x.fillStyle = '#2b180c'; x.fillRect(0, 0, cell, cell);   // black becomes ink brown
+        x.globalCompositeOperation = 'destination-in'; stamp();
+        g.globalCompositeOperation = 'multiply';
+        g.drawImage(ink, 85, 564, 260, 260);
+        g.globalCompositeOperation = 'source-over';
       }
       else say('No photograph.', 215, 698, 21, { align: 'center', style: 'italic' });
       if (star) say(star.name, 215, 874, 26, { align: 'center', max: 290 });
@@ -4586,9 +4599,11 @@ console.log("🎮 Game Simulator loaded");
       slices.forEach(([name, n], i) => {
         const next = angle + n / total * Math.PI * 2;
         g.beginPath(); g.moveTo(585, 620); g.arc(585, 620, 74, angle, next); g.closePath();
+        g.globalCompositeOperation = 'multiply';         // let the paper grain show through
         g.fillStyle = SHADES[i]; g.fill(); g.lineWidth = 2; g.stroke();
         angle = next;
         g.fillRect(430, y - 14, 16, 16); g.strokeRect(430, y - 14, 16, 16);
+        g.globalCompositeOperation = 'source-over';
         g.fillStyle = INK;
         say(name + '  ' + Math.round(n / total * 100) + '%', 456, y, 19, { max: 290, style: 'normal' });
         y += 29;

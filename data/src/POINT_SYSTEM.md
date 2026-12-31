@@ -358,7 +358,7 @@ Shopkeepers (type Vendor) are not bought with points.
 | Poisonfolk Soured | Poisonfolk | 65 | 65 |
 | Poisonfolk Stormed | Poisonfolk | 110 | 110 |
 | Blotto Burster | Poisonfolk | 85 | 85 |
-| Core Ranger | Monster Rangers | 25 | 25 |
+| Core Ranger | Monster Rangers | 25 | 35 |
 | Cargo Tiger Porter | Monster Rangers | 55 | 55 |
 | Crow Ranger | Monster Rangers | 95 | 95 |
 | Clocktalker Mechanic | Monster Rangers | 110 | 110 |
