@@ -2586,6 +2586,7 @@ console.log("🎮 Game Simulator loaded");
       const fresh = currentQueueItem()?.factionId === fid && currentQueueItem()?.unitId === uid;
       if (us.shaken) {
         setUnitState(fid, uid, { panicked: true, shakenFresh: fresh });
+        press().coward = press().coward || reporter(unitKey(fid, uid));
         simLog(unitName(fid, uid) + ' PANICS!', 'combat');
       } else {
         setUnitState(fid, uid, { shaken: true, shakenFresh: fresh });
@@ -2634,6 +2635,13 @@ console.log("🎮 Game Simulator loaded");
       if (state.mission) amount = state.mission.absorb(key, amount);
       if (amount <= 0) return;
       const newQ = Math.max(0, f.st.quality - amount);
+      const real = f.st.quality - newQ, hit = reporter(key), by = sim.striker && reporter(sim.striker);
+      hit.taken += real;
+      if (by && by !== hit) {
+        if (sideOf(by.key) === sideOf(key)) by.ff += real;
+        else { by.dealt += real; by.big = Math.max(by.big, real); }
+      }
+      if (newQ === 0) press().fallen.push({ name: hit.name, fid: f.fid, round: state.round, by: by && by !== hit ? by.name : '' });
       setUnitState(f.fid, f.uid, { quality: newQ, hurt: true });
       playFx(newQ > 0 ? 'hit_sparks' : 'dash_dust', key);
       if (newQ > 0) return;
@@ -2890,7 +2898,9 @@ console.log("🎮 Game Simulator loaded");
       if (r.damage > 0) {
         simLog(a.unit.name + ' deals ' + r.damage + ' damage to ' + d.unit.name + '!' + notes +
                ' (Q' + Math.max(0, d.st.quality - r.damage) + ' left)', 'combat');
+        sim.striker = a.key;
         damageUnit(d.key, r.damage);
+        sim.striker = null;
         if (profession(a.unit) === 'singer') awaken(a.key);
         const after = getUnitState(d.fid, d.uid);
         if (!after.out) testMorale(d.fid, d.uid);
@@ -3696,6 +3706,7 @@ console.log("🎮 Game Simulator loaded");
           return true;
         }
         if (loot) loot.holder = f.key; else { cache.carrier = f.key; cache.controlled_by = null; }
+        reporter(f.key).loot += 1;
         simLog(f.unit.name + ' picks up the THYR.', 'event');
       } else return false;
       used.add('fetch');
@@ -4282,13 +4293,14 @@ console.log("🎮 Game Simulator loaded");
     // Pick up a token or befriend a monster. Returns true if it used the action.
     function doGoalAction(f, used) {
       const handy = (state.objectives || []).find(o => o.use && !o.gone && inchesToObjective(f.pos, o) <= 1);
-      if (handy && useScatter(f, handy)) return true;
+      if (handy && useScatter(f, handy)) { reporter(f.key).loot += 1; return true; }
       // Coal on the table refuels the boiler.
       const fuel = f.skills.has('stoke_the_boiler') && (f.st.coal ?? 3) < 2 && !carriedBy(f.key) &&
         loose().find(o => /coal/i.test(o.label) && inchesToObjective(f.pos, o) <= 1);
       if (fuel) {
         fuel.gone = true;
         setUnitState(f.fid, f.uid, { coal: (f.st.coal ?? 3) + 2 });
+        reporter(f.key).loot += 1;
         simLog(f.unit.name + ' shovels in the coal.', 'event');
         return true;
       }
@@ -4315,6 +4327,7 @@ console.log("🎮 Game Simulator loaded");
           }
           token.carrier = f.key;
           token.controlled_by = null;
+          reporter(f.key).loot += 1;
           simLog(f.unit.name + ' picks up ' + token.label + '.', 'event');
           if (token.label === 'Bad Cask' && !rollQualityDice(dicePool(f.st)).successes) applyShaken(f.fid, f.uid);
           playFx('coin_burst', f.key);
@@ -4444,20 +4457,204 @@ console.log("🎮 Game Simulator loaded");
       return true;
     }
 
+    // ── THE NEWSPAPER (end of battle) ──────────────────────────────────────
+    // Art: assets/newspaper/<name>.jpg, 800 x 1200. The top 330px is the header.
+    // Add a picture and its name here to add a newspaper.
+    const PAPERS = ['canyon_chronicle', 'coffin_star', 'diablo_desperado', 'liberty_ledger', 'rangers_bugle', 'monsterology_monograph'];
+
+    // What the reporters saw. Reset when a new game starts.
+    const press = () => state.press || (state.press = { who: {}, fallen: [], coward: null });
+    function reporter(key) {
+      const who = press().who;
+      if (!who[key]) {
+        const [fid, uid] = key.split('::'), f = fighter(key);
+        who[key] = { key, fid, name: f?.unit.name || unitName(fid, uid), unit: f?.unit, dealt: 0, taken: 0, big: 0, ff: 0, loot: 0 };
+      }
+      return who[key];
+    }
+
+    // A fancy picture frame: two lines, a curl in each corner, a diamond top and bottom.
+    function fancyFrame(g, x, y, w, h) {
+      g.lineCap = 'round';
+      g.lineWidth = 6; g.strokeRect(x, y, w, h);
+      g.lineWidth = 2; g.strokeRect(x + 10, y + 10, w - 20, h - 20);
+      [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+        g.save(); g.translate(cx, cy); g.scale(sx, sy);
+        g.lineWidth = 4;
+        g.beginPath();                                   // curl along the top
+        g.moveTo(0, 0); g.bezierCurveTo(22, -20, 56, -6, 46, 8); g.bezierCurveTo(38, 18, 26, 6, 36, 2);
+        g.stroke();
+        g.beginPath();                                   // curl down the side
+        g.moveTo(0, 0); g.bezierCurveTo(-20, 22, -6, 56, 8, 46); g.bezierCurveTo(18, 38, 6, 26, 2, 36);
+        g.stroke();
+        g.beginPath(); g.arc(2, 2, 7, 0, Math.PI * 2); g.fill();
+        g.restore();
+      });
+      [y, y + h].forEach(cy => {
+        const mid = x + w / 2;
+        g.beginPath(); g.moveTo(mid, cy - 11); g.lineTo(mid + 15, cy); g.lineTo(mid, cy + 11); g.lineTo(mid - 15, cy); g.closePath(); g.fill();
+        [-26, 26].forEach(d => { g.beginPath(); g.arc(mid + d, cy, 4, 0, Math.PI * 2); g.fill(); });
+      });
+    }
+
+    // Want ads. Add your own line. Keep it under about 58 letters so it fits.
+    const WANT_ADS = [
+      "Gold wanted. See Hank at the Wet Mule, Broktown.",
+      "Coal shovelers. Apply at the top of Gore Mule Drop.",
+      "Honest card dealer. Santos Grin. None have applied yet.",
+      "Rope, lots of it. Ask at Yult's Arch. Do not ask why.",
+      "Well digger, urgent. Dustbuck. Bring your own water.",
+      "Mule, any temper. See Big Ida, Cowtown stockyards.",
+      "Night watchman. Mindshaft. Last three did not say goodbye.",
+      "Stilt repair. Bayou City. Come quickly. We are leaning.",
+      "Lost: one glass eye. Reward at the Fortune saloon.",
+      "Spare wheels. Quinine Jimmy pays cash, some of it real.",
+      "Brave cook. Camp Coffin. Rangers are not picky eaters.",
+      "Ghost remover. Apply in daylight, Ghost Mountain.",
+      "Harpy eggs. Lost Yots. Payment on safe return only.",
+      "Gravedigger. Martygrail. Steady work, quiet customers.",
+      "Boat that floats. Gull Landing. No questions asked.",
+      "Someone to whisper back. Splitglass Arroyo.",
+      "Map out of the Hoodoo Maze. Will trade anything.",
+      "Banjo strings and clean socks. Ask for Lou in Diablo.",
+    ];
+
+    function drawPaper(c, bg, winnerText, land) {
+      const g = c.getContext('2d'), INK = '#2b180c', W = 800;
+      const serif = (px, style) => (style || 'bold') + ' ' + px + 'px Georgia, "Times New Roman", serif';
+      g.fillStyle = '#e9cf9f'; g.fillRect(0, 0, W, 1200);
+      if (bg) g.drawImage(bg, 0, 0, W, 1200);
+      g.fillStyle = INK; g.textBaseline = 'alphabetic';
+      const say = (text, x, y, px, o) => {
+        o = o || {};
+        g.textAlign = o.align || 'left';
+        const max = o.max || 330;
+        do { g.font = serif(px, o.style); } while (g.measureText(text).width > max && --px > 12);
+        g.fillText(text, x, y);
+      };
+      const wrap = (text, x, y, px, max, o) => {
+        o = Object.assign({}, o, { max });
+        g.font = serif(px, o.style);
+        let line = '';
+        text.split(' ').forEach(w => {
+          if (line && g.measureText(line + ' ' + w).width > max) { say(line, x, y, px, o); y += px * 1.25; line = w; g.font = serif(px, o.style); }
+          else line = line ? line + ' ' + w : w;
+        });
+        say(line, x, y, px, o);
+        return y + px * 1.25;
+      };
+      const rule = y => { g.fillRect(50, y, 700, 3); g.fillRect(50, y + 6, 700, 1); };
+
+      const p = press(), all = Object.values(p.who);
+      const winner = state.winnerId && getFactionById(state.winnerId);
+      const place = battle?.placeName || state.scenarioSave?.location?.name || state.scenarioSave?.location_name || '';
+
+      say((winner ? 'VICTORY FOR ' + winner.name + '!' : 'NOBODY WINS!').toUpperCase(), 400, 378, 58, { align: 'center', max: 700 });
+      const second = land || (winner ? (place || 'The field') + ' goes to ' + winner.name + '.' : winnerText);
+      const after = wrap(second, 400, 422, 36, 680, { align: 'center', style: 'italic' });
+      // Everything below sits right under the sub headline, however long it is.
+      const shift = after - 26 - 490, roomy = Math.max(0, -shift - 10);
+      g.save();
+      g.translate(0, shift);
+      rule(490);
+
+      // The photograph: whoever did the most damage.
+      const best = key => all.filter(w => w[key] > 0).sort((a, b) => b[key] - a[key])[0];
+      const star = best('dealt') || best('taken') || all[0];
+      say('STAR OF THE DAY', 215, 528, 24, { align: 'center' });
+      g.strokeStyle = INK; fancyFrame(g, 62, 548, 306, 288);
+      const sheet = star?.unit && getSheet(star.unit);
+      if (sheet) {
+        const cell = sheet.naturalWidth / 4;
+        g.imageSmoothingEnabled = false;
+        g.filter = 'sepia(.75) contrast(.95)';   // old photo look
+        g.drawImage(sheet, 0, 2 * cell, cell, cell, 85, 564, 260, 260);
+        g.filter = 'none';
+      }
+      else say('No photograph.', 215, 698, 21, { align: 'center', style: 'italic' });
+      if (star) say(star.name, 215, 874, 26, { align: 'center', max: 290 });
+
+      // Pie chart: wounds dealt to the enemy, by fighter.
+      say('WHO DID THE HARM', 585, 528, 24, { align: 'center' });
+      const hitters = all.filter(w => w.dealt > 0).sort((a, b) => b.dealt - a.dealt);
+      const total = hitters.reduce((n, w) => n + w.dealt, 0);
+      const slices = hitters.slice(0, 4).map(w => [w.name, w.dealt]);
+      const rest = hitters.slice(4).reduce((n, w) => n + w.dealt, 0);
+      if (rest) slices.push(['Everyone else', rest]);
+      const SHADES = ['#2b180c', '#7a4a24', '#b07b45', '#d6ad76', '#f3e2bd'];
+      let angle = -Math.PI / 2, y = 718;
+      slices.forEach(([name, n], i) => {
+        const next = angle + n / total * Math.PI * 2;
+        g.beginPath(); g.moveTo(585, 620); g.arc(585, 620, 74, angle, next); g.closePath();
+        g.fillStyle = SHADES[i]; g.fill(); g.lineWidth = 2; g.stroke();
+        angle = next;
+        g.fillRect(430, y - 14, 16, 16); g.strokeRect(430, y - 14, 16, 16);
+        g.fillStyle = INK;
+        say(name + '  ' + Math.round(n / total * 100) + '%', 456, y, 19, { max: 290, style: 'normal' });
+        y += 29;
+      });
+      if (!total) say('Not a scratch on anyone.', 585, 630, 21, { align: 'center', style: 'italic' });
+      rule(888);
+
+      // The numbers.
+      say('THE NUMBERS', 215, 924, 23, { align: 'center' });
+      const facts = [];
+      const add = (label, w, detail) => w && facts.push([label, w.name + detail]);
+      const dealt = best('dealt'), hide = all.filter(w => w.taken > 0 && !getUnitState(w.fid, w.key.split('::')[1])?.out)
+        .sort((a, b) => b.taken - a.taken)[0], big = best('big'), ff = best('ff'), loot = best('loot');
+      add('Deadliest', dealt, ', ' + dealt?.dealt + ' wounds');
+      add('First to fall', p.fallen[0], p.fallen[0]?.by ? ', to ' + p.fallen[0].by : '');
+      add('Iron hide', hide, ', took ' + hide?.taken + ' and stood');
+      add('Biggest hit', big, ', ' + big?.big + ' at once');
+      add('Cold feet', p.coward, ' panicked first');
+      add('Friendly fire', ff, ', ' + ff?.ff + ' on own side');
+      add('Scavenger', loot, ', ' + loot?.loot + ' grabbed');
+      let ly = 946;
+      facts.slice(0, 6).forEach(([label, text]) => {
+        say(label.toUpperCase(), 62, ly, 13);
+        say(text, 62, ly + 17, 17, { style: 'normal' });
+        ly += 35 + roomy / 6;
+      });
+
+      // The dead, then a want ad.
+      say('GONE BUT NOT FORGOTTEN', 585, 924, 22, { align: 'center' });
+      let oy = 950;
+      p.fallen.slice(0, 3).forEach(f => {
+        say('✝ ' + f.name + ', Round ' + f.round, 430, oy, 17, { style: 'normal' });
+        oy += 22;
+      });
+      if (p.fallen.length > 3) say('...and ' + (p.fallen.length - 3) + ' more.', 430, oy, 17, { style: 'italic' });
+      if (!p.fallen.length) say('Nobody died. The undertaker is upset.', 430, oy, 17, { style: 'italic' });
+      const ads = [];
+      if (p.coward) ads.push('A braver heart. Ask for ' + p.coward.name + '.');
+      if (ff) ads.push('Spectacles for ' + ff.name + '. Urgent.');
+      if (p.fallen.length) ads.push('Someone to fill the boots of ' + p.fallen[0].name + '.');
+      // Half the time the ad is about this battle, half the time it is town news.
+      const pool = ads.length && Math.random() < 0.5 ? ads : WANT_ADS;
+      g.translate(0, roomy * 0.35);          // the poster uses some of the spare room
+      g.lineWidth = 5; g.strokeRect(422, 1028, 326, 126 + roomy * 0.6);
+      g.lineWidth = 1.5; g.strokeRect(429, 1035, 312, 112 + roomy * 0.6);
+      say('★ WANTED ★', 585, 1077, 42, { align: 'center', max: 300, style: '900' });
+      g.fillRect(445, 1088, 280, 3);
+      wrap(pool[Math.floor(Math.random() * pool.length)], 585, 1116 + roomy * 0.2, 21, 295, { align: 'center', style: 'italic' });
+
+      g.restore();
+      say(scoreText(), 400, 1176, 18, { align: 'center', max: 660, style: 'normal' });
+    }
+
     function showResult(text, land) {
       const el = document.createElement('div');
       el.className = 'cc-sim-result';
-      el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.96);' +
-        'border:2px solid #ff7518;border-radius:10px;padding:1.5rem 2rem;z-index:10003;text-align:center;color:#fff;' +
-        'width:min(560px,92vw);max-height:85vh;overflow:auto;';
+      el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10003;overflow:auto;' +
+        'text-align:center;color:#fff;padding:12px;';
       const skipped = uncountedGoals();
-      el.innerHTML = '<div style="font-size:1.3rem;font-weight:800;color:#ff7518;">' + text + '</div>' +
-        (land ? '<div style="margin-top:.4rem;color:#ffd600;">' + land + '</div>' : '') +
-        '<div style="margin:.8rem 0;">' + scoreText() + '</div>' +
-        (skipped.length ? '<details style="text-align:left;font-size:.8rem;color:#aaa;margin-bottom:.8rem;">' +
+      el.innerHTML = '<div style="width:min(600px,100%);margin:0 auto;">' +
+        '<canvas width="800" height="1200" style="width:100%;height:auto;display:block;" aria-label="' +
+        text.replace(/"/g, '&quot;') + '"></canvas>' +
+        '<div class="cc-sim-result-buttons" style="padding:.8rem 0;"><button class="cc-btn">Close</button></div>' +
+        (skipped.length ? '<details style="text-align:left;font-size:.8rem;color:#aaa;">' +
           '<summary>' + skipped.length + ' goals the simulator cannot count yet</summary>' +
-          skipped.map(x => '<div>• ' + x + '</div>').join('') + '</details>' : '') +
-        '<button class="cc-btn">Close</button>';
+          skipped.map(x => '<div>• ' + x + '</div>').join('') + '</details>' : '') + '</div>';
       el.querySelector('button').onclick = () => el.remove();
       if (battle) {
         const send = document.createElement('button');
@@ -4465,9 +4662,19 @@ console.log("🎮 Game Simulator loaded");
         send.style.marginLeft = '8px';
         send.textContent = 'Record in the campaign';
         send.onclick = () => battle.onResult(state.winnerId);
-        el.appendChild(send);
+        el.querySelector('.cc-sim-result-buttons').appendChild(send);
       }
       root.appendChild(el);
+      const canvas = el.querySelector('canvas'), bg = new Image();
+      const print = () => drawPaper(canvas, bg.naturalWidth ? bg : null, text, land);
+      // Print again shortly if the photo had not arrived yet.
+      const retry = n => {
+        print();
+        const stars = Object.values(press().who).filter(w => w.unit);
+        if (n && stars.some(w => stillLoading(w.unit))) setTimeout(() => retry(n - 1), 700);
+      };
+      bg.onload = () => retry(8); bg.onerror = () => retry(8);
+      bg.src = RAW_BASE + 'assets/newspaper/' + PAPERS[Math.floor(Math.random() * PAPERS.length)] + '.jpg';
     }
 
     // Is the game over? It ends after Round 6, or if every model is gone.
@@ -5864,6 +6071,7 @@ console.log("🎮 Game Simulator loaded");
         // 5. Load sprites + tabletop
         state.loadingMsg = 'Loading sprite assets…';
         render();
+        state.press = null;
         await Promise.all([loadSpriteAssets(), loadTabletop()]);
 
         // 6. Deploy and build queue
