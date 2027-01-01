@@ -1900,6 +1900,11 @@ console.log("🎮 Game Simulator loaded");
         if (inst.mirror_x || inst.mirror_y) ctx.scale(inst.mirror_x ? -1 : 1, inst.mirror_y ? -1 : 1);
         ctx.globalAlpha = inst.opacity ?? 1;
         // iconAnchor is [width/2, 0] = top-center, so draw from (-w/2, 0) not (-w/2, -h/2)
+        const shade = window.CC_RANDOM_MAP?.shadow?.(img, inst.terrain_type_id);
+        if (shade) {
+          const kx = w / img.naturalWidth, ky = h / img.naturalHeight;
+          ctx.drawImage(shade.img, -w / 2, 0, shade.img.width * kx, shade.img.height * ky);
+        }
         ctx.drawImage(img, -w / 2, 0, w, h);
         ctx.restore();
       });

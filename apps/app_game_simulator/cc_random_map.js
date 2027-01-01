@@ -565,6 +565,38 @@
     });
   }
 
-  const api = { fixed, places: Object.entries(PLACES).map(([id, p]) => ({ id, name: p.name })), generate, paint, toTable, typesFor };
+  // ── SHADOWS: every piece casts the same flat shadow, falling down and right ──
+  // Mesas and rocks with shade already painted into them are left alone.
+  const NO_SHADOW = /^(wildmountain|obstacle_mesa|cc_cave|cc_nest_mesa|cc_hoodoo|cc_fountain|cc_occult|feature_boxcar)/;
+  const shadows = new Map();
+  function shadow(img, id) {
+    if (NO_SHADOW.test(id) || typeof document === 'undefined') return null;
+    if (shadows.has(id)) return shadows.get(id);
+    const W = img.naturalWidth, H = img.naturalHeight, make = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const read = make(W, H).getContext('2d');
+    read.drawImage(img, 0, 0);
+    const p = read.getImageData(0, 0, W, H).data, solid = (x, y) => p[(y * W + x) * 4 + 3] > 128;
+    const base = make(W, H), b = base.getContext('2d');           // the strip of each piece that touches the ground
+    const band = Math.max(3, Math.round(Math.min(W, H) * 0.16));
+    const arch = id === 'cc_rock_natural_arch';                   // only its two feet touch the ground
+    b.fillStyle = '#3a1f14';
+    for (let x = 0; x < W; x++) {
+      let low = H - 1;
+      while (low >= 0 && !solid(x, low)) low--;
+      if (low < H * 0.4 || (arch && low < 97 + (x - 18) * 0.5 - band)) continue;
+      b.fillRect(x, low - band, 1, band + 1);
+    }
+    const reach = Math.max(2, Math.min(10, Math.round(W * 0.12)));
+    const cast = make(W + reach, H + reach), c = cast.getContext('2d');
+    for (let n = 1; n <= reach; n++) c.drawImage(base, n, Math.round(n * 0.4));
+    const out = make(cast.width, cast.height), o = out.getContext('2d');
+    o.globalAlpha = 0.34;
+    o.drawImage(cast, 0, 0);
+    const made = { img: out };
+    shadows.set(id, made);
+    return made;
+  }
+
+  const api = { shadow, fixed, places: Object.entries(PLACES).map(([id, p]) => ({ id, name: p.name })), generate, paint, toTable, typesFor };
   if (typeof window !== 'undefined') window.CC_RANDOM_MAP = api;
 })();

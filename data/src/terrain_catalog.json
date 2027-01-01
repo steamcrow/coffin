@@ -19717,6 +19717,1486 @@
         "rotation_snap_deg": 15,
         "layer": "terrain_structures"
       }
+    },
+    {
+      "terrain_type_id": "cc_model_hotel",
+      "asset_file": "cc_model_hotel.png",
+      "name": "Hotel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 5.03,
+          "d": 3.5
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_hotel_m",
+      "asset_file": "cc_model_hotel_m.png",
+      "name": "Hotel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 5.03,
+          "d": 3.5
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_hotel_r",
+      "asset_file": "cc_model_hotel_r.png",
+      "name": "Hotel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 5.03,
+          "d": 3.5
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_hotel_rm",
+      "asset_file": "cc_model_hotel_rm.png",
+      "name": "Hotel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 5.03,
+          "d": 3.5
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_brothel",
+      "asset_file": "cc_model_brothel.png",
+      "name": "Stilted Brothel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.58,
+          "d": 3.2
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_brothel_m",
+      "asset_file": "cc_model_brothel_m.png",
+      "name": "Stilted Brothel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.58,
+          "d": 3.2
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_brothel_r",
+      "asset_file": "cc_model_brothel_r.png",
+      "name": "Stilted Brothel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.65,
+          "d": 3.3
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_brothel_rm",
+      "asset_file": "cc_model_brothel_rm.png",
+      "name": "Stilted Brothel",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.65,
+          "d": 3.3
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_soup",
+      "asset_file": "cc_model_soup.png",
+      "name": "Soup Shop",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.43,
+          "d": 3.1
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_soup_m",
+      "asset_file": "cc_model_soup_m.png",
+      "name": "Soup Shop",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.43,
+          "d": 3.1
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_soup_r",
+      "asset_file": "cc_model_soup_r.png",
+      "name": "Soup Shop",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.43,
+          "d": 3.1
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_soup_rm",
+      "asset_file": "cc_model_soup_rm.png",
+      "name": "Soup Shop",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.43,
+          "d": 3.1
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_quonset",
+      "asset_file": "cc_model_quonset.png",
+      "name": "Quonset Shack",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.88,
+          "d": 3.4
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_quonset_m",
+      "asset_file": "cc_model_quonset_m.png",
+      "name": "Quonset Shack",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.88,
+          "d": 3.4
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_quonset_r",
+      "asset_file": "cc_model_quonset_r.png",
+      "name": "Quonset Shack",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.88,
+          "d": 3.4
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_quonset_rm",
+      "asset_file": "cc_model_quonset_rm.png",
+      "name": "Quonset Shack",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.88,
+          "d": 3.4
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_tower",
+      "asset_file": "cc_model_tower.png",
+      "name": "Watchtower",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.35,
+          "d": 3.0
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_tower_m",
+      "asset_file": "cc_model_tower_m.png",
+      "name": "Watchtower",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.35,
+          "d": 3.0
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_tower_r",
+      "asset_file": "cc_model_tower_r.png",
+      "name": "Watchtower",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.35,
+          "d": 3.0
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
+    },
+    {
+      "terrain_type_id": "cc_model_tower_rm",
+      "asset_file": "cc_model_tower_rm.png",
+      "name": "Watchtower",
+      "family": "westbuild",
+      "kind": "building",
+      "variant_group": "town_buildings",
+      "tags": [
+        "town",
+        "building",
+        "wood",
+        "residential"
+      ],
+      "location_tags": [
+        "town",
+        "frontier",
+        "civilized"
+      ],
+      "footprint": {
+        "shape": "rect",
+        "size_in": {
+          "w": 4.35,
+          "d": 3.0
+        },
+        "base_height_in": 4
+      },
+      "visibility": {
+        "los_profile": "blocks",
+        "blocks_los_when": "Solid building walls block line of sight completely",
+        "window_los": "partial"
+      },
+      "cover": {
+        "default_cover": "heavy",
+        "edges_cover": "heavy",
+        "interior_cover": "light"
+      },
+      "elevation": {
+        "system": "none"
+      },
+      "movement": {
+        "is_passable": false,
+        "is_walkable_on_top": false,
+        "difficult_terrain_on": [],
+        "climb": {
+          "allowed": false,
+          "mode": "none",
+          "min_level_access": 0,
+          "max_level_access": 0,
+          "test": {
+            "required": false,
+            "type": "quality",
+            "difficulty": 0,
+            "on_fail": "No effect"
+          }
+        }
+      },
+      "interaction": {
+        "interactable": false,
+        "interactions": []
+      },
+      "slots": [],
+      "destructibility": {
+        "destructible": true,
+        "structure_rating": 3,
+        "rubble_result": {
+          "spawns_terrain_type_id": ""
+        }
+      },
+      "editor_defaults": {
+        "scale": 1,
+        "rotation_snap_deg": 15,
+        "layer": "terrain_structures"
+      }
     }
   ],
   "type": "rules_section",
