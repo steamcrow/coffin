@@ -268,15 +268,40 @@ console.log("🎮 Game Simulator loaded");
     let MAP_LIST = [];
     const MAP_DIR_API = 'https://api.github.com/repos/steamcrow/coffin/contents/data/src/terrain_instances';
 
-    // Random maps live in their own file, loaded the first time one is picked.
+    // Every named place has its own map (data/src/181_place_maps.json).
+    let PLACE_MAPS = {};
+    async function loadPlaceList() {
+      if (Object.keys(PLACE_MAPS).length) return;
+      try {
+        const res = await fetch(RAW_BASE + 'data/src/181_place_maps.json?t=' + Date.now());
+        if (res.ok) PLACE_MAPS = safeParseJson(await res.text()) || {};
+      } catch (e) { console.warn('Place maps not loaded:', safeErr(e)); }
+    }
+    const placeMapId = place => Object.keys(PLACE_MAPS).find(id => id.replace(/_/g, '-') === String(place).replace(/_/g, '-'));
+
+    // The map maker lives in its own file, loaded the first time it is needed.
     const RANDOM_PLACES = [['diablo', 'Diablo'], ['yults-arch', "Yult's Arch"], ['river-city', 'River City'], ['widowflow', 'Widowflow']];
-    async function loadRandomMap(placeId) {
-      if (!window.CC_RANDOM_MAP) {
+    async function loadMapMaker() {
+      if (!window.CC_RANDOM_MAP?.fixed) {
         const res = await fetch(RAW_BASE + 'apps/app_game_simulator/cc_random_map.js?t=' + Date.now());
-        if (!res.ok) throw new Error('random map maker: HTTP ' + res.status);
+        if (!res.ok) throw new Error('map maker: HTTP ' + res.status);
         new Function(await res.text())();
       }
       await loadTerrainCatalog();
+    }
+
+    async function loadPlaceMap(placeId) {
+      await loadPlaceList();
+      const id = placeMapId(placeId);
+      if (!id) throw new Error('No map for ' + placeId);
+      await loadMapMaker();
+      sim.mapData = window.CC_RANDOM_MAP.fixed(id, PLACE_MAPS[id]);   // pieces are already in place
+      await preloadTerrainImages();
+      sim.groundLayer = window.CC_RANDOM_MAP.paint(sim.mapData);
+    }
+
+    async function loadRandomMap(placeId) {
+      await loadMapMaker();
       const M = window.CC_RANDOM_MAP;
       sim.mapData = { instances: M.typesFor(placeId).map(id => ({ terrain_type_id: id })) };
       await preloadTerrainImages();                            // sizes are needed before placing
@@ -345,6 +370,7 @@ console.log("🎮 Game Simulator loaded");
     const isDeep = (gx, gy) => groundAt(gx * GRID_PX + GRID_PX / 2, gy * GRID_PX + GRID_PX / 2 + FEET_PX) === 'water';
 
     async function fetchMapList() {
+      await loadPlaceList();
       try {
         const res  = await fetch(MAP_DIR_API + '?t=' + Date.now(), {
           headers: { 'Accept': 'application/vnd.github.v3+json' }
@@ -784,8 +810,9 @@ console.log("🎮 Game Simulator loaded");
         const w  = fp && fp.w ? MAP_SIZE * (fp.w / 48) * (inst.scale || 1) : img.naturalWidth * (inst.scale || 1);
         const h  = w * img.naturalHeight / Math.max(1, img.naturalWidth);
         const cx = inst.x;
-        const cy = MAP_SIZE - inst.y + h * 0.65 - FEET_PX;   // where a model's centre would be
-        const rx = w * 0.45, ry = h * 0.35;
+        const base = fp && fp.base;                          // tall things only block at their base
+        const cy = MAP_SIZE - inst.y + h * (base ? base.y : 0.65) - FEET_PX;   // where a model's centre would be
+        const rx = w * (base ? base.rx : 0.45), ry = h * (base ? base.ry : 0.35);
         for (let gx = Math.floor((cx - rx) / GRID_PX); gx <= Math.floor((cx + rx) / GRID_PX); gx++) {
           for (let gy = Math.floor((cy - ry) / GRID_PX); gy <= Math.floor((cy + ry) / GRID_PX); gy++) {
             const dx = (gx * GRID_PX + GRID_PX / 2 - cx) / rx;
@@ -1800,7 +1827,7 @@ console.log("🎮 Game Simulator loaded");
       const { cx, cy } = mapToCanvas(inst.x, inst.y);
       const flat = entry.kind === 'area' || entry.kind === 'hazard';
       // Feet higher up the picture than this line = standing behind it
-      const line = cy + h * (entry.kind === 'scatter' ? 0.85 : 0.65) - FEET_PX;
+      const line = cy + h * (fp?.base?.y ?? (entry.kind === 'scatter' ? 0.85 : 0.65)) - FEET_PX;
       return { inst, img, x: cx - w / 2, y: cy, w, h, line, flat };
     }
 
@@ -4887,7 +4914,8 @@ console.log("🎮 Game Simulator loaded");
                 style="width:100%;padding:8px 10px;background:var(--cc-bg-soft);border:1px solid var(--cc-border);
                        border-radius:6px;color:var(--cc-text);font-size:.85rem;margin-bottom:14px;cursor:pointer;">
                 <option value="">-- Match the scenario's place --</option>
-                ${MAP_LIST.map(m => '<option value="' + m.id + '">' + m.name + '</option>').join('')}
+                ${Object.entries(PLACE_MAPS).map(([id, p]) => '<option value="place:' + id + '">' + p.name + '</option>').join('')}
+                ${MAP_LIST.map(m => '<option value="' + m.id + '">Old map: ' + m.name + '</option>').join('')}
                 ${RANDOM_PLACES.map(([id, name]) => '<option value="random:' + id + '">Random: ' + name + '</option>').join('')}
               </select>
               <div class="cc-sim-solo-faction-select">
@@ -6063,12 +6091,20 @@ console.log("🎮 Game Simulator loaded");
         // No map chosen? Use the one named after the scenario's place, if there is one.
         const place = String(payload.location || state.scenarioSave?.location?.name || '')
           .toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        let mapId = mapIdValue || battle?.map || scenario.mapId || (MAP_LIST.some(m => m.id === place) ? place : '');
+        await loadPlaceList();
+        let mapId = mapIdValue || battle?.map || scenario.mapId ||
+          (placeMapId(place) ? 'place:' + place : MAP_LIST.some(m => m.id === place) ? place : '');
         if (truckDef && !mapId) mapId = 'random:' + truckDef.map;
         if (battle && !mapId && RANDOM_PLACES.some(([id]) => id === place)) mapId = 'random:' + place;
         sim.mapData = null;
         sim.groundLayer = null;
-        if (mapId.startsWith('random:')) {
+        if (mapId.startsWith('place:')) {
+          state.loadingMsg = 'Setting up the map…';
+          render();
+          await loadPlaceMap(mapId.slice(6));
+          buildTerrainBlockedMap();
+          simLog('🗺️ ' + sim.mapData.map_title + '.', 'event');
+        } else if (mapId.startsWith('random:')) {
           state.loadingMsg = 'Building a random map…';
           render();
           await loadRandomMap(mapId.slice(7));

@@ -273,7 +273,8 @@
       MUD = [96, 62, 44], SAND = [190, 146, 102], PEBBLE = [150, 118, 92],
       GRAVEL = [138, 110, 88], GRAVEL2 = [116, 90, 72], TIE = [78, 46, 34], STEEL = [208, 186, 158], DARK = [64, 34, 26],
       PLANK = [168, 122, 82], PLANK2 = [142, 100, 68], SHADE = [44, 20, 14];
-    const r = map.river, rail = map.rail;
+    const r = map.river, def = map.def || null;
+    const rails = map.rails || (map.rail === null ? [] : [map.rail]);
     const ruins = map.ruins.map(([at, kind]) => ({ at, blocks: ruinBlocks(kind, map.seed + Math.round(at * 97)) }));
 
     for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) {
@@ -296,7 +297,7 @@
           if (off > 0 && d0 > -0.22 && noise > 0.45) col = FOAM;               // bright lap on the lit edge
           set(i, j, col);
           const onDeck = map.crossings.some(cr => cr.kind !== 'ford' && Math.abs(u - cr.u) < cr.half) ||
-            (rail !== null && Math.abs(u - rail) < 2.2);
+            rails.some(rail => Math.abs(u - rail) < 2.2);
           if (d0 < -0.45 && !onDeck) ripple(i, j, u, v, -d0);
         } else if (d0 < 0.55) set(i, j, noise > 0.92 ? PEBBLE : MUD);
         else if (d0 < 1.3 && (d0 < 0.95 || checker)) set(i, j, noise > 0.94 ? PEBBLE : SAND);
@@ -340,8 +341,10 @@
         }
       });
 
+      if (def) groundDetail(def, u, v, i, j, noise, set, !!r && Math.abs(off) < half + 0.6);
+
       // rails: gravel bed on land, wooden deck over water
-      if (rail !== null) {
+      for (const rail of rails) {
         const du = u - rail, over = r && Math.abs(off) < half + 1.4;
         if (over && Math.abs(du) < 2.2) {
           set(i, j, Math.abs(du) > 1.8 ? DARK : (Math.floor(v * 1.5) % 2 ? PLANK : PLANK2));
@@ -403,9 +406,165 @@
         pen = top.getContext('2d');
       }
     });
+    if (def) standing(def, top.getContext('2d'));
     return { base: c, flow, top, front, area: WIDE, frame: time => Math.floor(time / FRAME_MS) % FRAMES };
   }
 
-  const api = { places: Object.entries(PLACES).map(([id, p]) => ({ id, name: p.name })), generate, paint, toTable, typesFor };
+  // ── FIXED PLACE MAPS (data/src/181_place_maps.json) ─────────────────
+  // Every named place has one hand-laid map: same pieces every time.
+  function fixed(placeId, def) {
+    const rail = def.rail ?? null, rails = [def.rail, def.rail2].filter(a => a !== undefined);
+    const river = def.river ? (() => {
+      const [v, wide] = def.river, k = def.fast ? [3, 0.9] : [1.3, 0.35];
+      const r = { wide, middle: u => v + Math.sin(u / 8 + 1) * k[0] + Math.sin(u / 3.1 + 2) * k[1] };
+      r.near = (u, at) => ({ off: at - r.middle(u), half: wide / 2, out: Math.abs(at - r.middle(u)) - wide / 2, foul: false });
+      return r;
+    })() : null;
+    const crossings = (def.cross || []).map(([u, kind]) => ({ u, kind, half: kind === 'rail' ? 2.2 : kind === 'plank' ? 2 : 2.5 }));
+    const decks = def.decks || [], lakes = def.lakes || [], pools = def.pools || [], cracks = def.cracks || [], hulls = def.hulls || [];
+    function waterAt(x, y) {
+      const { u, v } = toTable(x, y);
+      if (decks.some(d => u >= d[0] && u <= d[2] && v >= d[1] && v <= d[3])) return null;
+      if (river && river.near(u, v).out < 0) {
+        const over = crossings.find(c => Math.abs(u - c.u) < c.half);
+        return !over ? 'water' : over.kind === 'ford' ? 'ford' : null;
+      }
+      if (lakes.some(([lu, lv, r]) => Math.hypot(u - lu, v - lv) < r)) return 'water';
+      const pool = pools.find(([, pu, pv, r]) => Math.hypot(u - pu, v - pv) < r);
+      if (pool) return pool[0] === 'hole' ? 'water' : 'ford';          // a hole can't be entered; wet ground is slow
+      if (cracks.some(line => toLine(u, v, line) < 0.5) || hulls.some(h => inHull(u, v, h))) return 'ford';
+      return null;
+    }
+    const instances = def.instances.map((i, n) => ({ instance_id: placeId + '_' + n, rotation_deg: 0, ...i }));
+    return { map_id: 'place-' + placeId, map_title: def.name, seed: 7, instances, def, river, rail, rails, crossings,
+      waterAt, pools: [], ruins: def.ruins || [], fast: !!def.fast,
+      onRail: (x, y) => rails.some(a => Math.abs(toTable(x, y).u - a) < 1.6),
+      busy: (x, y) => { const { u, v } = toTable(x, y);
+        return !!waterAt(x, y) || (!!river && river.near(u, v).out < 2) || rails.some(a => Math.abs(u - a) < 3); } };
+  }
+  const toSegment = (u, v, [au, av], [bu, bv]) => {
+    const du = bu - au, dv = bv - av, t = Math.max(0, Math.min(1, ((u - au) * du + (v - av) * dv) / (du * du + dv * dv || 1)));
+    return Math.hypot(u - au - du * t, v - av - dv * t);
+  };
+  const toLine = (u, v, line) => Math.min(...line.slice(1).map((b, i) => toSegment(u, v, line[i], b)));
+  const inHull = (u, v, [hu, hv, long]) => ((u - hu) / (long / 2)) ** 2 + ((v - hv) / (long / 7)) ** 2 < 1;
+
+  // Flat ground painting for a place map: one spot at a time.
+  function groundDetail(def, u, v, i, j, noise, set, wet) {
+    const checker = (i + j) & 1;
+    const TONE = { dark: [120, 76, 52], sand: [222, 184, 132], white: [232, 224, 206], scrub: [128, 124, 70],
+      tin: [124, 104, 94], bone: [218, 202, 170], nest: [96, 70, 48] };
+    const WET = { murk: [[96, 100, 62], [70, 80, 46]], foul: [[112, 116, 62], [82, 90, 46]], thyr: [[112, 196, 168], [58, 134, 126]],
+      blood: [[134, 40, 32], [90, 20, 20]], hole: [[78, 46, 32], [36, 20, 16]], quick: [[176, 134, 86], [146, 106, 68]], shallow: [[112, 138, 114], [86, 118, 108]] };
+    const wob = Math.sin(u * 1.9 + v) * 0.35 + Math.sin(v * 3.1 - u * 0.7) * 0.2;
+    for (const [kind, pu, pv, r] of def.patches || []) {                     // stains, speckled toward the edge
+      const d = Math.hypot(u - pu, v - pv) - r - wob * 2;
+      if (d < 0 && noise < Math.min(0.75, -d / r + 0.12)) set(i, j, TONE[kind], kind === 'white' ? 235 : 190);
+      if (d < -0.5 && kind === 'scrub' && noise > 0.93) set(i, j, [82, 92, 48]);
+    }
+    for (const [u0, v0, u1, v1] of def.paving || []) {                       // town square paving stones
+      if (u < u0 || u > u1 || v < v0 || v > v1) continue;
+      const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, d = Math.hypot(u - cu, v - cv);
+      let a, b;
+      if (d < 6.2) {                                                          // rings round the middle
+        a = Math.floor(d / 1.25);
+        const n = Math.max(6, Math.round(a * 5.2 + 6)), t = (Math.atan2(v - cv, u - cu) / (2 * Math.PI) + 0.5) * n + a * 0.5;
+        b = Math.floor(t);
+        if (d % 1.25 < 0.16 || (t - b) * (2 * Math.PI * d / n) < 0.15) { set(i, j, [128, 86, 62]); continue; }
+      } else {                                                                // square flags outside
+        a = Math.floor(v / 1.5);
+        const t = u / 2 + (a & 1) * 0.5;
+        b = Math.floor(t);
+        if (v % 1.5 < 0.16 || (t - b) * 2 < 0.16) { set(i, j, [128, 86, 62]); continue; }
+      }
+      const edge = u - u0 < 0.6 || u1 - u < 0.6 || v - v0 < 0.6 || v1 - v < 0.6;
+      const tone = Math.abs((a * 31 + b * 17) % 4);
+      const STONE = [[208, 166, 124], [196, 150, 110], [218, 180, 138], [184, 134, 100]];
+      set(i, j, edge ? [158, 92, 66] : noise > 0.94 ? [168, 124, 92] : STONE[tone]);
+    }
+    for (const [u0, v0, u1, v1] of def.fields || []) {                       // ploughed rows
+      if (u > u0 && u < u1 && v > v0 && v < v1) set(i, j, (v * 1.3) % 1 < 0.45 ? [112, 74, 48] : noise > 0.8 ? [150, 130, 66] : [168, 122, 80], 225);
+    }
+    for (const line of wet ? [] : def.roads || []) {                     // bridges carry the road over water
+      const d = toLine(u, v, line) - wob * 0.5;
+      if (d < 1.5) {
+        if (d < 1.1 || checker) set(i, j, noise > 0.92 ? [160, 118, 82] : [220, 184, 134], 220);
+        if (Math.abs(d - 0.55) < 0.13) set(i, j, [170, 128, 90], 220);
+      }
+    }
+    for (const line of def.cracks || []) {
+      const d = toLine(u, v, line) - wob * 0.6;
+      const glow = def.red ? [150, 44, 34] : [88, 178, 150];
+      if (d < 0.22) set(i, j, noise > 0.8 ? glow : [46, 22, 18]);
+      else if (d < 0.6) set(i, j, noise > 0.93 ? glow : [86, 50, 36]);
+      else if (d < 1 && checker && noise > 0.5) set(i, j, [128, 82, 56]);
+    }
+    for (const [kind, pu, pv, r] of def.pools || []) {
+      const d = Math.hypot(u - pu, v - pv) - r - wob;
+      if (d < 0) set(i, j, noise > 0.985 && kind !== 'hole' ? [220, 214, 184] : WET[kind][d < -1 ? 1 : 0], kind === 'shallow' ? 210 : 255);
+      else if (d < 0.55) set(i, j, [120, 82, 56], 220);
+    }
+    for (const [lu, lv, r] of def.lakes || []) {                             // the sea
+      const d = Math.hypot(u - lu, v - lv) - r - wob * 0.5;
+      if (d < 0) set(i, j, d > -0.5 && noise > 0.4 ? [196, 196, 160] : d < -2 ? [62, 92, 88] : [96, 126, 112]);
+      else if (d < 1.2 && (d < 0.7 || checker)) set(i, j, [190, 146, 102]);
+    }
+    for (const h of def.hulls || []) if (inHull(u, v, h)) set(i, j, (u * 2.2) % 1 < 0.14 ? [78, 46, 34] : noise > 0.85 ? [142, 100, 68] : [118, 80, 54]);
+    for (const [u0, v0, u1, v1] of def.decks || []) {                        // plank walkways
+      if (u >= u0 && u <= u1 && v >= v0 && v <= v1) {
+        const across = u1 - u0 > v1 - v0 ? u : v;
+        const edge = u - u0 < 0.25 || u1 - u < 0.25 || v - v0 < 0.25 || v1 - v < 0.25;
+        set(i, j, edge ? [64, 34, 26] : (across * 1.6) % 1 < 0.16 ? [78, 46, 34] : Math.floor(across * 1.6) % 2 ? [168, 122, 82] : [142, 100, 68]);
+      }
+    }
+  }
+
+  // Low things that stand up: pen fences, ship ribs, giant rib cages, glass shards.
+  function standing(def, pen) {
+    const at = (u, v, lift = 0) => { const p = toPx(u, v); return [(p.x - WIDE.x) / ART, (p.y - WIDE.y) / ART - lift]; };
+    const stroke = (pts, col, wide) => {
+      pen.strokeStyle = col; pen.lineWidth = wide; pen.beginPath();
+      pts.forEach((p, i) => pen[i ? 'lineTo' : 'moveTo'](Math.round(p[0]), Math.round(p[1]))); pen.stroke();
+    };
+    const WOOD = '#4e2e22', LIT = '#8e6444', BONE = '#e6d8b8', BONE_SHADE = '#9a7e60';
+    for (const [u0, v0, u1, v1] of def.pens || []) {
+      const corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1], [u0, v0]];
+      corners.slice(1).forEach(([bu, bv], k) => {
+        const [au, av] = corners[k], posts = Math.max(2, Math.round(Math.hypot(bu - au, bv - av) / 1.6));
+        for (let p = 0; p <= posts; p++) {
+          if (k === 2 && p === Math.floor(posts / 2)) continue;            // one gate
+          const u = au + (bu - au) * p / posts, v = av + (bv - av) * p / posts;
+          stroke([at(u, v), at(u, v, 7)], WOOD, 2);
+        }
+        if (k !== 2) stroke([at(au, av, 5), at(bu, bv, 5)], LIT, 1);
+      });
+    }
+    const ribs = (u, v, long, count, tall, main, shade) => {
+      for (let k = 0; k < count; k++) {
+        const t = k / (count - 1) - 0.5, a = u + t * long * 0.85, half = long / 7 * Math.sqrt(1 - t * t * 2.6);
+        const h = tall * (1 - Math.abs(t) * 0.7);
+        for (const side of [-1, 1]) stroke([at(a, v + side * half), at(a, v + side * half * 1.1, h * 0.6), at(a, v + side * half * 0.45, h)], side < 0 ? shade : main, 2);
+      }
+      stroke([at(u - long / 2, v, 4), at(u + long / 2, v, 4)], shade, 3);
+    };
+    for (const [u, v, long] of def.hulls || []) {
+      ribs(u, v, long, 6, 18, LIT, WOOD);
+      stroke([at(u - long * 0.12, v, 4), at(u - long * 0.12, v, 40)], WOOD, 2);          // broken mast
+      stroke([at(u - long * 0.12 - 1.5, v, 32), at(u - long * 0.12 + 1.5, v, 34)], WOOD, 1);
+    }
+    for (const [u, v, long] of def.bones || []) {
+      ribs(u, v, long, 7, 24, BONE, BONE_SHADE);
+      const [x, y] = at(u + long / 2 + 0.8, v, 5);                                        // the skull
+      pen.fillStyle = BONE; pen.fillRect(x - 7, y - 6, 15, 10); pen.fillRect(x + 6, y - 2, 6, 7);
+      pen.fillStyle = WOOD; pen.fillRect(x - 2, y - 3, 4, 4);
+    }
+    for (const [u, v] of def.glass || []) [[0, 0, 16], [0.7, 0.3, 10], [-0.6, 0.5, 8]].forEach(([du, dv, h]) => {
+      const [x, y] = at(u + du, v + dv);
+      pen.fillStyle = '#5f8f8a'; pen.beginPath(); pen.moveTo(x - 4, y); pen.lineTo(x + 1, y - h); pen.lineTo(x + 4, y); pen.fill();
+      stroke([[x + 1, y - h], [x + 1, y - 2]], '#d8f0e4', 1);
+    });
+  }
+
+  const api = { fixed, places: Object.entries(PLACES).map(([id, p]) => ({ id, name: p.name })), generate, paint, toTable, typesFor };
   if (typeof window !== 'undefined') window.CC_RANDOM_MAP = api;
 })();

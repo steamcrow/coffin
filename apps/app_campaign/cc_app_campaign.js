@@ -24,14 +24,8 @@
   const TUNNELS = ['the-needles', 'plata-diggings', 'silver-basin', 'bullet-gulch'];
   const EAST_LINE = ['witch-heights', 'cattle-flats'];       // rail that does not reach Fort Plunder
 
-  // Places with their own battle map (data/src/terrain_instances), and random map makers.
-  const HAND_MAPS = ['bandit-buck', 'camp-coffin', 'diablo', 'dustbuck', 'fort-plunder', 'ghost-mountain', 'huck',
-    'little-rica', 'martygrail', 'quinine-jimmy', 'silverpit', 'witches-roost'];
-  const RANDOM_MAPS = ['widowflow', 'river-city', 'yults-arch'];
-  const BORROWED = { 'plata-diggings': 'silverpit' };        // regions with no map of their own yet
-  const ownMap = id => HAND_MAPS.includes(id) ? id : RANDOM_MAPS.includes(id) ? 'random:' + id : '';
-  const mapFor = (regionId, placeId) => ownMap(placeId) || region(regionId).places.map(ownMap).find(Boolean) ||
-    BORROWED[regionId] || 'random:widowflow';
+  // Every place has its own battle map (data/src/181_place_maps.json).
+  const mapFor = (regionId, placeId) => 'place:' + placeId;
 
   // Hrothville rolls into one region each session. Win there and you can shop.
   const HROTH_ICON = RAW + 'apps/app_canyon_map/data/icon_hrothville.png';
@@ -314,7 +308,7 @@
 
     const r = region(picked), t = camp.regions[picked], held = faction(t.owner);
     const def = held || RABBLE, names = r.places.filter(id => places[id]);
-    if (!names.map(id => places[id]).includes(pickedPlace)) pickedPlace = places[names.find(ownMap) || names[0]];
+    if (!names.map(id => places[id]).includes(pickedPlace)) pickedPlace = places[names[0]];
     const help = [fid, def.id].map(id => camp.factions.find(f => f.id === id)).filter(f => f?.hired?.length)
       .map(f => faction(f.id).name + ' also bring: ' + f.hired.join(', ')).join('<br>');
     return panel(head, (picked === camp.hroth ? '<p style="color:#ffd27a">Hrothville is here! Win to shop at its Monster Market.</p>' : '') +
@@ -322,7 +316,7 @@
       '<p>Defender: ' + dot(def) + def.name + (t.shaken ? ' (shaken: win and it’s yours)' : held ? ' (two wins to take it)' : ' (one win to take it)') + '</p>' +
       (held ? '' : '<p style="font-size:.85em">Poisonfolk have Ł400 and never take a region.<br>' + RABBLE_UNITS + '</p>') +
       '<p><strong>Step 2.</strong> Where is the fight?<br><select id="cmp-place" class="cc-input">' +
-      names.map(id => option(places[id], places[id] + (ownMap(id) ? ' ★' : ''), places[id] === pickedPlace)).join('') + '</select><br><small>★ has its own battle map</small></p>' +
+      names.map(id => option(places[id], places[id], places[id] === pickedPlace)).join('') + '</select></p>' +
       '<p style="margin-bottom:.2rem"><strong>Step 3.</strong> Read the story.</p>' + storyPanel() +
       (story() ? '<p><strong>Step 4.</strong> Play it.<br>' + button('fight', 'Simulate it') + button('table', 'Play on my table') +
       '<br><small>After a table game, say who won.</small><br>' +
