@@ -348,11 +348,11 @@
         const du = u - rail, over = r && Math.abs(off) < half + 1.4;
         if (over && Math.abs(du) < 2.2) {
           set(i, j, Math.abs(du) > 1.8 ? DARK : (Math.floor(v * 1.5) % 2 ? PLANK : PLANK2));
-        } else if (!over && Math.abs(du) < 1.55 && (Math.abs(du) < 1.2 || noise > 0.45)) {
+        } else if (!over && Math.abs(du) < 1.2 && (Math.abs(du) < 0.9 || noise > 0.45)) {
           set(i, j, noise > 0.7 ? GRAVEL2 : GRAVEL);
         }
-        if (Math.abs(du) < 1.2 && (v * 1.1) % 1 < 0.34) set(i, j, TIE);
-        for (const at of [-0.62, 0.62]) {
+        if (Math.abs(du) < 0.9 && (v * 1.1) % 1 < 0.34) set(i, j, TIE);
+        for (const at of [-0.46, 0.46]) {             // narrower track to suit the smaller cars
           if (Math.abs(du - at) < 0.13) set(i, j, STEEL);
           else if (du - at >= 0.13 && du - at < 0.3) set(i, j, DARK);
         }

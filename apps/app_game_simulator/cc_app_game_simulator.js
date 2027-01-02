@@ -602,6 +602,7 @@ console.log("🎮 Game Simulator loaded");
           weapon_properties: [...new Set([].concat(item.weapon_properties || [],
             (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.weapon_properties || []))],
           special: _skills,
+          ...tagsOf((factionData?.units || []).find(x => x.name === (item.unitName || item.name))),
           mech:    (factionData?.units || []).find(x => x.name === (item.unitName || item.name))?.special_mechanics || null,
           isTitan: item.isTitan   || false,
         };
@@ -619,11 +620,12 @@ console.log("🎮 Game Simulator loaded");
       };
     }
 
+    const tagsOf = u => ({ unit_tags: u?.unit_tags || [], flags: u?.flags || [] });
     const toUnit = (u, i) => ({
       id: u.id || `unit_${i}`, name: u.name, lore: u.lore || null, type: u.type || null,
       quality: u.quality, move: u.move, defense: u.defense || null, range: u.range || null,
       cost: u.cost || null, weapon: u.weapon || null, weapon_properties: u.weapon_properties || [],
-      special: u.abilities || [], mech: u.special_mechanics || null,
+      special: u.abilities || [], mech: u.special_mechanics || null, ...tagsOf(u),
     });
     // Summoned units (the Arisen) are kept aside until they are made.
     const summonsOf = data => (data?.units || []).filter(u => u.composition?.purchasable === false).map(toUnit);
@@ -645,6 +647,7 @@ console.log("🎮 Game Simulator loaded");
         weapon_properties: u.weapon_properties || [],
         special: u.special  || u.abilities || [],
         mech:    u.special_mechanics || null,
+        ...tagsOf(u),
         isTitan: u.titan    || false,
       }));
       return {
@@ -782,10 +785,28 @@ console.log("🎮 Game Simulator loaded");
       return Math.abs(x - 2048) / 1966 + Math.abs(y + FEET_PX - 2027) / 983 > 0.97;
     }
 
+    // The train art is drawn big next to the buildings. Shrink the cars and keep their wheels on the rails.
+    const TRAIN_SIZE = 0.72;
+    function shrinkRailCars() {
+      sim.mapData.instances.forEach(inst => {
+        const entry = sim.terrainCatalogFull?.[inst.terrain_type_id];
+        const img = sim.terrainImages[inst.terrain_type_id];
+        if (inst.shrunk || entry?.family !== 'westtrains' || !img?.naturalWidth) return;
+        const fp = entry.footprint?.size_in;
+        const w = (fp?.w ? MAP_SIZE * (fp.w / 48) : img.naturalWidth) * (inst.scale || 1);
+        const h = w * img.naturalHeight / img.naturalWidth;
+        inst.y -= h * (1 - TRAIN_SIZE) * 0.72;               // the picture hangs from its top edge
+        inst.scale = (inst.scale || 1) * TRAIN_SIZE;
+        inst.shrunk = true;
+      });
+    }
+
     function buildTerrainBlockedMap() {
       // Mark grid squares occupied by impassable terrain
       sim.blockedSquares = new Set();
+      sim.cover = [];                                        // where tall pictures hide the ground
       if (!sim.mapData || !sim.mapData.instances) return;
+      shrinkRailCars();
       const TABLE_INCHES = 48;
       sim.mapData.instances.forEach(inst => {
         const entry = sim.terrainCatalogFull && sim.terrainCatalogFull[inst.terrain_type_id];
@@ -804,6 +825,7 @@ console.log("🎮 Game Simulator loaded");
         const w  = fp && fp.w ? MAP_SIZE * (fp.w / 48) * (inst.scale || 1) : img.naturalWidth * (inst.scale || 1);
         const h  = w * img.naturalHeight / Math.max(1, img.naturalWidth);
         const cx = inst.x;
+        sim.cover.push({ x: cx, top: MAP_SIZE - inst.y, w: w * 0.45, h: h * 0.9 });
         const base = fp && fp.base;                          // tall things only block at their base
         const cy = MAP_SIZE - inst.y + h * (base ? base.y : 0.65) - FEET_PX;   // where a model's centre would be
         const rx = w * (base ? base.rx : 0.45), ry = h * (base ? base.ry : 0.35);
@@ -1507,6 +1529,7 @@ console.log("🎮 Game Simulator loaded");
       ctx.clip();
       drawTable(ctx);
       drawGroundLayer(ctx, timestamp);
+      drawDemesneGround(ctx);
       drawScatter(ctx);
       drawTerrain(ctx);
       ctx.restore();
@@ -2175,7 +2198,7 @@ console.log("🎮 Game Simulator loaded");
         const lift = flyer ? half * (2.0 + 0.12 * bob)                 // way up in the air
           : hovers ? half * (0.38 + 0.05 * Math.sin(timestamp / 400)) : 0;
 
-        // Drop shadow — offset left-down for isometric look
+        // Drop shadow: falls to the right, like everything else on the table
         ctx.save();
         ctx.globalAlpha = flyer ? 0.48 : 0.3;
         ctx.fillStyle   = '#000';
@@ -2184,11 +2207,11 @@ console.log("🎮 Game Simulator loaded");
         // A flyer's shadow stays on the ground, falls to the right, and shrinks a touch as it rises
         if (flyer) ctx.ellipse(pos.x + half * 0.3, pos.y + half * 0.15, half * (0.7 - 0.05 * bob), half * (0.28 - 0.02 * bob), 0, 0, Math.PI * 2);
         else ctx.ellipse(
-          pos.x - (small ? 0 : half * 0.5),   // left offset
+          pos.x + (small ? 0 : half * 0.5),   // right offset
           pos.y + half * (small ? 0.78 : 0.7),   // below unit
           half * (small ? 0.42 : 0.85),           // wide
           half * (small ? 0.14 : 0.25),           // flat
-          small ? 0 : -0.25,                 // slight angle
+          small ? 0 : 0.25,                  // slight angle
           0, Math.PI * 2
         );
         ctx.fill();
@@ -2231,6 +2254,15 @@ console.log("🎮 Game Simulator loaded");
           ctx.textAlign   = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText((unit.name || '?')[0].toUpperCase(), pos.x, pos.y);
+        }
+
+        if (us.petrify) {
+          ctx.save();
+          ctx.font = 'bold ' + Math.round(SPRITE_DRAW_SIZE * 0.4) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🪨'.repeat(us.petrify), pos.x, pos.y + half + 14);
+          ctx.restore();
         }
 
         // Shaken/Panicked indicator
@@ -2545,6 +2577,7 @@ console.log("🎮 Game Simulator loaded");
       if (!o.ranged && a.skills.has('furious') && a.st.hurt) bonus += 1;
       if (o.ranged && d.skills.has('stealth') && o.distance >= 9 && !a.skills.has('third_eye_vision')) bonus -= 1;
       if (o.engaged) bonus -= 1;
+      if (!o.ranged && a.skills.has('relentless_sentence') && (d.st.shaken || d.st.panicked)) bonus += 1;
       if (o.yokaiAttack) bonus += 1;
       if (a.st.ammo) bonus += 1;
       if (a.st.stoked) bonus += 1;
@@ -2972,6 +3005,12 @@ console.log("🎮 Game Simulator loaded");
       return friends <= caught.length - friends;
     }
 
+    // Bloodless and Mechan units cannot be turned to stone.
+    function stoneProof(f) {
+      const tags = [].concat(f.unit.unit_tags || [], f.unit.flags || []).map(skillKey);
+      return f.skills.has('bloodless') || tags.some(t => ['bloodless', 'mechan', 'mechanical', 'construct'].includes(t));
+    }
+
     // Damage, morale and other effects of one attack roll.
     function applyHit(a, d, o, r) {
       const notes = r.notes.length ? ' [' + r.notes.join(', ') + ']' : '';
@@ -3002,6 +3041,11 @@ console.log("🎮 Game Simulator loaded");
           const own = currentQueueItem()?.factionId === d.fid && currentQueueItem()?.unitId === d.uid;
           setUnitState(d.fid, d.uid, { blinded: true, blindFresh: own });
           simLog(d.unit.name + ' is Blinded!', 'combat');
+        }
+        if (a.skills.has('petrify') && o.ranged && !stoneProof(d)) {
+          const stone = Math.min(3, (getUnitState(d.fid, d.uid).petrify || 0) + 1);
+          setUnitState(d.fid, d.uid, { petrify: stone });
+          simLog(d.unit.name + (stone >= 3 ? ' is turned to stone!' : ' is turning to stone (' + stone + ' of 3).'), 'combat');
         }
         if (a.skills.has('grapple') && !o.ranged) setUnitState(d.fid, d.uid, { pinned: true });
         if (a.skills.has('pinning_shot') && skillKey(d.unit.type) !== 'titan') setUnitState(d.fid, d.uid, { pinned: true });
@@ -3332,7 +3376,8 @@ console.log("🎮 Game Simulator loaded");
       return near ? P(near) : null;
     }
 
-    function drawDemesne(ctx) {
+    // The circle is painted on the ground; the obelisks stand up later.
+    function drawDemesneGround(ctx) {
       demesne().forEach(z => {
         ctx.save();
         ctx.fillStyle = 'rgba(200, 160, 40, .16)';
@@ -3342,6 +3387,9 @@ console.log("🎮 Game Simulator loaded");
         ctx.fill(); ctx.stroke();
         ctx.restore();
       });
+    }
+
+    function drawDemesne(ctx) {
       const size = SPRITE_DRAW_SIZE * mapSpriteScale;
       (state.obelisks || []).forEach(o => drawTokenArt(ctx, 'demesne_marker', o.x, o.y - size * 0.4));
     }
@@ -3376,6 +3424,24 @@ console.log("🎮 Game Simulator loaded");
       sim.actor = sideOf(key);
       setUnitState(fid, uid, { dodged: false });
       const used  = new Set();
+      if (f.skills.has('regeneration') && f.st.quality < f.unit.quality && d6() >= 5) {
+        setUnitState(fid, uid, { quality: f.st.quality + 1 });
+        f.st.quality += 1;
+        simLog(f.unit.name + ' regenerates 1 Quality.', 'event');
+      }
+      const stone = f.st.petrify || 0;
+      if (stone >= 3) {                       // the whole turn goes to breaking free
+        setUnitState(fid, uid, { petrify: stone - 1 });
+        simLog(f.unit.name + ' cracks some of the stone off.', 'event');
+        return;
+      }
+      // 2 of 3: stuck in place. With nobody in reach, it spends the turn breaking one off.
+      if (stone === 2 && !unitsNear(f, Math.max(1, f.unit.range || 0), false).length) {
+        setUnitState(fid, uid, { petrify: 1 });
+        simLog(f.unit.name + ' cracks some of the stone off.', 'event');
+        return;
+      }
+      if (stone >= 2) { setUnitState(fid, uid, { pinned: true }); f.st.pinned = true; }
       let fullSpeed = (f.unit.move || 0) + (f.skills.has('fast') ? 2 : 0) + (f.st.paradeRound === state.round ? 3 : 0);
       // Stoke the Boiler: burn 1 coal for +3" Move and +1 attack die this activation.
       const coal = f.skills.has('stoke_the_boiler') ? (f.st.coal ?? 3) : 0;
@@ -3390,6 +3456,7 @@ console.log("🎮 Game Simulator loaded");
         f.st.shaken = false;
       }
       const drag = fid !== CROWN && onDemesne(f.pos) ? DEMESNE_SLOW : 0;
+      if (stone) fullSpeed = Math.max(0, fullSpeed - 2);
       let speed = fullSpeed - drag;
       const slowIfCarrying = () => {
         const t = carriedBy(key);
@@ -3454,7 +3521,7 @@ console.log("🎮 Game Simulator loaded");
         let errand = state.mission ? (!f.st.turned ? state.mission.errand(f) : null) : greatErrand(f) || lodgeErrand(f) ||
           (!f.st.turned && hasGoals() && canWin(getFactionById(fid)) ? goalErrand(f) : null) ||
           (!state.mission && !f.st.turned ? obeliskErrand(f) : null);
-        if (errand?.once && moved) errand = null;
+        if ((errand?.once && moved) || used.has('disengage')) errand = null;   // backed off to shoot
         const wheel = carriedBy(key)?.truck ? carriedBy(key) : null;
         if (errand && (wheel ? !used.has('drive') && !f.st.pinned : canMove()) && (wheel || !(foe && inchesBetween(f.pos, foe.pos) <= 1))) {
           const step = moveUnitToward(key, errand.x, errand.y, speed);
@@ -3477,7 +3544,7 @@ console.log("🎮 Game Simulator loaded");
         const meleeOk = foe && (!foe.skills.has('flying') || f.skills.has('flying'));
         const goal = pickGoal(f, foe);
         // Walk to an Objective first, then use the second action to fight
-        if (goal?.objective && !moved && !(dist <= 1) && canMove() &&
+        if (goal?.objective && !moved && !used.has('disengage') && !(dist <= 1) && canMove() &&
             inchesToObjective(f.pos, goal.objective) > CONTROL_INCHES) {
           const step = moveUnitToward(key, goal.x, goal.y, speed);
           if (step) {
@@ -3489,6 +3556,17 @@ console.log("🎮 Game Simulator loaded");
         }
 
         const gun = f.st.blinded ? 0 : f.unit.range || 0;
+        if (dist <= 1 && gun > 1 && actions > 0 && f.skills.has('disengage') && canMove() && !used.has('disengage')) {
+          used.add('disengage');
+          const me = P(f.pos), them = P(foe.pos);
+          const dx = me.x - them.x, dy = me.y - them.y, len = Math.hypot(dx, dy) || 1, far = speed * GRID_PX;
+          const step = moveUnitToward(key, me.x + dx / len * far, me.y + dy / len * far, speed);
+          if (step) {
+            updateControl();
+            simLog(f.unit.name + ' disengages and backs away ' + step + '".', 'move');
+            continue;
+          }
+        }
         const upHigh = x => x.skills.has('flying') && !f.skills.has('flying');   // can only be shot, even up close
         const inRange = foe && gun > 1 && (dist > 1 || !meleeOk)
           ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1 || upHigh(x))
@@ -3500,7 +3578,8 @@ console.log("🎮 Game Simulator loaded");
         if (foe && dist <= 1 && meleeOk) {
           const charged = moved >= 3;
           // A unit with First Strike that gets charged hits first.
-          if (charged && foe.skills.has('first_strike') && !f.skills.has('first_strike')) {
+          const quick = u => u.skills.has('first_strike') || u.skills.has('quick_draw');
+          if (charged && quick(foe) && !quick(f)) {
             resolveEngagement(foe.key, key, false, { ranged: false });
             if (getUnitState(fid, uid).out) break;
           }
@@ -4044,13 +4123,20 @@ console.log("🎮 Game Simulator loaded");
     const canWin = fa => fa.id !== 'encounters';
 
     // Snap to a free square, spiralling out if terrain is in the way.
-    function freeSpot(cx, cy) {
+    // For things lying on the ground: not on top of a building or rail car.
+    function openSpot(cx, cy) {
+      const hidden = (x, y) => (sim.cover || []).some(c =>
+        Math.abs(x - c.x) < c.w + GRID_PX / 2 && y + FEET_PX > c.top && y < c.top + c.h);
+      return freeSpot(cx, cy, hidden);
+    }
+
+    function freeSpot(cx, cy, avoid) {
       for (let r = 0; r < 12; r++) {
         for (let dx = -r; dx <= r; dx++) {
           for (let dy = -r; dy <= r; dy++) {
             const x = (Math.floor(cx / GRID_PX) + dx) * GRID_PX + GRID_PX / 2;
             const y = (Math.floor(cy / GRID_PX) + dy) * GRID_PX + GRID_PX / 2;
-            if (!isSquareBlocked(x, y, null)) return { x, y };
+            if (!isSquareBlocked(x, y, null) && !avoid?.(x, y)) return { x, y };
           }
         }
       }
@@ -4065,7 +4151,7 @@ console.log("🎮 Game Simulator loaded");
       return list.slice(0, spots.length).map((item, i) => {
         const truck = isTruck({ type: item.type || '', label: item.name });
         const spot = truck ? freeSpot(TRUCK_START.x, TRUCK_START.y)
-                           : freeSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
+                           : openSpot(mid + spots[i][0] * GRID_PX, mid + spots[i][1] * GRID_PX);
         // objectives are stored with y flipped, like the rest of the map data
         return { id: 'obj_' + i, group: item.group, haul: item.haul, x: spot.x, y: MAP_SIZE - spot.y, type: item.type || 'capture',
                  truck, facing: 5, driven: 0,
@@ -4082,7 +4168,7 @@ console.log("🎮 Game Simulator loaded");
     function scatterItems(scn) {
       const mid = MAP_SIZE / 2;
       return (scn.resource_scatter || []).slice(0, SCATTER_SPOTS.length).map((item, i) => {
-        const spot = freeSpot(mid + SCATTER_SPOTS[i][0] * GRID_PX, mid + SCATTER_SPOTS[i][1] * GRID_PX);
+        const spot = openSpot(mid + SCATTER_SPOTS[i][0] * GRID_PX, mid + SCATTER_SPOTS[i][1] * GRID_PX);
         const use = SCATTER_USE[item.name] || null;
         return { id: 'scatter_' + (i + 2), scatter: true, use, haul: use ? 0 : 1, x: spot.x, y: MAP_SIZE - spot.y,
                  type: 'scatter', truck: false, driven: 0, carriable: !use, label: item.name, controlled_by: null };
@@ -5478,6 +5564,7 @@ console.log("🎮 Game Simulator loaded");
 
       // Status tags
       let statusHtml = '';
+      if (us && us.petrify) statusHtml += '<span style="background:#90a4ae22;color:#cfd8dc;border:1px solid #90a4ae55;border-radius:4px;padding:2px 8px;font-size:.72rem;margin-right:4px;">STONE ' + us.petrify + ' OF 3</span>';
       if (isOut)    statusHtml += '<span style="background:#ef535022;color:#ef9090;border:1px solid #ef535055;border-radius:4px;padding:2px 8px;font-size:.72rem;margin-right:4px;">OUT</span>';
       if (shaken)   statusHtml += '<span style="background:#fb8c0022;color:#ffb74d;border:1px solid #fb8c0055;border-radius:4px;padding:2px 8px;font-size:.72rem;margin-right:4px;">SHAKEN</span>';
       if (panicked) statusHtml += '<span style="background:#ffd60022;color:#fff176;border:1px solid #ffd60055;border-radius:4px;padding:2px 8px;font-size:.72rem;">PANICKED</span>';
