@@ -1410,13 +1410,20 @@ console.log("🎮 Game Simulator loaded");
         const mx = (e.clientX - rect.left - sim.viewX) / sim.viewScale;
         const my = (e.clientY - rect.top  - sim.viewY) / sim.viewScale;
         const HIT = SPRITE_DRAW_SIZE / 2 + 10;
+        let best = null, bestDist = HIT;
         for (const [key, pos] of Object.entries(sim.unitPositions)) {
           if (!pos || pos.status === 'routed') continue;
-          if (Math.abs(pos.x - mx) < HIT && Math.abs(pos.y - my) < HIT) {
-            window.CC_SIM.showUnitInspector(key);
-            return;
+          const f = fighter(key);
+          let up = 0;
+          if (f?.skills.has('flying')) {
+            const art = getSheet(f.unit);
+            up = (art ? SPRITE_DRAW_SIZE * mapSpriteScale * sheetScale(art) : SPRITE_DRAW_SIZE) * 1.0;   // same height as the drawing
           }
+          const d = Math.min(Math.max(Math.abs(pos.x - mx), Math.abs(pos.y - my)),
+            up ? Math.max(Math.abs(pos.x - mx), Math.abs(pos.y - up - my)) : Infinity);
+          if (d < bestDist) { best = key; bestDist = d; }
         }
+        if (best) window.CC_SIM.showUnitInspector(best);
       });
 
       // Start render loop
@@ -2473,6 +2480,53 @@ console.log("🎮 Game Simulator loaded");
     function skillKey(n) {
       return String((n && (n.id || n.name)) || n || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     }
+    // ── ABILITY DEFINITIONS (tap a tag to read it) ─────────────────────────
+    // Later files win: dictionaries A-J, then weapon properties, then the short ability words.
+    const ABILITY_FILES = ['90_ability_dictionary_A', '91_ability_dictionary_B', '92_ability_dictionary_C',
+      '93_ability_dictionary_D', '94_ability_dictionary_E', '95_ability_dictionary_F', '96_ability_dictionary_G',
+      '97_ability_dictionary_H', '98_ability_dictionary_I', '99_ability_dictionary_J',
+      '100_weapon_properties', '89_ability_words'];
+    let abilityText = null;
+    async function loadAbilityText() {
+      if (abilityText) return abilityText;
+      const found = { thrown_6in: 'Thrown weapon with a 6" range.', ranged: 'Attacks from a distance.' };
+      const walk = (o, name) => {
+        if (!o || typeof o !== 'object') return;
+        const text = o.desc_long || o.desc_short;
+        if (text && name) found[skillKey(name)] = text;
+        Object.entries(o).forEach(([k, v]) => walk(v, k));
+      };
+      const files = await Promise.all(ABILITY_FILES.map(f =>
+        fetch(RAW_BASE + 'data/src/' + f + '.json').then(r => r.ok ? r.json() : null).catch(() => null)));
+      files.forEach(file => walk(file));
+      if (files.every(Boolean)) abilityText = found;   // a file failed: try again next tap
+      return found;
+    }
+
+    const attr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    function abilityTags(list) {
+      return '<div class="cc-sim-abilities">' + list.map(a => {
+        const name = typeof a === 'string' ? a : (a.name || '');
+        const own  = typeof a === 'object' ? (a.desc_long || a.desc_short || '') : '';
+        const nice = name.includes('_') || name === name.toLowerCase()
+          ? name.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : name;
+        return '<button type="button" class="cc-sim-ability-tag" data-ability="' + attr(name) + '" data-own="' + attr(own) + '">' + attr(nice) + '</button>';
+      }).join('') + '</div>';
+    }
+
+    document.addEventListener('click', async e => {
+      const tag = e.target.closest?.('button.cc-sim-ability-tag');
+      if (!tag) return;
+      const list = tag.parentElement;
+      let box = list.nextElementSibling?.classList.contains('cc-sim-ability-text') ? list.nextElementSibling : null;
+      if (box && box.dataset.ability === tag.dataset.ability) { box.remove(); return; }   // tap again to close
+      if (!box) { box = document.createElement('div'); box.className = 'cc-sim-ability-text'; list.after(box); }
+      box.dataset.ability = tag.dataset.ability;
+      box.innerHTML = '<b>' + attr(tag.textContent) + '</b> …';
+      const text = tag.dataset.own || (await loadAbilityText())[skillKey(tag.dataset.ability)] || 'No definition written yet.';
+      if (box.dataset.ability === tag.dataset.ability) box.innerHTML = '<b>' + attr(tag.textContent) + '</b> ' + attr(text);
+    });
+
     function skillsOf(unit) {
       const s = new Set([].concat(unit.special || unit.abilities || [], unit.weapon_properties || []).map(skillKey));
       if (skillKey(unit.type) === 'rogue') s.add('first_strike');
@@ -5303,11 +5357,7 @@ console.log("🎮 Game Simulator loaded");
         `<div class="cc-sim-health-dot ${i < curQ ? 'filled' : 'empty'}" style="${i < curQ ? 'border-color:' + color + ';background:' + color + ';' : ''}"></div>`
       ).join('');
 
-      const abilities = Array.isArray(unit.special) && unit.special.length
-        ? `<div class="cc-sim-abilities">${unit.special.map(a =>
-            `<span class="cc-sim-ability-tag">${typeof a === 'string' ? a : (a.name || a)}</span>`
-          ).join('')}</div>`
-        : '';
+      const abilities = Array.isArray(unit.special) && unit.special.length ? abilityTags(unit.special) : '';
 
       el.innerHTML = `
         <div class="cc-sim-active-card">
@@ -5438,16 +5488,10 @@ console.log("🎮 Game Simulator loaded");
           'style="border-color:' + color + ';' + (i < curQ ? 'background:' + color + ';' : '') + '"></div>'
         ).join('') + '</div>';
 
-      // Build special abilities list
-      const specials = (unit.special || []);
+      // Build special abilities list (tap one to read it)
+      const specials = (fighter(key)?.unit.special || unit.special || []);
       const specialHtml = specials.length
-        ? '<div class="cc-sim-abilities">' +
-            specials.map(s => {
-              const name = typeof s === 'string' ? s : (s.name || '');
-              const desc = typeof s === 'object' ? (s.desc_long || s.desc_short || '') : '';
-              return '<span class="cc-sim-ability-tag" title="' + desc.replace(/"/g,"'") + '">' + name + '</span>';
-            }).join('') +
-          '</div>'
+        ? abilityTags(specials)
         : '<span style="color:#555;font-size:.75rem;">None</span>';
 
       // Status tags
@@ -5459,7 +5503,7 @@ console.log("🎮 Game Simulator loaded");
       // Weapon properties
       const wpProps = (unit.weapon_properties || []);
       const wpHtml = wpProps.length
-        ? wpProps.map(p => '<span style="font-size:.7rem;background:#ffffff11;border-radius:3px;padding:1px 6px;margin-right:3px;color:#ccc;">' + p + '</span>').join('')
+        ? abilityTags(wpProps)
         : '';
 
       const overlay = document.createElement('div');
@@ -5473,9 +5517,9 @@ console.log("🎮 Game Simulator loaded");
 
           // Header
           '<div style="display:flex;align-items:center;gap:12px;padding:1.25rem 1.5rem 1rem;border-bottom:1px solid #222;">' +
-            '<div style="width:44px;height:44px;border-radius:50%;background:' + color + '22;border:2px solid ' + color + ';' +
+            '<div style="width:76px;height:76px;border-radius:50%;overflow:hidden;background:' + color + '22;border:2px solid ' + color + ';' +
               'display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
-              '<canvas id="cc-inspector-sprite" width="44" height="44"></canvas>' +
+              '<canvas id="cc-inspector-sprite" width="72" height="72"></canvas>' +
             '</div>' +
             '<div style="flex:1;min-width:0;">' +
               '<div style="font-size:1.05rem;font-weight:800;color:#fff;">' + unit.name + '</div>' +
@@ -5531,7 +5575,7 @@ console.log("🎮 Game Simulator loaded");
       document.body.appendChild(overlay);
 
       // Animate sprite in inspector
-      _startInspectorSprite(fid, uid, 'idle');
+      _startInspectorSprite(fid, uid);
     };
 
     function _statCell(label, value, cssClass) {
@@ -5542,24 +5586,24 @@ console.log("🎮 Game Simulator loaded");
     }
 
     let _inspectorAnimId = null;
-    function _startInspectorSprite(fid, uid, status) {
+    // The card shows the same picture as the model on the table.
+    function _startInspectorSprite(fid, uid) {
       if (_inspectorAnimId) { cancelAnimationFrame(_inspectorAnimId); _inspectorAnimId = null; }
-      if (!sim.spriteSheet || !sim.spriteData) return;
-      const animSet  = FACTION_SPRITE[fid] || FACTION_SPRITE['encounters'];
-      const animName = animSet ? animSet[status] || animSet.idle : null;
-      const anim     = animName && sim.spriteData[animName] ? sim.spriteData[animName] : null;
-      if (!anim) return;
-      let frame = 0, timer = 0, lastTs = 0;
+      const key = unitKey(fid, uid);
       function step(ts) {
         const canvas = document.getElementById('cc-inspector-sprite');
-        if (!canvas) { _inspectorAnimId = null; return; }
-        const ctx = canvas.getContext('2d');
-        const dt  = lastTs > 0 ? ts - lastTs : 16; lastTs = ts;
-        timer += dt;
-        const f = anim.frames[frame % anim.frames.length];
-        if (f && timer >= f.duration) { timer -= f.duration; frame = (frame + 1) % anim.frames.length; }
-        ctx.clearRect(0, 0, 44, 44);
-        if (f) ctx.drawImage(sim.spriteSheet, f.x, f.y, SPRITE_SRC_SIZE, SPRITE_SRC_SIZE, 0, 0, 44, 44);
+        const f = fighter(key);
+        if (!canvas || !f) { _inspectorAnimId = null; return; }
+        const ctx = canvas.getContext('2d'), size = canvas.width;
+        ctx.clearRect(0, 0, size, size);
+        const sheet = (carriesObelisk(f, key) && getSheet({ name: f.unit.name + ' carry' })) || getSheet(f.unit);
+        if (sheet) drawSheetFrame(ctx, sheet, 'idle', 'front', ts, size / 2, size / 2, size);
+        else if (!stillLoading(f.unit)) {                       // no art yet: same stand-in as the table
+          const set = FACTION_SPRITE[fid] || FACTION_SPRITE['encounters'];
+          const frame = set && getSpriteFrame(set.idle, 0);
+          ctx.imageSmoothingEnabled = false;
+          if (frame && sim.spriteSheet) ctx.drawImage(sim.spriteSheet, frame.x, frame.y, SPRITE_SRC_SIZE, SPRITE_SRC_SIZE, 0, 0, size, size);
+        }
         _inspectorAnimId = requestAnimationFrame(step);
       }
       _inspectorAnimId = requestAnimationFrame(step);

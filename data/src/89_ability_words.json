@@ -120,7 +120,7 @@
     },
     "flying": {
       "name": "Flying",
-      "desc_long": "Flies over things."
+      "desc_long": "Flies over things. Only another flyer can hit it hand to hand."
     },
     "runner": {
       "name": "Runner",

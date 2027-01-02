@@ -217,6 +217,25 @@
   border: 1px solid rgba(255,255,255,0.12);
   color: var(--cc-text-dim, #888);
 }
+button.cc-sim-ability-tag {             /* tap to read it */
+  font-family: inherit;
+  font-size: 0.8rem;
+  padding: 5px 10px;
+  color: #ddd;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+button.cc-sim-ability-tag:hover { background: rgba(255,255,255,0.14); }
+.cc-sim-ability-text {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.07);
+  color: #ddd;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.cc-sim-ability-text b { color: #fff; margin-right: 4px; }
 
 /* ===== Log ===== */
 .cc-sim-log {
