@@ -2200,27 +2200,14 @@ console.log("🎮 Game Simulator loaded");
         const holder = fighter(key);
         const sheet = (carriesObelisk(holder, key) && getSheet({ name: holder.unit.name + ' carry' })) || getSheet(holder.unit);
         if (sheet) {
-          const ringSize = isMounted(fighter(key).unit) ? half * 0.8 : flyer ? half * 0.5 : half;   // flyers: small ring on the ground
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
-          ctx.fillStyle = color + '33';
-          if (!flyer) ctx.fill();             // leave a flyer's shadow dark and clear
           drawSheetFrame(ctx, sheet, actionOf(pos, timestamp),
             sheet.height / (sheet.width / 4) === 8 ? (pos.heading ?? pos.face) : pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);   // only flight sheets use 8 headings
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
-          ctx.strokeStyle = color;
-          ctx.lineWidth   = 2;
-          ctx.stroke();
         } else if (frame && sim.spriteSheet) {
           ctx.save();
           // Clip to circle centered on pos
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
           ctx.clip();
-          ctx.fillStyle = color + '33';
-          ctx.fill();
-          // Center sprite in the circle
           // Sprite offset: right to compensate for isometric pixel art left-bias
           const spriteOffX = half * 0.15; // shift right 15%
           const spriteOffY = half * 0.1;  // nudge up 10%
@@ -2230,12 +2217,6 @@ console.log("🎮 Game Simulator loaded");
             pos.x - half + spriteOffX, pos.y - half - spriteOffY, SPRITE_DRAW_SIZE, SPRITE_DRAW_SIZE
           );
           ctx.restore();
-          // Circle border
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, half, 0, Math.PI * 2);
-          ctx.strokeStyle = color;
-          ctx.lineWidth   = 2;
-          ctx.stroke();
         } else {
           // Fallback: colored circle with initial
           ctx.beginPath();
@@ -2478,7 +2459,8 @@ console.log("🎮 Game Simulator loaded");
 
     // "Brutal Pierce" and "brutal_pierce" are the same skill.
     function skillKey(n) {
-      return String((n && (n.id || n.name)) || n || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      return String((n && (n.id || n.name)) || n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // Jäger -> jager
+        .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     }
     // ── ABILITY DEFINITIONS (tap a tag to read it) ─────────────────────────
     // Later files win: dictionaries A-J, then weapon properties, then the short ability words.
