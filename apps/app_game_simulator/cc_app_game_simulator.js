@@ -2164,16 +2164,19 @@ console.log("🎮 Game Simulator loaded");
 
         // Hoverers float: a small shadow sits on the ground with clear air above it.
         const hovers = HOVERERS.includes(fighter(key).unit.name);
-        const lift = flyer ? half * (1.05 + 0.1 * Math.sin(timestamp / 350))
+        const bob  = Math.sin(timestamp / 350);
+        const lift = flyer ? half * (2.0 + 0.12 * bob)                 // way up in the air
           : hovers ? half * (0.38 + 0.05 * Math.sin(timestamp / 400)) : 0;
 
         // Drop shadow — offset left-down for isometric look
         ctx.save();
-        ctx.globalAlpha = 0.3;
+        ctx.globalAlpha = flyer ? 0.48 : 0.3;
         ctx.fillStyle   = '#000';
         ctx.beginPath();
-        const small = hovers || flyer;                 // off the ground: small shadow right below
-        ctx.ellipse(
+        const small = hovers;                          // off the ground: small shadow right below
+        // A flyer's shadow stays on the ground, falls to the right, and shrinks a touch as it rises
+        if (flyer) ctx.ellipse(pos.x + half * 0.3, pos.y + half * 0.15, half * (0.7 - 0.05 * bob), half * (0.28 - 0.02 * bob), 0, 0, Math.PI * 2);
+        else ctx.ellipse(
           pos.x - (small ? 0 : half * 0.5),   // left offset
           pos.y + half * (small ? 0.78 : 0.7),   // below unit
           half * (small ? 0.42 : 0.85),           // wide
@@ -2194,7 +2197,7 @@ console.log("🎮 Game Simulator loaded");
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.fillStyle = color + '33';
-          ctx.fill();
+          if (!flyer) ctx.fill();             // leave a flyer's shadow dark and clear
           drawSheetFrame(ctx, sheet, actionOf(pos, timestamp),
             sheet.height / (sheet.width / 4) === 8 ? (pos.heading ?? pos.face) : pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);   // only flight sheets use 8 headings
           ctx.beginPath();
@@ -3450,8 +3453,9 @@ console.log("🎮 Game Simulator loaded");
         }
 
         const gun = f.st.blinded ? 0 : f.unit.range || 0;
-        const inRange = foe && gun > 1 && dist > 1
-          ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1)
+        const upHigh = x => x.skills.has('flying') && !f.skills.has('flying');   // can only be shot, even up close
+        const inRange = foe && gun > 1 && (dist > 1 || !meleeOk)
+          ? unitsNear(f, gun, false).filter(x => inchesBetween(f.pos, x.pos) > 1 || upHigh(x))
               .sort((x, y) => (state.mission?.prefers(f, y.key) ? 1 : 0) - (state.mission?.prefers(f, x.key) ? 1 : 0) ||
                 inchesBetween(f.pos, x.pos) - inchesBetween(f.pos, y.pos))
           : [];
@@ -5617,7 +5621,9 @@ console.log("🎮 Game Simulator loaded");
         const eFaction = getFactionById(eFid);
         const eUnit    = getUnitById(eFaction, eKey.split('::')[1]);
         if (!eUnit) return;
-        if (isGridAdjacent(pos.x, pos.y, ePos.x, ePos.y)) {
+        // Flying: only another flyer can reach it by hand. Everyone else has to shoot.
+        const outOfReach = (fighter(eKey)?.skills.has('flying') && !fighter(key)?.skills.has('flying'));
+        if (isGridAdjacent(pos.x, pos.y, ePos.x, ePos.y) && !outOfReach) {
           enemies.push({ key: eKey, name: eUnit.name, type: 'melee', dist });
         } else if (rangeInches > 0 && dist <= rangeInches) {
           enemies.push({ key: eKey, name: eUnit.name, type: 'ranged', dist });
