@@ -567,7 +567,7 @@
 
   // ── SHADOWS: every piece casts the same flat shadow, falling down and right ──
   // Mesas and rocks with shade already painted into them are left alone.
-  const NO_SHADOW = /^(wildmountain|obstacle_mesa|cc_cave|cc_nest_mesa|cc_hoodoo|cc_fountain|cc_occult|feature_boxcar)/;
+  const NO_SHADOW = /^(wildmountain|obstacle_mesa|cc_cave|cc_nest_mesa|cc_hoodoo|cc_fountain|cc_occult|feature_boxcar|cc_mt_goblin_town_square)/;
   const shadows = new Map();
   function shadow(img, id) {
     if (NO_SHADOW.test(id) || typeof document === 'undefined') return null;
