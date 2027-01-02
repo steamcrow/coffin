@@ -12,6 +12,9 @@ Sheet format: 64 x 224 pixels, see-through background, 16 x 16 boxes, 4 frames p
 | 9-12 | attack | right, left, front, back |
 | 13-14 | fall down | right, left |
 
+Flyers can use a flight sheet instead: 4 frames wide and 8 rows (E, SE, S, SW, W, NW, N, NE),
+like scareforce_rattlekite.png. The game draws flyers above everyone.
+
 Some art here is from the "Creature Extended" pack by Electric Lemon Games (see `license.txt`).
 It may only be shared as part of a game or app.
 

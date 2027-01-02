@@ -710,7 +710,7 @@ console.log("🎮 Game Simulator loaded");
     }
 
     // Monster Rangers can turn up in a brown hat (his or hers), except these.
-    const NO_BROWN_HAT = /monster medic|conjure guard|skull ranger|cargo tiger|brine diver/i;
+    const NO_BROWN_HAT = /monster medic|conjure guard|skull ranger|cargo tiger|brine diver|rattlekite/i;
     const RANGER_LOOKS = [null, 'ranger_brownhat', 'ranger_brownhat_f'];   // null = their own art
 
     function initUnitStates(faction) {
@@ -1946,7 +1946,7 @@ console.log("🎮 Game Simulator loaded");
       if (!sheets[name]) {
         const img = new Image();
         sheets[name] = { img, ready: false };
-        img.onload = () => { sheets[name].ready = img.naturalWidth % 4 === 0 && [14, 18].includes(img.naturalHeight / (img.naturalWidth / 4)); };
+        img.onload = () => { sheets[name].ready = img.naturalWidth % 4 === 0 && [8, 14, 18].includes(img.naturalHeight / (img.naturalWidth / 4)); };
         img.onerror = () => { sheets[name].missing = true; };
         img.src = SHEET_BASE + name + '.png';
       }
@@ -1967,7 +1967,10 @@ console.log("🎮 Game Simulator loaded");
     function actionOf(pos, now) {
       if (pos.targetX !== undefined) {
         const dx = pos.targetX - pos.x, dy = pos.targetY - pos.y;
-        if (Math.hypot(dx, dy) > 4) pos.face = facing(dx, dy);
+        if (Math.hypot(dx, dy) > 4) {
+          pos.face = facing(dx, dy);
+          pos.heading = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;   // for flyers
+        }
         return 'walk';
       }
       return now < (pos.attackUntil || 0) ? (pos.gun ? 'shoot' : 'attack') : 'idle';
@@ -1981,7 +1984,11 @@ console.log("🎮 Game Simulator loaded");
 
     function drawSheetFrame(ctx, sheet, action, dir, now, x, y, size) {
       let row, col;
-      if (action === 'fall') {
+      if (sheet.height / (sheet.width / 4) === 8) {
+        // Flight sheet: 8 rows of headings (E, SE, S, SW, W, NW, N, NE), always flapping
+        row = typeof dir === 'number' ? dir : { right: 0, front: 2, left: 4, back: 6 }[dir || 'front'];
+        col = action === 'fall' ? 0 : Math.floor(now / SHEET_MS.walk) % 4;
+      } else if (action === 'fall') {
         row = 12 + (dir === 'left' ? 1 : 0);
         col = Math.max(0, Math.min(3, Math.floor(now / SHEET_MS.fall)));   // now = time since it fell
       } else {
@@ -2108,8 +2115,9 @@ console.log("🎮 Game Simulator loaded");
         if (covers.length) drawBehindTerrain(ctx, pos, size / 2, covers, paint); else paint(ctx);
       });
 
-      // Back to front, so nearer fighters overlap farther ones
-      Object.entries(sim.unitPositions).sort((a, b) => a[1].y - b[1].y).forEach(([key, pos]) => {
+      // Back to front, so nearer fighters overlap farther ones. Flyers go last: they are above everyone.
+      const flies = key => (fighter(key)?.skills.has('flying') ? 1 : 0);
+      Object.entries(sim.unitPositions).sort((a, b) => flies(a[0]) - flies(b[0]) || a[1].y - b[1].y).forEach(([key, pos]) => {
         if (!pos || pos.status === 'routed') return;
 
         const [fid, uid] = key.split('::');
@@ -2119,6 +2127,7 @@ console.log("🎮 Game Simulator loaded");
         if (!faction || !unit || !us || us.out) return;
         if ((state.objectives || []).some(o => o.truck && !o.gone && o.carrier === key)) return;   // inside the truck
 
+        const flyer      = flies(key) === 1;
         const isActive   = curItem && curItem.factionId === fid && curItem.unitId === uid;
         const isHovered  = sim.hoveredUnit === key;
         const isSelected = sim.selectedUnit === key;
@@ -2161,19 +2170,21 @@ console.log("🎮 Game Simulator loaded");
 
         // Hoverers float: a small shadow sits on the ground with clear air above it.
         const hovers = HOVERERS.includes(fighter(key).unit.name);
-        const lift = hovers ? half * (0.38 + 0.05 * Math.sin(timestamp / 400)) : 0;
+        const lift = flyer ? half * (1.05 + 0.1 * Math.sin(timestamp / 350))
+          : hovers ? half * (0.38 + 0.05 * Math.sin(timestamp / 400)) : 0;
 
         // Drop shadow — offset left-down for isometric look
         ctx.save();
         ctx.globalAlpha = 0.3;
         ctx.fillStyle   = '#000';
         ctx.beginPath();
+        const small = hovers || flyer;                 // off the ground: small shadow right below
         ctx.ellipse(
-          pos.x - (hovers ? 0 : half * 0.5),   // left offset
-          pos.y + half * (hovers ? 0.78 : 0.7),   // below unit
-          half * (hovers ? 0.42 : 0.85),           // wide
-          half * (hovers ? 0.14 : 0.25),           // flat
-          hovers ? 0 : -0.25,                 // slight angle
+          pos.x - (small ? 0 : half * 0.5),   // left offset
+          pos.y + half * (small ? 0.78 : 0.7),   // below unit
+          half * (small ? 0.42 : 0.85),           // wide
+          half * (small ? 0.14 : 0.25),           // flat
+          small ? 0 : -0.25,                 // slight angle
           0, Math.PI * 2
         );
         ctx.fill();
@@ -2185,12 +2196,13 @@ console.log("🎮 Game Simulator loaded");
         const holder = fighter(key);
         const sheet = (carriesObelisk(holder, key) && getSheet({ name: holder.unit.name + ' carry' })) || getSheet(holder.unit);
         if (sheet) {
-          const ringSize = isMounted(fighter(key).unit) ? half * 0.8 : half;
+          const ringSize = isMounted(fighter(key).unit) ? half * 0.8 : flyer ? half * 0.5 : half;   // flyers: small ring on the ground
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.fillStyle = color + '33';
           ctx.fill();
-          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp), pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);
+          drawSheetFrame(ctx, sheet, actionOf(pos, timestamp),
+            flyer ? (pos.heading ?? pos.face) : pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.strokeStyle = color;
@@ -2252,7 +2264,7 @@ console.log("🎮 Game Simulator loaded");
         const dotR = 4;
         const dotW = (dotR * 2 + 3) * maxQ;
         let dx     = pos.x - dotW / 2 + dotR;
-        const dy   = pos.y - half - 12;
+        const dy   = pos.y - half - 12 - (flyer ? lift : 0);
         for (let i = 0; i < maxQ; i++) {
           ctx.beginPath();
           ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
@@ -2261,7 +2273,7 @@ console.log("🎮 Game Simulator loaded");
           dx += dotR * 2 + 3;
         }
         };
-        const covers = coversFor(standing, pos, half);
+        const covers = flyer ? [] : coversFor(standing, pos, half);   // nothing hides a flyer
         if (covers.length) drawBehindTerrain(ctx, pos, half, covers, paint); else paint(ctx);
       });
     }
