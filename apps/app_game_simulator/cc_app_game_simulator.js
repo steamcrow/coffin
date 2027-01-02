@@ -539,12 +539,6 @@ console.log("🎮 Game Simulator loaded");
         logEl.insertAdjacentHTML('afterbegin',
           '<div class="cc-sim-log-entry ' + cls + '">' + msg + '</div>');
       }
-      // Update ticker with latest message
-      const ticker = document.getElementById('cc-sim-log-latest');
-      if (ticker) {
-        ticker.textContent = msg;
-        ticker.className = 'cc-sim-log-bar-latest ' + cls;
-      }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -715,7 +709,7 @@ console.log("🎮 Game Simulator loaded");
 
     function initUnitStates(faction) {
       if (faction.id === 'monster_rangers') faction.allUnits.forEach(u => {
-        if (!NO_BROWN_HAT.test(u.name)) u.look = RANGER_LOOKS[Math.floor(Math.random() * RANGER_LOOKS.length)];
+        if (!NO_BROWN_HAT.test(u.name) && !String(u.id).startsWith('hired_')) u.look = RANGER_LOOKS[Math.floor(Math.random() * RANGER_LOOKS.length)];
       });
       faction.allUnits.forEach(u => {
         const k = unitKey(faction.id, u.id);
@@ -1252,7 +1246,7 @@ console.log("🎮 Game Simulator loaded");
       const canvas = document.createElement('canvas');
       canvas.id = 'cc-sim-canvas';
       canvas.className = 'cc-sim-canvas';
-      wrap.appendChild(canvas);
+      wrap.insertBefore(canvas, wrap.firstChild);   // under the log and badges
       sim.canvas = canvas;
       sim.ctx    = canvas.getContext('2d');
 
@@ -2202,7 +2196,7 @@ console.log("🎮 Game Simulator loaded");
           ctx.fillStyle = color + '33';
           ctx.fill();
           drawSheetFrame(ctx, sheet, actionOf(pos, timestamp),
-            flyer ? (pos.heading ?? pos.face) : pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);
+            sheet.height / (sheet.width / 4) === 8 ? (pos.heading ?? pos.face) : pos.face, timestamp, pos.x, pos.y - half * 0.1 - lift, half * 2);   // only flight sheets use 8 headings
           ctx.beginPath();
           ctx.arc(pos.x, pos.y, ringSize, 0, Math.PI * 2);
           ctx.strokeStyle = color;
@@ -5013,24 +5007,16 @@ console.log("🎮 Game Simulator loaded");
                 '<div class="cc-sim-map-wrap" id="cc-sim-map-wrap" style="flex:1;min-height:0;">' +
                   '<div class="cc-sim-ruler-hud" id="cc-sim-ruler-hud"></div>' +
                   '<div class="cc-sim-waiting-badge" id="cc-sim-waiting-badge">Your turn &mdash; drag to move</div>' +
+                  '<!-- Battle log: lies over the top of the map. Click to see more. -->' +
+                  '<div class="cc-sim-log-over" id="cc-sim-log-over" title="Click to see more" onclick="window.CC_SIM.toggleLog()">' +
+                    '<div class="cc-sim-log" id="cc-sim-log"></div>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
 
             '</div>' + // end main-row
 
             // spotlight canvas lives inside the roll dialog
-
-            '<!-- LOG BAR (accordion at bottom) -->' +
-            '<div class="cc-sim-log-bar" id="cc-sim-log-bar">' +
-              '<div class="cc-sim-log-bar-ticker" onclick="window.CC_SIM.toggleLog()">' +
-                '<span style="font-size:.7rem;color:var(--cc-text-dim,#888);text-transform:uppercase;letter-spacing:.08em;flex-shrink:0;">Log</span>' +
-                '<span class="cc-sim-log-bar-latest" id="cc-sim-log-latest">—</span>' +
-                '<span class="cc-sim-log-bar-chevron">&#9650;</span>' +
-              '</div>' +
-              '<div class="cc-sim-log-drawer" id="cc-sim-log-drawer">' +
-                '<div class="cc-sim-log" id="cc-sim-log" style="padding:8px;"></div>' +
-              '</div>' +
-            '</div>' +
 
           '</div>';
 
@@ -5576,8 +5562,8 @@ console.log("🎮 Game Simulator loaded");
     }
 
     window.CC_SIM.toggleLog = function() {
-      const bar = document.getElementById('cc-sim-log-bar');
-      if (bar) bar.classList.toggle('open');
+      const log = document.getElementById('cc-sim-log-over');
+      if (log) { log.classList.toggle('open'); document.getElementById('cc-sim-log').scrollTop = 0; }
     };
 
     function showDeathCallout(unitName, faction) {

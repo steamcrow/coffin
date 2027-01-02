@@ -45,50 +45,19 @@
   min-height: 0;
 }
 
-/* Log accordion bar at bottom */
-.cc-sim-log-bar {
-  flex-shrink: 0;
-  border-top: 1px solid var(--cc-border, #333);
-  background: var(--cc-bg-darker, #0d0d0d);
-  z-index: 10;
-}
-.cc-sim-log-bar-ticker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 14px;
+/* Battle log over the top of the map */
+.cc-sim-log-over {
+  position: absolute;
+  top: 0; left: 0; right: 0;          /* no z-index here, or the multiply stops working */
   cursor: pointer;
-  user-select: none;
-  min-height: 36px;
 }
-.cc-sim-log-bar-ticker:hover { background: rgba(255,255,255,0.03); }
-.cc-sim-log-bar-latest {
-  flex: 1;
-  font-size: 0.78rem;
-  color: var(--cc-text-dim, #888);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.cc-sim-log-over::before {            /* the brown bar: darkens the map under it */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #7a4a30;
+  mix-blend-mode: multiply;
 }
-.cc-sim-log-bar-latest.log-combat  { color: #ef9090; }
-.cc-sim-log-bar-latest.log-event   { color: #fff176; }
-.cc-sim-log-bar-latest.log-monster { color: #ffb870; }
-.cc-sim-log-bar-latest.log-round   { color: #ce93d8; font-weight: 700; }
-.cc-sim-log-bar-latest.log-deploy  { color: #a5d6a7; }
-.cc-sim-log-bar-chevron {
-  font-size: 0.7rem;
-  color: var(--cc-text-dim, #888);
-  transition: transform 0.2s;
-  flex-shrink: 0;
-}
-.cc-sim-log-bar.open .cc-sim-log-bar-chevron { transform: rotate(180deg); }
-.cc-sim-log-drawer {
-  max-height: 0;
-  overflow-y: auto;
-  transition: max-height 0.25s ease;
-  border-top: 1px solid rgba(255,255,255,0.05);
-}
-.cc-sim-log-bar.open .cc-sim-log-drawer { max-height: 220px; }
 
 /* ===== Map Canvas Area ===== */
 .cc-sim-map-wrap {
@@ -251,20 +220,23 @@
 
 /* ===== Log ===== */
 .cc-sim-log {
-  padding: 8px;
-  height: 100%;
+  position: relative;                 /* sits above the brown bar */
+  padding: 6px 12px;
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
+.cc-sim-log-over:not(.open) .cc-sim-log-entry:nth-child(n+4) { display: none; }   /* newest 3 lines */
+.cc-sim-log-over.open .cc-sim-log { max-height: 260px; overflow-y: auto; }
 .cc-sim-log-entry {
-  font-size: 0.76rem;
-  padding: 4px 7px;
-  border-radius: 4px;
-  margin-bottom: 3px;
-  color: var(--cc-text-dim, #888);
-  border-left: 2px solid transparent;
-  line-height: 1.4;
+  font-size: 0.82rem;
+  padding: 2px 8px;
+  margin-bottom: 2px;
+  color: #f3e2c4;
+  border-left: 3px solid transparent;
+  line-height: 1.35;
 }
-.cc-sim-log-entry.log-combat  { border-color: #ef5350; color: #ef9090; background: rgba(239,83,80,0.06); }
-.cc-sim-log-entry.log-move    { border-color: #42a5f5; color: #90caf9; }
+.cc-sim-log-entry:first-child { font-weight: 700; }
+.cc-sim-log-entry.log-combat  { border-color: #ef5350; color: #ffb4ac; }
+.cc-sim-log-entry.log-move    { border-color: #42a5f5; color: #bfe0ff; }
 .cc-sim-log-entry.log-monster { border-color: #ff7518; color: #ffb870; background: rgba(255,117,24,0.06); }
 .cc-sim-log-entry.log-event   { border-color: #ffd600; color: #fff176; }
 .cc-sim-log-entry.log-deploy  { border-color: #4caf50; color: #a5d6a7; }
@@ -454,7 +426,7 @@
 /* ===== Ruler / Movement ===== */
 .cc-sim-ruler-hud {
   position: absolute;
-  top: 44px;
+  top: 96px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0,0,0,0.82);
@@ -473,7 +445,7 @@
 /* ===== Waiting for input indicator ===== */
 .cc-sim-waiting-badge {
   position: absolute;
-  top: 44px;
+  top: 96px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(255,214,0,0.12);
